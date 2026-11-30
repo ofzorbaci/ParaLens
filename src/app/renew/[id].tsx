@@ -27,7 +27,7 @@ export default function RenewScreen() {
   const index = useStore((s) => s.cpi.index);
   const prices = useStore((s) => s.prices);
   const markets = useStore((s) => s.feed.markets);
-  // Premium, or the first 30 days (one rule for every free window).
+  // Premium, or the first 14 days (one rule for every free window).
   const premium = usePremium();
   const tasteLeft = useTasteDaysLeft();
   const [chosen, setChosen] = useState<string>('12');
@@ -87,7 +87,7 @@ export default function RenewScreen() {
       {tasteLeft > 0 && (
         <View style={[styles.locked, { backgroundColor: theme.info }]}>
           <ThemedText type="smallBold" style={{ color: theme.infoText }}>
-            İlk 30 gün her şey açık: {tasteLeft} gün kaldı
+            İlk 14 gün her şey açık: {tasteLeft} gün kaldı
           </ThemedText>
           <ThemedText type="small" style={{ color: theme.infoText }}>
             Banka karşılaştırması, lira farkı ve 12 aylık hesap şimdi açık; sonrasında ParaLens Premium’la.

@@ -1,5 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { openPaywall, usePremium } from '@/components/premium-gate';
 import { ThemedText } from '@/components/themed-text';
 import { Card, Pct } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -18,6 +19,7 @@ import { useStore } from '@/state/store';
 export function MoneyMarketCard() {
   const theme = useTheme();
   useMasked();
+  const premium = usePremium();
   const holdings = useStore((s) => s.holdings);
   const rates = useStore((s) => s.feed.depositRates);
   // The fund book arrives after the first render; re-read when prices change.
@@ -34,6 +36,26 @@ export function MoneyMarketCard() {
     })
     .filter((x) => x !== undefined);
   if (rows.length === 0 || !rates) return null;
+
+  // Free: one line saying which is ahead. The percentages and the lira gap are Premium.
+  if (!premium) {
+    const behind = rows.filter((r) => r.gap < 0).map((r) => r.code);
+    return (
+      <Card>
+        <ThemedText style={styles.title}>Bu hafta: fonun mu, mevduat mı?</ThemedText>
+        <ThemedText type="small">
+          {behind.length > 0
+            ? `${behind.join(', ')} son 1 ayda ortalama mevduatın gerisinde kaldı.`
+            : 'Para piyasası fonun son 1 ayda ortalama mevduatın önünde.'}
+        </ThemedText>
+        <Pressable accessibilityRole="button" onPress={() => openPaywall('fundVsDeposit')} hitSlop={6}>
+          <ThemedText type="small" style={{ color: theme.accent }}>
+            🔒 Fark kaç lira, yüzde kaç? Premium’la her hafta gör ›
+          </ThemedText>
+        </Pressable>
+      </Card>
+    );
+  }
 
   return (
     <Card>

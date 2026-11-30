@@ -10,7 +10,7 @@ import { PREMIUM_FEATURES, type PremiumFeature } from '@/lib/entitlements';
 import { premiumOpen, tasteDaysLeft } from '@/lib/taste';
 import { useStore } from '@/state/store';
 
-/** Premium features are open: a subscription, or the first 30 days. The paywall reads s.premium itself. */
+/** Premium features are open: a subscription, or the first 14 days. The paywall reads s.premium itself. */
 export function usePremium(): boolean {
   return useStore((s) => premiumOpen(s.premium.active, s.meta.firstOpenAt));
 }

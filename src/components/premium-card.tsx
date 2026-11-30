@@ -22,7 +22,7 @@ export function PremiumCard() {
   const tasteLeft = useTasteDaysLeft();
   const line = !premium.active
     ? tasteLeft > 0
-      ? `İlk 30 gün her şey açık · ${tasteLeft} gün kaldı, sonra ParaLens Premium`
+      ? `İlk 14 gün her şey açık · ${tasteLeft} gün kaldı, sonra ParaLens Premium`
       : 'Ücretsiz sürüm · tüm varlıkların, reel skorun ve ENAG özeti ücretsiz'
     : premium.source === 'dev'
       ? 'Premium (geliştirici modu)'

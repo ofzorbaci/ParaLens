@@ -1,6 +1,5 @@
 import { CrashReportCard } from '@/components/crash-report-card';
 import { Link, router } from 'expo-router';
-import { useEffect } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { NetWorthCard } from '@/components/budget/net-worth-card';
@@ -8,6 +7,8 @@ import { HeroCard } from '@/components/hero';
 import { MAIN_PORTFOLIO, NO_PORTFOLIOS } from '@/components/portfolios-card';
 import { MoneyMarketCard } from '@/components/money-market-card';
 import { QuickStart } from '@/components/quick-start';
+import { usePriceAlertWatcher } from '@/components/price-alerts-card';
+import { TrialReportCard } from '@/components/trial-report-card';
 import { openPaywall, PremiumGate, usePremium } from '@/components/premium-gate';
 import { SourcesFooter } from '@/components/source-line';
 import { ThemedText } from '@/components/themed-text';
@@ -29,13 +30,14 @@ import { analyzeHolding, analyzePortfolio } from '@/lib/returns';
 import { KIND_LABELS, type Holding, type LivePrices, type Settings } from '@/lib/types';
 import { useBudget } from '@/state/budget';
 import { selectPortfolio } from '@/state/portfolios';
-import { maybeAskForReview, removeSamples, setReminders, updateSettings, useStore } from '@/state/store';
+import { removeSamples, setReminders, updateSettings, useStore } from '@/state/store';
 
 const RELEASE_FMT = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' });
 
 export default function SummaryScreen() {
   const theme = useTheme();
   const ready = useStore((s) => s.ready);
+  usePriceAlertWatcher();
   const lastCpi = useStore((s) => s.cpi.rows[s.cpi.rows.length - 1]);
   const { items, total, byKind, settings, ownTotal, ownRate } = usePortfolio();
   const alternatives = useAlternatives();
@@ -55,11 +57,6 @@ export default function SummaryScreen() {
   const inviteBudget = opens >= 2 && budgetEmpty && items.some((i) => !i.holding.sample);
   const pendingCpi = cpiPendingMonth(new Date(), lastCpi.month);
   const savings = premium ? renewSavingsThisYear(renewLog, todayISO()) : 0;
-  // A positive result on screen is the moment to ask for a review (rarely, after a few opens).
-  const positive = !!total && total.real >= 0 && !items.some((i) => i.holding.sample);
-  useEffect(() => {
-    if (positive) void maybeAskForReview(true);
-  }, [positive]);
   const nextRelease = nextCpiReleases(new Date(), 1)[0];
   // The nearest deposit maturity within a week, for the "Yenilesem mi?" nudge.
   const upcoming = items
@@ -151,6 +148,8 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
           stale={staleHoldings(items.map((i) => i.holding), new Date()).length}
         />
       )}
+
+      <TrialReportCard />
 
       {total && <MoneyMarketCard />}
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { exportWorkbook, parseSpreadsheet, rowsToHoldings, templateWorkbook, toISODateCell, mergeLots, withoutExisting } from '../spreadsheet';
+import { findHeader, exportWorkbook, parseSpreadsheet, rowsToHoldings, templateWorkbook, toISODateCell, mergeLots, withoutExisting } from '../spreadsheet';
 import type { Holding } from '../types';
 
 let n = 0;
@@ -166,5 +166,32 @@ describe('several buys of the same stock', () => {
       ['TL mevduat', 'Mevduat', '2026-02-01', 1, 50000, 42, 32],
     ];
     expect(mergeLots(rowsToHoldings(rows, today, id)).filter((x) => x.holding)).toHaveLength(2);
+  });
+});
+
+describe('any spreadsheet, with the user’s own columns', () => {
+  const sheet = [
+    ['Hesap: 12345 · Portföy dökümü'],
+    [],
+    ['Menkul', 'Lot', 'Ort. Fiyat', 'Gün'],
+    ['THYAO', 10, 300, '05.02.2026'],
+    ['KCHOL', 5, 150, '06.02.2026'],
+  ];
+
+  it('finds the header below a title line', () => {
+    expect(findHeader(sheet)).toEqual({ index: 2, header: ['Menkul', 'Lot', 'Ort. Fiyat', 'Gün'] });
+  });
+
+  it('imports with the columns the user picked and the type they chose', () => {
+    const r = rowsToHoldings(sheet, today, id, { headerIndex: 2, columns: { name: 0, quantity: 1, cost: 2, date: 3 }, kind: 'fund' });
+    expect(r.map((x) => [x.holding?.kind, x.holding?.name, x.holding?.quantity, x.holding?.unitCost])).toEqual([
+      ['fund', 'THYAO', 10, 300],
+      ['fund', 'KCHOL', 5, 150],
+    ]);
+  });
+
+  it('without a date column, says the date is missing instead of guessing', () => {
+    const r = rowsToHoldings(sheet, today, id, { headerIndex: 2, columns: { name: 0, quantity: 1, cost: 2 } });
+    expect(r[0].errors[0]).toMatch(/Alış tarihi/);
   });
 });

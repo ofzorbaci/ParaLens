@@ -219,3 +219,24 @@ export async function scheduleBudgetNudge(): Promise<void> {
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
   });
 }
+
+const REPORT_TAG = 'trial-report';
+
+/**
+ * "14 günlük karnen hazır" on the morning of day 14. Only when notifications are already allowed:
+ * the first open is no moment to ask for permission.
+ */
+export async function scheduleTrialReport(at: Date): Promise<void> {
+  if (at.getTime() <= Date.now()) return;
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  if (scheduled.some((n) => n.content.data?.tag === REPORT_TAG)) return;
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: '14 günlük karnen hazır',
+      body: 'Birikiminin, dövizinin ve altınının bu iki haftada gerçekte ne yaptığını kendi rakamlarınla gör.',
+      data: { tag: REPORT_TAG, url: '/' },
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+  });
+}

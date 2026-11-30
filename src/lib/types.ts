@@ -90,6 +90,10 @@ export type Settings = {
   /** the one maturity a free user saw in full ("Yenilesem mi?" lira amounts, every window) */
   /** Bank offers typed on the maturity screen, kept so the next maturity starts filled in. */
   bankOffers?: { bank: string; rate: number; date: string }[];
+  /** the day-14 report card was closed */
+  trialReportClosed?: boolean;
+  /** Döviz ve altın alarmları (Premium) */
+  priceAlerts?: import('./price-alerts').PriceAlert[];
   /** Premium: notify when the portfolio's real return turns negative */
   alertRealBelowZero?: boolean;
   /** Premium: a target in the purchasing power of the day it was set */

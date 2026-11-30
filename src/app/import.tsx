@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { ColumnMapper } from '@/components/column-mapper';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Disclaimer, IconButton, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -10,9 +11,9 @@ import { formatDate, formatTL, todayISO } from '@/lib/format';
 import { isBrokerStatement, parseBrokerStatement } from '@/lib/broker-statement';
 import { pdfLines, PdfTimeout } from '@/lib/budget/statement-pdf';
 import { planImport } from '@/lib/import-plan';
-import { parseSpreadsheet, templateWorkbook, type ImportRow } from '@/lib/spreadsheet';
+import { detectColumns, findHeader, rowsToHoldings, sheetRows, templateWorkbook, type ColumnMap, type ImportRow } from '@/lib/spreadsheet';
 import { pickSpreadsheet, shareWorkbook } from '@/lib/spreadsheet-file';
-import { KIND_LABELS } from '@/lib/types';
+import { KIND_LABELS, type HoldingKind } from '@/lib/types';
 import { plausibilityWarnings } from '@/lib/validate';
 import { newId } from '@/lib/ids';
 import { addHoldings, useStore } from '@/state/store';
@@ -22,7 +23,16 @@ export default function ImportScreen() {
   const theme = useTheme();
   const prices = useStore((s) => s.prices);
   const [file, setFile] = useState<string>();
-  const [rows, setRows] = useState<ImportRow[]>();
+  // A PDF statement gives rows straight away; a spreadsheet keeps its cells so the columns can be re-matched.
+  const [pdfRows, setPdfRows] = useState<ImportRow[]>();
+  const [sheet, setSheet] = useState<{ cells: unknown[][]; headerIndex: number; header: string[] }>();
+  const [columns, setColumns] = useState<ColumnMap>({});
+  const [kind, setKind] = useState<HoldingKind>('stock');
+  const sheetParsed = useMemo(
+    () => (sheet ? rowsToHoldings(sheet.cells, todayISO(), newId, { headerIndex: sheet.headerIndex, columns, kind }) : undefined),
+    [sheet, columns, kind],
+  );
+  const rows = pdfRows ?? sheetParsed;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [progress, setProgress] = useState<string>();
@@ -46,21 +56,28 @@ export default function ImportScreen() {
       const picked = await pickSpreadsheet();
       if (!picked) return;
       setFile(picked.name);
+      setPdfRows(undefined);
+      setSheet(undefined);
       // A broker's PDF statement ("Hesap Ekstresi"): its trade lines go through the same importer.
       if (/\.pdf$/i.test(picked.name) && typeof picked.data !== 'string') {
         setProgress('PDF açılıyor…');
         const lines = await pdfLines(picked.data, (done, total) => setProgress(`Ekstre okunuyor: ${done} / ${total} sayfa`));
         if (!isBrokerStatement(lines)) {
-          setRows(undefined);
           setError('Bu PDF’te hisse alış ya da satış satırı bulamadık. Aracı kurumunun hesap ekstresini seçtiysen, bu kurumun düzenini henüz tanımıyor olabiliriz: varlıklarını Excel şablonuyla yükleyebilirsin.');
           return;
         }
-        setRows(parseBrokerStatement(lines, todayISO(), newId));
+        setPdfRows(parseBrokerStatement(lines, todayISO(), newId));
         return;
       }
-      const parsed = parseSpreadsheet(picked.data, todayISO(), newId);
-      setRows(parsed);
-      if (parsed.length === 0) setError('Dosyada okunacak satır bulunamadı.');
+      const cells = sheetRows(picked.data);
+      const found = findHeader(cells);
+      if (!found) {
+        setError('Dosyada okunacak satır bulunamadı.');
+        return;
+      }
+      setColumns(detectColumns(found.header));
+      setKind('stock');
+      setSheet({ cells, headerIndex: found.index, header: found.header });
     } catch (e) {
       if (e instanceof PdfTimeout) {
         setError(`${e.message}: okuma çok uzun sürdü. Uygulamayı kapatıp yeniden dene; sürerse bize bildir.`);
@@ -81,21 +98,12 @@ export default function ImportScreen() {
       </View>
 
       <Card>
-        <ThemedText type="smallBold">1. Şablonu indir ve doldur</ThemedText>
+        <ThemedText type="smallBold">Dosyanı seç</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          “İşlemler” sayfasına her varlığı bir satır olarak yaz; tarih yyyy-aa-gg biçiminde. “Varlık Tipleri” sayfası
-          hangi sütunun ne istediğini anlatıyor.
-        </ThemedText>
-        <Button title="Excel şablonunu indir" kind="secondary" onPress={() => shareWorkbook(templateWorkbook(), 'paralens-sablon.xlsx')} />
-      </Card>
-
-      <Card>
-        <ThemedText type="smallBold">2. Dosyanı seç</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Başka portföy uygulamalarından ya da aracı kurumundan aldığın Excel/CSV dosyasını ya da PDF hesap ekstresini de
-          seçebilirsin; yaygın sütunları tanırız (Sembol, Adet, Alış Fiyatı, İşlem Tutarı, Tarih…). İşlem geçmişindeki
-          satışlar en eski alışlardan düşülür, temettü satırları atlanır; elinde kalan varlıklar eklenir. Ekstre yalnızca
-          seçtiğin tarih aralığını kapsar: daha önce aldığın hisseler için not düşeriz.
+          Kendi Excel tablon olduğu gibi gelebilir: sütunları bir sonraki adımda sen eşleştirirsin. Aracı kurumunun ya da
+          başka bir uygulamanın Excel/CSV dosyası ya da PDF hesap ekstresi de olur. İşlem geçmişindeki satışlar en eski
+          alışlardan düşülür, temettü satırları atlanır; elinde kalan varlıklar eklenir. Ekstre yalnızca seçtiğin tarih
+          aralığını kapsar: daha önce aldığın hisseler için not düşeriz.
         </ThemedText>
         <Button title="Excel, CSV ya da PDF seç" onPress={pick} disabled={busy} />
         {busy && <ActivityIndicator />}
@@ -107,9 +115,13 @@ export default function ImportScreen() {
         {error && <ThemedText type="small" style={{ color: theme.negative }}>{error}</ThemedText>}
       </Card>
 
+      {sheet && (
+        <ColumnMapper header={sheet.header} columns={columns} onColumns={setColumns} kind={kind} onKind={setKind} />
+      )}
+
       {rows && rows.length > 0 && (
         <Card>
-          <ThemedText type="smallBold">3. Kontrol et</ThemedText>
+          <ThemedText type="smallBold">Kontrol et</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {file} · {valid.length} yeni varlık{invalid.length ? `, ${invalid.length} satır okunamadı` : ''}. Onaylamadan
             hiçbir kayıt yazılmaz.
@@ -174,6 +186,13 @@ export default function ImportScreen() {
           />
         </Card>
       )}
+
+      <Card>
+        <ThemedText type="small" themeColor="textSecondary">
+          Tablon yoksa: şablonu indir, her varlığı bir satıra yaz, sonra yukarıdan seç.
+        </ThemedText>
+        <Button title="Excel şablonunu indir" kind="secondary" onPress={() => shareWorkbook(templateWorkbook(), 'paralens-sablon.xlsx')} />
+      </Card>
 
       <Disclaimer text="Dosyan telefonunda okunur; hiçbir sunucuya gönderilmez." />
     </Screen>

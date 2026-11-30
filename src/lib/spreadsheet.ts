@@ -22,7 +22,7 @@ export const COLUMNS = [
   'Altın türü',
 ] as const;
 
-type Field = 'kind' | 'name' | 'date' | 'quantity' | 'cost' | 'total' | 'current' | 'gross' | 'term' | 'withholding' | 'gold' | 'side';
+export type Field = 'kind' | 'name' | 'date' | 'quantity' | 'cost' | 'total' | 'current' | 'gross' | 'term' | 'withholding' | 'gold' | 'side';
 
 /** Header spellings we accept, normalised (lower case, no accents or punctuation). */
 const HEADER_ALIASES: Record<Field, string[]> = {
@@ -120,16 +120,48 @@ export type ImportRow = {
 
 type Sell = { line: number; kind: HoldingKind; name: string; quantity: number };
 
-/** Maps a sheet (array of rows, first non-empty row = header) to holdings with per-row errors. */
-export function rowsToHoldings(rows: unknown[][], today: string, id: () => string): ImportRow[] {
-  const headerIndex = rows.findIndex((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim() !== ''));
-  if (headerIndex < 0) return [];
-  const header = rows[headerIndex].map(normalise);
-  const col: Partial<Record<Field, number>> = {};
+/** Which column holds which field; the user can change what was detected. */
+export type ColumnMap = Partial<Record<Field, number>>;
+
+const filled = (r: unknown) => (Array.isArray(r) ? r.filter((c) => String(c ?? '').trim() !== '').length : 0);
+
+/**
+ * The header row: among the first 15, the first that names at least two known columns, else the
+ * first with two or more cells (exports often start with a title or an account line).
+ */
+export function findHeader(rows: unknown[][]): { index: number; header: string[] } | undefined {
+  const top = rows.slice(0, 15);
+  let index = top.findIndex((r) => Object.keys(detectColumns((r as unknown[]).map(normalise))).length >= 2 && filled(r) >= 2);
+  if (index < 0) index = top.findIndex((r) => filled(r) >= 2);
+  if (index < 0) index = rows.findIndex((r) => filled(r) >= 1);
+  return index < 0 ? undefined : { index, header: (rows[index] as unknown[]).map((c) => String(c ?? '').trim()) };
+}
+
+/** Columns recognised by their usual names. */
+export function detectColumns(header: string[]): ColumnMap {
+  const names = header.map(normalise);
+  const col: ColumnMap = {};
   for (const [field, aliases] of Object.entries(HEADER_ALIASES) as [Field, string[]][]) {
-    const i = header.findIndex((h) => aliases.includes(h));
+    const i = names.findIndex((h) => aliases.includes(h));
     if (i >= 0) col[field] = i;
   }
+  return col;
+}
+
+export type ImportOptions = {
+  /** columns chosen by the user; detected when left out */
+  columns?: ColumnMap;
+  headerIndex?: number;
+  /** the type of every row when the file has no type column */
+  kind?: HoldingKind;
+};
+
+/** Maps a sheet (array of rows) to holdings with per-row errors. */
+export function rowsToHoldings(rows: unknown[][], today: string, id: () => string, opts: ImportOptions = {}): ImportRow[] {
+  const found = findHeader(rows);
+  const headerIndex = opts.headerIndex ?? found?.index;
+  if (headerIndex === undefined || headerIndex < 0) return [];
+  const col: ColumnMap = opts.columns ?? detectColumns((rows[headerIndex] as unknown[]).map((c) => String(c ?? '')));
 
   const out: ImportRow[] = [];
   const sells: Sell[] = [];
@@ -147,7 +179,7 @@ export function rowsToHoldings(rows: unknown[][], today: string, id: () => strin
 
     const rawKind = normalise(get('kind'));
     // Exports with a symbol but no type column (e.g. stock trackers) are stocks.
-    const kind: HoldingKind | undefined = rawKind ? KIND_ALIASES[rawKind] : col.name !== undefined ? 'stock' : undefined;
+    const kind: HoldingKind | undefined = rawKind ? KIND_ALIASES[rawKind] : (opts.kind ?? (col.name !== undefined ? 'stock' : undefined));
 
     // A sell is subtracted from the earlier buys of the same asset once every row is read.
     if (side && /sat|sell/.test(side)) {
@@ -248,16 +280,19 @@ function groupQty(n: number): string {
   return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 8 }).format(n);
 }
 
-/** Reads an .xlsx/.xls/.csv file: the "İşlemler" sheet if present, else the first sheet. */
-export function parseSpreadsheet(data: Uint8Array | string, today: string, id: () => string): ImportRow[] {
+/** The rows of an .xlsx/.xls/.csv file: the "İşlemler" sheet if present, else the first sheet. */
+export function sheetRows(data: Uint8Array | string): unknown[][] {
   const isText = typeof data === 'string';
   // Turkish CSV files are usually separated by semicolons because the comma is the decimal mark.
   const fs = isText && (data.split('\n')[0].match(/;/g)?.length ?? 0) > (data.split('\n')[0].match(/,/g)?.length ?? 0) ? ';' : undefined;
   // Text files are read raw, so "38,25" and "1.000" reach our Turkish-aware number parser intact.
   const wb = XLSX.read(data, { type: isText ? 'string' : 'array', cellDates: false, ...(isText && { raw: true }), ...(fs && { FS: fs }) });
   const ws = wb.Sheets[SHEET] ?? wb.Sheets[wb.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: '' });
-  return rowsToHoldings(rows, today, id);
+  return XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: '' });
+}
+
+export function parseSpreadsheet(data: Uint8Array | string, today: string, id: () => string): ImportRow[] {
+  return rowsToHoldings(sheetRows(data), today, id);
 }
 
 function holdingRow(h: Holding): (string | number)[] {

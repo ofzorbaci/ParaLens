@@ -24,6 +24,8 @@ export async function scheduleTrialEndReminder(_expiresAt: string): Promise<void
 
 export async function cancelTrialEndReminder(): Promise<void> {}
 
+export async function scheduleTrialReport(_at: Date): Promise<void> {}
+
 export async function requestNotificationPermission(): Promise<boolean> {
   return false;
 }

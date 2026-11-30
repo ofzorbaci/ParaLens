@@ -7,6 +7,7 @@ import { InflationCard } from '@/components/inflation-card';
 import { PowerSection } from '@/components/power-section';
 import { PortfoliosCard } from '@/components/portfolios-card';
 import { PremiumGate } from '@/components/premium-gate';
+import { PriceAlertsCard } from '@/components/price-alerts-card';
 import { RemindersCard } from '@/components/reminders-card';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Disclaimer, Screen, ScreenHeader } from '@/components/ui';
@@ -43,6 +44,10 @@ export default function ToolsScreen() {
           <GoalsCard />
         </PremiumGate>
       )}
+
+      <PremiumGate feature="priceAlerts" pitch="Dolar, euro ya da gram altın belirlediğin fiyata gelince haber al.">
+        <PriceAlertsCard />
+      </PremiumGate>
 
       <RemindersCard />
 

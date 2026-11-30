@@ -21,11 +21,15 @@ export type PremiumFeature =
   | 'budgetAnalysis'
   | 'personalInflation'
   | 'netWorth'
-  | 'budgetReminders';
+  | 'budgetReminders'
+  | 'fundVsDeposit'
+  | 'priceAlerts';
 
 export const PREMIUM_FEATURES: { id: PremiumFeature; title: string; detail: string }[] = [
   { id: 'renewUnlimited', title: 'Tam “Yenilesem mi?”', detail: 'Lira farkı, son 3 ve 12 ay; ücretsizde yalnızca sıralama' },
   { id: 'renewForward', title: 'Vade günü banka karşılaştırması', detail: 'Bankaların tekliflerini yan yana koy: 12 ayda bugünün lirasıyla hangisi kaç lira kazandırır' },
+  { id: 'fundVsDeposit', title: 'Fonun mu, mevduat mı?', detail: 'Para piyasası fonunun mevduata göre farkı, her hafta yüzde ve lira olarak' },
+  { id: 'priceAlerts', title: 'Döviz ve altın alarmı', detail: 'Dolar, euro ya da gram altın belirlediğin fiyata gelince haber' },
   { id: 'usdReal', title: 'Dolar bazında reel getiri', detail: 'Varlıkların ABD enflasyonuna göre gerçek değeri' },
   { id: 'enagDetail', title: 'ENAG ve kendi enflasyonun', detail: 'Her varlık için ayrı ayrı' },
   { id: 'personalBasket', title: 'Kişisel enflasyon sepeti', detail: 'Kira, gıda, ulaşım… kendi ağırlıklarınla' },
