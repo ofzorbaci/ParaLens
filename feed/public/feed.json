@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T05:58:56.568Z",
+ "generatedAt": "2026-12-02T04:20:50.397Z",
  "cpi": {
   "rows": [
    {
@@ -1799,6 +1799,10 @@
    {
     "month": "2026-11",
     "value": 50.812
+   },
+   {
+    "month": "2026-12",
+    "value": 50.833
    }
   ],
   "eurTry": [
@@ -2137,6 +2141,10 @@
    {
     "month": "2026-11",
     "value": 55.3554
+   },
+   {
+    "month": "2026-12",
+    "value": 55.4438
    }
   ],
   "goldUsdOz": [
@@ -3179,7 +3187,7 @@
    },
    {
     "month": "2026-11",
-    "value": 21936.69
+    "value": 21872.47
    }
   ],
   "source": "Borsa İstanbul XU100 getiri endeksi, TCMB EVDS üzerinden"
@@ -3190,600 +3198,600 @@
  "usQuotes": {
   "stocks": {
    "AAPL": {
-    "price": 354,
-    "date": "2026-11-30",
+    "price": 351.19,
+    "date": "2026-12-01",
     "name": "Apple"
    },
    "MSFT": {
-    "price": 487.2,
-    "date": "2026-11-30",
+    "price": 475.46,
+    "date": "2026-12-01",
     "name": "Microsoft"
    },
    "NVDA": {
-    "price": 152.55,
-    "date": "2026-11-30",
+    "price": 156.67,
+    "date": "2026-12-01",
     "name": "NVIDIA"
    },
    "AMZN": {
-    "price": 258.74,
-    "date": "2026-11-30",
+    "price": 262.48,
+    "date": "2026-12-01",
     "name": "Amazon"
    },
    "GOOGL": {
-    "price": 295.16,
-    "date": "2026-11-30",
+    "price": 299.975,
+    "date": "2026-12-01",
     "name": "Alphabet (Google) A"
    },
    "GOOG": {
-    "price": 291.78,
-    "date": "2026-11-30",
+    "price": 296.6,
+    "date": "2026-12-01",
     "name": "Alphabet (Google) C"
    },
    "META": {
-    "price": 633.47,
-    "date": "2026-11-30",
+    "price": 647.97,
+    "date": "2026-12-01",
     "name": "Meta"
    },
    "TSLA": {
-    "price": 413.73,
-    "date": "2026-11-30",
+    "price": 424.46,
+    "date": "2026-12-01",
     "name": "Tesla"
    },
    "BRK.B": {
-    "price": 574.12,
-    "date": "2026-11-30",
+    "price": 573.72,
+    "date": "2026-12-01",
     "name": "Berkshire Hathaway B"
    },
    "AVGO": {
-    "price": 324.3,
-    "date": "2026-11-30",
+    "price": 341.86,
+    "date": "2026-12-01",
     "name": "Broadcom"
    },
    "LLY": {
-    "price": 1394.32,
-    "date": "2026-11-30",
+    "price": 1376.94,
+    "date": "2026-12-01",
     "name": "Eli Lilly"
    },
    "JPM": {
-    "price": 322.31,
-    "date": "2026-11-30",
+    "price": 324.11,
+    "date": "2026-12-01",
     "name": "JPMorgan Chase"
    },
    "V": {
-    "price": 428.75,
-    "date": "2026-11-30",
+    "price": 424.97,
+    "date": "2026-12-01",
     "name": "Visa"
    },
    "MA": {
-    "price": 663.77,
-    "date": "2026-11-30",
+    "price": 661.42,
+    "date": "2026-12-01",
     "name": "Mastercard"
    },
    "UNH": {
-    "price": 355.13,
-    "date": "2026-11-30",
+    "price": 350.6,
+    "date": "2026-12-01",
     "name": "UnitedHealth"
    },
    "XOM": {
-    "price": 161.5,
-    "date": "2026-11-30",
+    "price": 162.11,
+    "date": "2026-12-01",
     "name": "Exxon Mobil"
    },
    "WMT": {
-    "price": 130.03,
-    "date": "2026-11-30",
+    "price": 127.35,
+    "date": "2026-12-01",
     "name": "Walmart"
    },
    "JNJ": {
-    "price": 270.96,
-    "date": "2026-11-30",
+    "price": 265.81,
+    "date": "2026-12-01",
     "name": "Johnson & Johnson"
    },
    "PG": {
-    "price": 172.96,
-    "date": "2026-11-30",
+    "price": 172.02,
+    "date": "2026-12-01",
     "name": "Procter & Gamble"
    },
    "HD": {
-    "price": 355.29,
-    "date": "2026-11-30",
+    "price": 355.28,
+    "date": "2026-12-01",
     "name": "Home Depot"
    },
    "COST": {
-    "price": 1079.73,
-    "date": "2026-11-30",
+    "price": 1077.06,
+    "date": "2026-12-01",
     "name": "Costco"
    },
    "KO": {
-    "price": 95.94,
-    "date": "2026-11-30",
+    "price": 93.98,
+    "date": "2026-12-01",
     "name": "Coca-Cola"
    },
    "PEP": {
-    "price": 142.19,
-    "date": "2026-11-30",
+    "price": 141.28,
+    "date": "2026-12-01",
     "name": "PepsiCo"
    },
    "MCD": {
-    "price": 278.42,
-    "date": "2026-11-30",
+    "price": 271.82,
+    "date": "2026-12-01",
     "name": "McDonald's"
    },
    "NFLX": {
-    "price": 61.58,
-    "date": "2026-11-30",
+    "price": 61.02,
+    "date": "2026-12-01",
     "name": "Netflix"
    },
    "AMD": {
-    "price": 427.78,
-    "date": "2026-11-30",
+    "price": 463.7,
+    "date": "2026-12-01",
     "name": "AMD"
    },
    "INTC": {
-    "price": 59.2,
-    "date": "2026-11-30",
+    "price": 62.54,
+    "date": "2026-12-01",
     "name": "Intel"
    },
    "ORCL": {
-    "price": 110.44,
-    "date": "2026-11-30",
+    "price": 109.23,
+    "date": "2026-12-01",
     "name": "Oracle"
    },
    "CRM": {
-    "price": 193.56,
-    "date": "2026-11-30",
+    "price": 194.49,
+    "date": "2026-12-01",
     "name": "Salesforce"
    },
    "ADBE": {
-    "price": 226.43,
-    "date": "2026-11-30",
+    "price": 223.14,
+    "date": "2026-12-01",
     "name": "Adobe"
    },
    "CSCO": {
-    "price": 98.13,
-    "date": "2026-11-30",
+    "price": 101.68,
+    "date": "2026-12-01",
     "name": "Cisco"
    },
    "QCOM": {
-    "price": 170.73,
-    "date": "2026-11-30",
+    "price": 170.67,
+    "date": "2026-12-01",
     "name": "Qualcomm"
    },
    "TSM": {
-    "price": 365.37,
-    "date": "2026-11-30",
+    "price": 378.32,
+    "date": "2026-12-01",
     "name": "TSMC"
    },
    "ASML": {
-    "price": 1316.13,
-    "date": "2026-11-30",
+    "price": 1332.5,
+    "date": "2026-12-01",
     "name": "ASML"
    },
    "BABA": {
-    "price": 88.03,
-    "date": "2026-11-30",
+    "price": 88.55,
+    "date": "2026-12-01",
     "name": "Alibaba"
    },
    "PLTR": {
-    "price": 168.39,
-    "date": "2026-11-30",
+    "price": 180.55,
+    "date": "2026-12-01",
     "name": "Palantir"
    },
    "UBER": {
-    "price": 65.84,
-    "date": "2026-11-30",
+    "price": 65.96,
+    "date": "2026-12-01",
     "name": "Uber"
    },
    "DIS": {
-    "price": 128.59,
-    "date": "2026-11-30",
+    "price": 130.98,
+    "date": "2026-12-01",
     "name": "Disney"
    },
    "NKE": {
-    "price": 36.27,
-    "date": "2026-11-30",
+    "price": 35.36,
+    "date": "2026-12-01",
     "name": "Nike"
    },
    "BA": {
-    "price": 171.02,
-    "date": "2026-11-30",
+    "price": 173.57,
+    "date": "2026-12-01",
     "name": "Boeing"
    },
    "PFE": {
-    "price": 28.59,
-    "date": "2026-11-30",
+    "price": 28.27,
+    "date": "2026-12-01",
     "name": "Pfizer"
    },
    "ABBV": {
-    "price": 291.1,
-    "date": "2026-11-30",
+    "price": 284.83,
+    "date": "2026-12-01",
     "name": "AbbVie"
    },
    "MRK": {
-    "price": 142.16,
-    "date": "2026-11-30",
+    "price": 141.1,
+    "date": "2026-12-01",
     "name": "Merck"
    },
    "CVX": {
-    "price": 211.99,
-    "date": "2026-11-30",
+    "price": 213.61,
+    "date": "2026-12-01",
     "name": "Chevron"
    },
    "BAC": {
-    "price": 48.64,
-    "date": "2026-11-30",
+    "price": 48.7,
+    "date": "2026-12-01",
     "name": "Bank of America"
    },
    "GS": {
-    "price": 830.53,
-    "date": "2026-11-30",
+    "price": 849.02,
+    "date": "2026-12-01",
     "name": "Goldman Sachs"
    },
    "IBM": {
-    "price": 245.24,
-    "date": "2026-11-30",
+    "price": 246.54,
+    "date": "2026-12-01",
     "name": "IBM"
    },
    "SBUX": {
-    "price": 109.26,
-    "date": "2026-11-30",
+    "price": 109.47,
+    "date": "2026-12-01",
     "name": "Starbucks"
    },
    "PYPL": {
-    "price": 59.16,
-    "date": "2026-11-30",
+    "price": 59.64,
+    "date": "2026-12-01",
     "name": "PayPal"
    },
    "COIN": {
-    "price": 103.91,
-    "date": "2026-11-30",
+    "price": 109.59,
+    "date": "2026-12-01",
     "name": "Coinbase"
    },
    "MSTR": {
-    "price": 79.55,
-    "date": "2026-11-30",
+    "price": 85.39,
+    "date": "2026-12-01",
     "name": "MicroStrategy"
    },
    "SHOP": {
-    "price": 136.86,
-    "date": "2026-11-30",
+    "price": 140.88,
+    "date": "2026-12-01",
     "name": "Shopify"
    },
    "ARM": {
-    "price": 171.32,
-    "date": "2026-11-30",
+    "price": 179.48,
+    "date": "2026-12-01",
     "name": "Arm Holdings"
    },
    "SMCI": {
-    "price": 23.78,
-    "date": "2026-11-30",
+    "price": 25.625,
+    "date": "2026-12-01",
     "name": "Super Micro Computer"
    },
    "MU": {
-    "price": 690.46,
-    "date": "2026-11-30",
+    "price": 731.58,
+    "date": "2026-12-01",
     "name": "Micron"
    },
    "SNOW": {
-    "price": 291.21,
-    "date": "2026-11-30",
+    "price": 299.72,
+    "date": "2026-12-01",
     "name": "Snowflake"
    },
    "SPOT": {
-    "price": 622.55,
-    "date": "2026-11-30",
+    "price": 625.15,
+    "date": "2026-12-01",
     "name": "Spotify"
    },
    "ABNB": {
-    "price": 178.11,
-    "date": "2026-11-30",
+    "price": 184.54,
+    "date": "2026-12-01",
     "name": "Airbnb"
    },
    "RIVN": {
-    "price": 12.24,
-    "date": "2026-11-30",
+    "price": 12.46,
+    "date": "2026-12-01",
     "name": "Rivian"
    },
    "F": {
-    "price": 12.31,
-    "date": "2026-11-30",
+    "price": 12.32,
+    "date": "2026-12-01",
     "name": "Ford"
    },
    "SPY": {
-    "price": 732.92,
-    "date": "2026-11-30",
+    "price": 739.05,
+    "date": "2026-12-01",
     "name": "SPDR S&P 500",
     "etf": true
    },
    "VOO": {
-    "price": 672.84,
-    "date": "2026-11-30",
+    "price": 679.33,
+    "date": "2026-12-01",
     "name": "Vanguard S&P 500",
     "etf": true
    },
    "IVV": {
-    "price": 735.25,
-    "date": "2026-11-30",
+    "price": 742.32,
+    "date": "2026-12-01",
     "name": "iShares Core S&P 500",
     "etf": true
    },
    "QQQ": {
-    "price": 658.15,
-    "date": "2026-11-30",
+    "price": 670.01,
+    "date": "2026-12-01",
     "name": "Invesco QQQ (Nasdaq 100)",
     "etf": true
    },
    "VTI": {
-    "price": 361.08,
-    "date": "2026-11-30",
+    "price": 364.42,
+    "date": "2026-12-01",
     "name": "Vanguard Total Stock Market",
     "etf": true
    },
    "VT": {
-    "price": 150.92,
-    "date": "2026-11-30",
+    "price": 152.25,
+    "date": "2026-12-01",
     "name": "Vanguard Total World Stock",
     "etf": true
    },
    "VEA": {
-    "price": 67.03,
-    "date": "2026-11-30",
+    "price": 67.61,
+    "date": "2026-12-01",
     "name": "Vanguard Developed Markets",
     "etf": true
    },
    "VWO": {
-    "price": 55.04,
-    "date": "2026-11-30",
+    "price": 55.45,
+    "date": "2026-12-01",
     "name": "Vanguard Emerging Markets",
     "etf": true
    },
    "SCHD": {
-    "price": 35.44,
-    "date": "2026-11-30",
+    "price": 35.33,
+    "date": "2026-12-01",
     "name": "Schwab US Dividend Equity",
     "etf": true
    },
    "VIG": {
-    "price": 245.2,
-    "date": "2026-11-30",
+    "price": 245.37,
+    "date": "2026-12-01",
     "name": "Vanguard Dividend Appreciation",
     "etf": true
    },
    "DIA": {
-    "price": 507.43,
-    "date": "2026-11-30",
+    "price": 509.16,
+    "date": "2026-12-01",
     "name": "SPDR Dow Jones",
     "etf": true
    },
    "IWM": {
-    "price": 273.6,
-    "date": "2026-11-30",
+    "price": 275.52,
+    "date": "2026-12-01",
     "name": "iShares Russell 2000",
     "etf": true
    },
    "XLK": {
-    "price": 161.85,
-    "date": "2026-11-30",
+    "price": 165.54,
+    "date": "2026-12-01",
     "name": "Technology Select Sector",
     "etf": true
    },
    "XLF": {
-    "price": 56.87,
-    "date": "2026-11-30",
+    "price": 56.84,
+    "date": "2026-12-01",
     "name": "Financial Select Sector",
     "etf": true
    },
    "XLE": {
-    "price": 62.22,
-    "date": "2026-11-30",
+    "price": 63.09,
+    "date": "2026-12-01",
     "name": "Energy Select Sector",
     "etf": true
    },
    "SMH": {
-    "price": 449.22,
-    "date": "2026-11-30",
+    "price": 467.13,
+    "date": "2026-12-01",
     "name": "VanEck Semiconductor",
     "etf": true
    },
    "SOXX": {
-    "price": 137.91,
-    "date": "2026-11-30",
+    "price": 144.86,
+    "date": "2026-12-01",
     "name": "iShares Semiconductor",
     "etf": true
    },
    "ARKK": {
-    "price": 71.47,
-    "date": "2026-11-30",
+    "price": 73.81,
+    "date": "2026-12-01",
     "name": "ARK Innovation",
     "etf": true
    },
    "GLD": {
-    "price": 332.15,
-    "date": "2026-11-30",
+    "price": 330.62,
+    "date": "2026-12-01",
     "name": "SPDR Gold Shares",
     "etf": true
    },
    "IAU": {
-    "price": 68.12,
-    "date": "2026-11-30",
+    "price": 67.8,
+    "date": "2026-12-01",
     "name": "iShares Gold Trust",
     "etf": true
    },
    "SLV": {
-    "price": 38.8,
-    "date": "2026-11-30",
+    "price": 39.02,
+    "date": "2026-12-01",
     "name": "iShares Silver Trust",
     "etf": true
    },
    "TLT": {
-    "price": 81.51,
-    "date": "2026-11-30",
+    "price": 79.88,
+    "date": "2026-12-01",
     "name": "iShares 20+ Year Treasury",
     "etf": true
    },
    "SHY": {
-    "price": 81.53,
-    "date": "2026-11-30",
+    "price": 81.13,
+    "date": "2026-12-01",
     "name": "iShares 1-3 Year Treasury",
     "etf": true
    },
    "BND": {
-    "price": 71.37,
-    "date": "2026-11-30",
+    "price": 70.67,
+    "date": "2026-12-01",
     "name": "Vanguard Total Bond Market",
     "etf": true
    },
    "AGG": {
-    "price": 96.2,
-    "date": "2026-11-30",
+    "price": 95.23,
+    "date": "2026-12-01",
     "name": "iShares Core US Aggregate Bond",
     "etf": true
    },
    "TUR": {
-    "price": 29.32,
-    "date": "2026-11-30",
+    "price": 29.99,
+    "date": "2026-12-01",
     "name": "iShares MSCI Turkey",
     "etf": true
    },
    "IBIT": {
-    "price": 32.92,
-    "date": "2026-11-30",
+    "price": 34.19,
+    "date": "2026-12-01",
     "name": "iShares Bitcoin Trust",
     "etf": true
    },
    "FBTC": {
-    "price": 50.62,
-    "date": "2026-11-30",
+    "price": 52.53,
+    "date": "2026-12-01",
     "name": "Fidelity Wise Origin Bitcoin",
     "etf": true
    },
    "VNQ": {
-    "price": 95.15,
-    "date": "2026-11-30",
+    "price": 94.98,
+    "date": "2026-12-01",
     "name": "Vanguard Real Estate",
     "etf": true
    },
    "JEPI": {
-    "price": 56.81,
-    "date": "2026-11-30",
+    "price": 56.79,
+    "date": "2026-12-01",
     "name": "JPMorgan Equity Premium Income",
     "etf": true
    }
   },
   "crypto": {
    "BTC": {
-    "price": 60432.69,
-    "date": "2026-12-01",
+    "price": 60057.33,
+    "date": "2026-12-02",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1697.87,
-    "date": "2026-12-01",
+    "price": 1672.73,
+    "date": "2026-12-02",
     "name": "Ethereum"
    },
    "USDT": {
     "price": 1,
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "name": "Tether"
    },
    "USDC": {
     "price": 1,
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 562.51,
-    "date": "2026-12-01",
+    "price": 565.71,
+    "date": "2026-12-02",
     "name": "BNB"
    },
    "SOL": {
-    "price": 73.42,
-    "date": "2026-12-01",
+    "price": 72.71,
+    "date": "2026-12-02",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.9517,
-    "date": "2026-12-01",
+    "price": 0.9483,
+    "date": "2026-12-02",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.0595,
-    "date": "2026-12-01",
+    "price": 0.05921,
+    "date": "2026-12-02",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1511,
-    "date": "2026-12-01",
+    "price": 0.1483,
+    "date": "2026-12-02",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.288,
-    "date": "2026-12-01",
+    "price": 0.29,
+    "date": "2026-12-02",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 6.642,
-    "date": "2026-12-01",
+    "price": 6.49,
+    "date": "2026-12-02",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 9.359,
-    "date": "2026-12-01",
+    "price": 8.948,
+    "date": "2026-12-02",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.67,
-    "date": "2026-12-01",
+    "price": 0.668,
+    "date": "2026-12-02",
     "name": "Polkadot"
    },
    "TON": {
     "price": 1.6,
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 43.64,
-    "date": "2026-12-01",
+    "price": 43.15,
+    "date": "2026-12-02",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000375,
-    "date": "2026-12-01",
+    "price": 0.00000364,
+    "date": "2026-12-02",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 216.1,
-    "date": "2026-12-01",
+    "price": 214.4,
+    "date": "2026-12-02",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 1.191,
-    "date": "2026-12-01",
+    "price": 1.196,
+    "date": "2026-12-02",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 3.268,
-    "date": "2026-12-01",
+    "price": 3.117,
+    "date": "2026-12-02",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1252,
-    "date": "2026-12-01",
+    "price": 0.1239,
+    "date": "2026-12-02",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3877,
-    "date": "2026-12-01",
+    "price": 0.3841,
+    "date": "2026-12-02",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.1172,
-    "date": "2026-12-01",
+    "price": 0.117,
+    "date": "2026-12-02",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000373,
-    "date": "2026-12-01",
+    "price": 0.00000345,
+    "date": "2026-12-02",
     "name": "Pepe"
    }
   },
@@ -3978,7 +3986,7 @@
   "source": "Dünya Bankası (FP.CPI.TOTL.ZG)"
  },
  "errors": [
-  "Stopaj: Stopaj oranlarının süresi 30 gün sonra (2026-12-31) doluyor; yeni Cumhurbaşkanı Kararı kontrol edilmeli"
+  "Stopaj: Stopaj oranlarının süresi 29 gün sonra (2026-12-31) doluyor; yeni Cumhurbaşkanı Kararı kontrol edilmeli"
  ],
  "errorSince": {
   "Stopaj": "2026-12-01T00:06:45.319Z"
