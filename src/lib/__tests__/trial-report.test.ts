@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dollarTermsLira, showTrialReport, trialReportAt } from '../trial-report';
+import { dollarTermsLira, missedPerYear, showTrialReport, trialReportAt } from '../trial-report';
 
 const first = '2026-11-01T09:00:00.000Z';
 const on = (iso: string) => new Date(iso);
@@ -31,5 +31,17 @@ describe('day-14 report card', () => {
     ]);
     expect(r).toBeCloseTo(100_000 - 100_000 / 0.95, 6);
     expect(dollarTermsLira([])).toBeUndefined();
+  });
+});
+
+describe('what a deposit misses', () => {
+  it('counts a year at the best rate against the own rate, after withholding', () => {
+    // 100.000 at 40% instead of 45%: 5 points × 82,5% net = 4.125 TL a year.
+    expect(missedPerYear([{ value: 100_000, grossRate: 40, withholding: 17.5 }], 45)).toBeCloseTo(4_125, 6);
+  });
+
+  it('is 0 when the own rate is already the best, or nothing to compare with', () => {
+    expect(missedPerYear([{ value: 100_000, grossRate: 46, withholding: 17.5 }], 45)).toBe(0);
+    expect(missedPerYear([{ value: 100_000, grossRate: 40, withholding: 17.5 }], undefined)).toBe(0);
   });
 });

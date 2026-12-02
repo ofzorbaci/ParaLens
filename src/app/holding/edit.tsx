@@ -420,7 +420,7 @@ export default function EditHoldingScreen() {
               </View>
             )}
             <Field
-              label={isFx || (isGold && goldType === 'gram') ? 'Miktar' : 'Adet'}
+              label={isFx || (isGold && goldType === 'gram') ? 'Miktar' : kind === 'stock' ? 'Adet (lot)' : 'Adet'}
               prefix={isFx ? CURRENCY_SYMBOL[currency] : undefined}
               suffix={isGold && goldType === 'gram' ? 'gr' : undefined}
               keyboardType="decimal-pad"
@@ -430,14 +430,16 @@ export default function EditHoldingScreen() {
             />
             <DateField label="Alış tarihi" value={buyDate} onChange={setBuyDate} max={today} />
             <Field
-              label={isFx ? 'Alış kuru' : isGold ? (goldType === 'gram' ? 'Gram alış fiyatı' : 'Adet alış fiyatı') : 'Birim alış fiyatı'}
+              label={
+                isFx ? 'Alış kuru' : isGold ? (goldType === 'gram' ? 'Gram alış fiyatı' : 'Adet alış fiyatı') : kind === 'stock' ? 'Ortalama maliyet (lot başına)' : 'Birim alış fiyatı'
+              }
               prefix="₺"
               decimals={isFx ? 4 : isGold ? 2 : 6}
               keyboardType="decimal-pad"
               value={unitCost}
               onChangeText={(t) => { setUnitCost(t); setRateNote(undefined); }}
               error={show(errors.cost)}
-              hint={rateNote}
+              hint={rateNote ?? (kind === 'stock' ? 'Aracı kurumundaki ortalama maliyeti yazabilirsin; tarih olarak ilk alış gününü seç.' : undefined)}
             />
             {manualPrice ? (
               <Field

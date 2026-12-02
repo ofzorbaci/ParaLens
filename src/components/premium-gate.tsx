@@ -27,8 +27,9 @@ export function useTasteDaysLeft(): number {
   return subscribed ? 0 : tasteDaysLeft(firstOpenAt, new Date());
 }
 
-export function openPaywall(feature?: PremiumFeature) {
-  router.push({ pathname: '/paywall', params: feature ? { feature } : {} });
+/** Opens the paywall; `plan` preselects a plan (the day-14 card offers yearly and lifetime). */
+export function openPaywall(feature?: PremiumFeature, plan?: 'yearly' | 'lifetime') {
+  router.push({ pathname: '/paywall', params: { ...(feature && { feature }), ...(plan && { plan }) } });
 }
 
 /** Opens the add form. Every holding is free; kept as one entry point for all "Ekle" buttons. */

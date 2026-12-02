@@ -42,7 +42,7 @@ function close() {
 }
 
 export default function PaywallScreen() {
-  const { feature } = useLocalSearchParams<{ feature?: PremiumFeature }>();
+  const { feature, plan: wanted } = useLocalSearchParams<{ feature?: PremiumFeature; plan?: 'yearly' | 'lifetime' }>();
   const premium = useStore((s) => s.premium);
   const holdings = useStore((s) => s.allHoldings);
   // Real seats left from the published feed; never a made-up countdown.
@@ -53,17 +53,18 @@ export default function PaywallScreen() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
   const [allFeatures, setAllFeatures] = useState(false);
-  const [showLifetime, setShowLifetime] = useState(false);
+  // Opened from the day-14 card's lifetime button: that plan is shown and selected.
+  const [showLifetime, setShowLifetime] = useState(wanted === 'lifetime');
 
   useEffect(() => {
     loadPlans()
       .then((p) => {
         const sorted = [...p].sort((a, b) => ORDER[a.period] - ORDER[b.period]);
         setPlans(sorted);
-        setSelected(sorted[0]?.id);
+        setSelected((sorted.find((x) => x.period === wanted) ?? sorted[0])?.id);
       })
       .catch(() => setPlans([]));
-  }, []);
+  }, [wanted]);
 
   // The feature that brought the user here comes first, then what fits their money.
   const rank = (id: PremiumFeature) => (id === feature ? -1 : showcase.lead.includes(id) ? showcase.lead.indexOf(id) : 10);

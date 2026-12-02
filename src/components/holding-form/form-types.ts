@@ -10,7 +10,7 @@ export const GROUPS: { value: Group; label: string }[] = [
   { value: 'fx', label: 'Döviz' },
   { value: 'gold', label: 'Altın' },
   { value: 'fund', label: 'Fon' },
-  { value: 'stock', label: 'Hisse' },
+  { value: 'stock', label: 'BIST hisse' },
   { value: 'usStock', label: 'ABD hisse' },
   { value: 'etf', label: 'ETF' },
   { value: 'crypto', label: 'Kripto' },

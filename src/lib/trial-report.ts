@@ -36,3 +36,15 @@ export function dollarTermsLira(items: { analysis: Pick<HoldingAnalysis, 'value'
   if (known.length === 0) return undefined;
   return known.reduce((sum, i) => sum + i.analysis.value! - i.analysis.value! / (1 + i.usdReal!), 0);
 }
+
+export type DepositNow = { value: number; grossRate: number; withholding: number };
+
+/**
+ * "Yılda ≈ ₺X kaçırıyorsun": what the user's TL deposits would earn more in a year, after
+ * withholding, at `bestRate` (the best of the average deposit rate and the offers they typed)
+ * instead of their own rate. 0 when they already have the best rate.
+ */
+export function missedPerYear(deposits: DepositNow[], bestRate: number | undefined): number {
+  if (bestRate === undefined) return 0;
+  return deposits.reduce((sum, d) => sum + Math.max(0, ((bestRate - d.grossRate) / 100) * (1 - d.withholding / 100) * d.value), 0);
+}
