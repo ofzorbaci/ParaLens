@@ -33,14 +33,14 @@ export default function ToolsScreen() {
           <ImportButtons />
         </View>
         <ThemedText type="small" themeColor="textSecondary">
-          Karne her ay TÜFE açıklanınca güncellenir; paylaşılabilir görselinde tutarlar yer almaz.
+          Her ay TÜFE açıklanınca güncellenir.
         </ThemedText>
       </Card>
 
       <InflationCard />
 
       {isLaunched('goals') && (
-        <PremiumGate feature="goals" pitch="“Reel getirim eksiye düşerse haber ver” alarmı ve bugünün lirasıyla bir hedef koy; ulaşınca bildirim gelsin.">
+        <PremiumGate feature="goals" pitch="Reel getirin eksiye düşerse ya da hedefine ulaşınca haber al.">
           <GoalsCard />
         </PremiumGate>
       )}

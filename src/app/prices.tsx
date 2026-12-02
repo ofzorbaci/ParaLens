@@ -59,8 +59,7 @@ export default function PricesScreen() {
         <ThemedText style={styles.title}>Fiyatları güncelle</ThemedText>
       </View>
       <ThemedText type="small" themeColor="textSecondary">
-        Bu varlıkların fiyatı otomatik gelmiyor (BIST hisseleri için lisanslı bir kaynak bağlanana kadar). “Fiyata bak” ile
-        güncel fiyatı gör, buraya yaz; hepsini tek seferde kaydet. Fiyat değişmediyse “Aynı kaldı”ya dokun.
+        Bu varlıkların fiyatı otomatik gelmiyor. “Fiyata bak” ile bak, buraya yaz, hepsini birlikte kaydet.
       </ThemedText>
 
       {list.length === 0 && (
@@ -137,7 +136,7 @@ export default function PricesScreen() {
           {saved} fiyat kaydedildi; yanında “Senin girdiğin” ve bugünün tarihi yazar.
         </ThemedText>
       )}
-      <Disclaimer text="Elle girilen fiyatlar yalnızca bu telefonda saklanır ve hiçbir yere gönderilmez." />
+      <Disclaimer text="Fiyatlar yalnızca bu telefonda saklanır." />
     </Screen>
   );
 }

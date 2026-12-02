@@ -94,7 +94,7 @@ export default function StatementScreen() {
       <View style={[styles.trust, { backgroundColor: theme.info }]}>
         <Icon name={{ ios: 'airplane', android: 'airplanemode_active', web: 'airplanemode_active' }} size={20} color={theme.infoText} />
         <ThemedText type="small" style={[styles.flex, { color: theme.infoText }]}>
-          Dosyan bu telefonda okunur, internete gönderilmez. İstersen uçak modunu açıp dene: içe aktarma yine çalışır.{' '}
+          Dosyan yalnızca bu telefonda okunur.{' '}
           <ThemedText type="smallBold" style={{ color: theme.infoText }} onPress={() => router.push('/privacy-proof')}>
             Uygulama internete ne gönderir? ›
           </ThemedText>
@@ -116,7 +116,7 @@ export default function StatementScreen() {
           />
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            Hesap yok; hareketler “Nakit” hesabına yazılır. İstersen önce banka ya da kart hesabını ekle.
+            Hareketler “Nakit” hesabına yazılır.
           </ThemedText>
         )}
         <View style={styles.row}>
@@ -137,9 +137,7 @@ export default function StatementScreen() {
       <Card>
         <ThemedText type="smallBold">2. Bankandan indirdiğin dosyayı seç</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          İnternet şubesi ya da mobil uygulamadan “hesap hareketleri” ya da “kart ekstresi”ni PDF, Excel veya CSV olarak
-          indir. Tarih, açıklama ve tutarı kendimiz buluruz, satır sonundaki bakiyeyi atlarız; kategoriyi açıklamadan
-          tahmin ederiz. Kaydetmeden önce hepsini görürsün.
+          Bankanın uygulamasından hesap hareketlerini ya da kart ekstresini PDF, Excel veya CSV indir. Kaydetmeden önce hepsini görürsün.
         </ThemedText>
         <Button title={file ? 'Başka dosya seç' : 'PDF, Excel ya da CSV seç'} onPress={() => void pick()} disabled={busy} />
         {busy && <ActivityIndicator />}
@@ -155,7 +153,6 @@ export default function StatementScreen() {
           <ThemedText type="smallBold">3. Kontrol et</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {file?.name} · {fresh.length} yeni hareket{rows.length > fresh.length ? `, ${rows.length - fresh.length} tanesi zaten kayıtlı, atlanacak` : ''}.
-            Kaydettikten sonra her birini dokunup düzeltebilirsin.
           </ThemedText>
           {fresh.slice(0, 40).map((r) => {
             const c = category(r.categoryId);

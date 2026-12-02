@@ -87,8 +87,7 @@ export function TrialReportCard() {
     <Card style={{ borderColor: theme.accent }}>
       <ThemedText style={styles.title}>14 günlük karnen</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {left > 0 ? 'Ücretsiz dönemin yarın bitiyor. ' : 'Ücretsiz dönemin bitti. '}İki haftada ParaLens’in senin
-        rakamlarınla gösterdikleri:
+        {left > 0 ? 'Ücretsiz dönemin yarın bitiyor. ' : 'Ücretsiz dönemin bitti. '}Senin rakamlarınla:
       </ThemedText>
       {total && (
         <Line
@@ -115,8 +114,7 @@ export function TrialReportCard() {
         />
       )}
       <ThemedText type="small" themeColor="textSecondary">
-        Premium’la bunları her ay, kalem kalem ve lira lira görmeye devam edersin; vade gününde banka teklifleri ve
-        döviz ile altın alarmları da açık kalır.
+        Premium’la bunları her ay görmeye devam et.
       </ThemedText>
       {/* Yearly Kurucu and the one-time lifetime price side by side: many do not want a subscription. */}
       <Button

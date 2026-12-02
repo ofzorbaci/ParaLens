@@ -181,7 +181,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
             <ThemedText style={[styles.bold, { color: theme.accent }]}>{formatTL(savings)}</ThemedText> fark gösterdi.
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Her vadede en iyi ve en kötü seçenek arasındaki fark, bugünün lirasıyla. Geçmişi gösterir, öneri değildir.
+            Her vadede en iyi ve en kötü seçenek arasındaki fark.
           </ThemedText>
         </Card>
       )}
@@ -263,10 +263,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
             </ThemedText>
           )}
           <ThemedText type="small" themeColor="textSecondary">
-            Aynı paralar aynı tarihlerde yatırılsaydı; reel getiri aynı enflasyona göre. Mevduat:{' '}
-            {alternatives.terms.fromPortfolio ? 'senin mevduatlarının' : 'örnek'} koşulları (brüt{' '}
-            {formatRate(alternatives.terms.grossRate)}, {alternatives.terms.termDays} gün, {formatRate(alternatives.terms.withholding)}{' '}
-            stopaj) tüm dönem için varsayıldı.
+            Aynı paralar aynı tarihlerde yatırılsaydı.
           </ThemedText>
         </Card>
         </PremiumGate>

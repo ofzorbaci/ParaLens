@@ -18,7 +18,7 @@ export function DataCard() {
     <Card>
       <ThemedText type="smallBold">Verilerim</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Verin senin: Excel’e istediğin zaman ücretsiz aktarabilir, başka bir uygulamadan ya da şablondan toplu ekleyebilirsin.
+        Verin senin: Excel’e aktar ya da Excel’den ekle.
       </ThemedText>
       <Button
         title="Excel’e aktar"
@@ -28,8 +28,7 @@ export function DataCard() {
       />
       <ImportButtons />
       <ThemedText type="small" themeColor="textSecondary">
-        Hesap yok; bütün veriler bu telefonda. Silersen varlıkların, ayarların, otomatik yedeğin ve hatırlatmaların
-        kalıcı olarak kaldırılır. Oluşturduğun şifreli yedek dosyaları ve mağaza aboneliğin etkilenmez.
+        Veriler yalnızca bu telefonda. Silersen kalıcı olarak gider; şifreli yedek dosyaların ve aboneliğin kalır.
       </ThemedText>
       {done ? (
         <ThemedText type="small" themeColor="textSecondary">

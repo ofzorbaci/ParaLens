@@ -17,8 +17,7 @@ export default function MyInflationScreen() {
         <ThemedText style={styles.title}>Senin enflasyonun</ThemedText>
       </View>
       <ThemedText type="small" themeColor="textSecondary">
-        Kiracıyla ev sahibinin, arabası olanla olmayanın enflasyonu aynı değil. 5 soruya cevap ver, harcama paylarını
-        doldurup TÜİK’in grup artışlarıyla sana özel oranı hesaplayalım.
+        5 soruya cevap ver, sana özel enflasyonu hesaplayalım.
       </ThemedText>
       <BasketEditor onSaved={close} />
       <WorldInflationCard />

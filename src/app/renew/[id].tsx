@@ -74,8 +74,7 @@ export default function RenewScreen() {
       </View>
 
       <ThemedText type="small" themeColor="textSecondary">
-        Aynı parayı aynı dönemde farklı yerlerde tutsaydın, enflasyondan arındırılmış olarak hangisi daha iyi korurdu?
-        Stopaj düşülmüş net faizle hesaplanır.
+        Aynı parayı başka yerde tutsaydın, hangisi alım gücünü daha iyi korurdu?
       </ThemedText>
 
       <Choice
@@ -112,7 +111,7 @@ export default function RenewScreen() {
             </View>
           ))}
           <ThemedText type="small" themeColor="textSecondary">
-            Sağdaki rakam reel getiri: alım gücündeki değişim. Lira farkı, mevduatının bugünkü tutarı üzerinden.
+            Sağdaki rakam reel getiri.
             {!result.options.some((o) => o.key === 'gold') ? ' Bu dönem için altın verisi yok.' : ''}
           </ThemedText>
         </Card>

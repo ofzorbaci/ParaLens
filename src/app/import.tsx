@@ -100,10 +100,7 @@ export default function ImportScreen() {
       <Card>
         <ThemedText type="smallBold">Dosyanı seç</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Kendi Excel tablon olduğu gibi gelebilir: sütunları bir sonraki adımda sen eşleştirirsin. Aracı kurumunun ya da
-          başka bir uygulamanın Excel/CSV dosyası ya da PDF hesap ekstresi de olur. İşlem geçmişindeki satışlar en eski
-          alışlardan düşülür, temettü satırları atlanır; elinde kalan varlıklar eklenir. Ekstre yalnızca seçtiğin tarih
-          aralığını kapsar: daha önce aldığın hisseler için not düşeriz.
+          Kendi Excel tablon, aracı kurumunun Excel/CSV dosyası ya da PDF ekstresi olabilir. Satışlar alışlardan düşülür, temettüler atlanır.
         </ThemedText>
         <Button title="Excel, CSV ya da PDF seç" onPress={pick} disabled={busy} />
         {busy && <ActivityIndicator />}
@@ -128,12 +125,12 @@ export default function ImportScreen() {
           </ThemedText>
           {(checked?.replace.length ?? 0) > 0 && (
             <ThemedText type="small" themeColor="textSecondary">
-              Aynı hissenin uygulamadaki {checked!.replace.length} ayrı satırı, birleştirilmiş tek satırla değiştirilecek.
+              Uygulamadaki {checked!.replace.length} ayrı satır tek satırda birleşecek.
             </ThemedText>
           )}
           {already > 0 && (
             <ThemedText type="small" themeColor="textSecondary">
-              {already} varlık zaten ekli (aynı hisse, tarih, adet ve fiyat); tekrar eklenmeyecek.
+              {already} varlık zaten ekli; tekrar eklenmeyecek.
             </ThemedText>
           )}
           {valid.map((r) => {
@@ -158,7 +155,7 @@ export default function ImportScreen() {
           })}
           {routine > 0 && (
             <ThemedText type="small" themeColor="textSecondary">
-              {routine} satır işlendi (satışlar alışlardan düşüldü, aynı hissenin alışları birleştirildi); elinde kalan adetler hesaplandı.
+              {routine} satış ve alış eşleştirildi.
             </ThemedText>
           )}
           {notes.map((r) => (

@@ -67,8 +67,7 @@ export function UsAssetFields({ kind, name, setName, show, errors, suggestions, 
       {tefasEtf && (
         <View style={[styles.preview, { backgroundColor: theme.info }]}>
           <ThemedText type="small" style={{ color: theme.infoText }}>
-            {name.trim().toUpperCase()} bir Türk borsa yatırım fonu{tefasEtf.name ? ` (${tefasEtf.name})` : ''}. Fiyatı TEFAS’tan
-            gelir; “Fon” türüyle ekle.
+            {name.trim().toUpperCase()} bir Türk borsa yatırım fonu{tefasEtf.name ? ` (${tefasEtf.name})` : ''}; “Fon” olarak ekle.
           </ThemedText>
           <Button
             title="Fon olarak ekle"
@@ -117,7 +116,7 @@ export function UsAssetFields({ kind, name, setName, show, errors, suggestions, 
       </View>
       <ThemedText type="small" themeColor="textSecondary">
         {usdNote ? `${usdNote} ` : ''}
-        {rateNote ?? 'Maliyetini TL’ye bu kurdan çeviririz; reel getiri hem TÜFE’ye hem dolara göre hesaplanır.'}
+        {rateNote ?? 'Maliyeti TL’ye bu kurla çeviririz.'}
       </ThemedText>
       {autoQuote ? (
         <ThemedText type="small" style={{ color: theme.accent }}>

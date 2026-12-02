@@ -57,8 +57,7 @@ export default function BudgetScreen() {
         <Card>
           <ThemedText style={styles.cardTitle}>Paran nereye gidiyor?</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Harcamalarını, gelirlerini ve yaklaşan ödemelerini buraya yaz; haftalık limitini ve bu ayın dağılımını
-            görelim. Hesap açmana gerek yok, her şey telefonunda kalır.
+            Harcama, gelir ve ödemelerini yaz; bu ayın dağılımını görelim.
           </ThemedText>
           <Button title="İlk harcamanı ekle" onPress={() => add()} />
           <Button title="Gelir ekle" kind="secondary" onPress={() => add('income')} />
@@ -106,7 +105,7 @@ export default function BudgetScreen() {
             </View>
             {due.length === 0 ? (
               <ThemedText type="small" themeColor="textSecondary">
-                Önümüzdeki 7 günde ödeme yok. Kira, fatura ve üyeliklerini planla, günü gelince buradan tek dokunuşla öde.
+                Önümüzdeki 7 günde ödeme yok.
               </ThemedText>
             ) : (
               due.slice(0, 5).map(({ p, date }) => (

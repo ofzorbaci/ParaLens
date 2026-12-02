@@ -46,7 +46,7 @@ export function ColumnMapper({
     <Card>
       <ThemedText type="smallBold">Sütunları eşleştir</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Dosyandaki sütunlardan hangisinin ne olduğunu seç. Tanıdıklarımızı seçtik; değiştirebilirsin.
+        Hangi sütun ne? Tanıdıklarımızı seçtik.
       </ThemedText>
       {FIELDS.map((f) => (
         <View key={f.field} style={styles.field}>

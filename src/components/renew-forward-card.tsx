@@ -90,14 +90,12 @@ export function RenewForwardCard({ h }: { h: Holding }) {
     <Card>
       <ThemedText style={styles.cardTitle}>Bankaları karşılaştır</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Bankaların bu vade için teklif ettiği faizleri yaz; hangisinin 12 ayda bugünün lirasıyla ne kazandıracağını
-        yan yana gör. Beklenen enflasyon {formatRate(cpi)} (TCMB Piyasa Katılımcıları Anketi,{' '}
-        {formatMonth(expectations.month)}). {term} gün vade, {formatRate(withholding)} stopaj.
+        Bankaların teklif ettiği faizleri yaz; 12 ayda bugünün lirasıyla ne kazandıracağını gör.
       </ThemedText>
 
       {filledFrom && (
         <ThemedText type="small" themeColor="textSecondary">
-          {formatDate(filledFrom)} tarihinde yazdığın teklifler dolduruldu; yalnızca değişenleri güncelle.
+          {formatDate(filledFrom)} tarihli tekliflerin dolduruldu.
         </ThemedText>
       )}
       {offers.map((o, i) => (
@@ -170,9 +168,7 @@ export function RenewForwardCard({ h }: { h: Holding }) {
       {h.grossRate !== undefined && <Line label={`Şu anki faizinle (${formatRate(h.grossRate)})`} ratio={current!} lira={lira(current!)} />}
       {previous !== undefined && <Line label="Geçen vadede gerçekleşen" ratio={previous} />}
       <ThemedText type="small" themeColor="textSecondary">
-        Sağdaki lira, bugünkü bakiyenin 12 ayda bugünün lirasıyla kazanacağı ya da kaybedeceği alım gücü. Beklenti
-        hesabıdır; enflasyon farklı gelirse sonuç değişir. Faizleri sen yazarsın; banka adına bir teklif değildir.
-        Yatırım tavsiyesi değildir.
+        Beklenen enflasyon {formatRate(cpi)} (TCMB anketi, {formatMonth(expectations.month)}) · {term} gün, {formatRate(withholding)} stopaj. Beklenti hesabıdır; yatırım tavsiyesi değildir.
       </ThemedText>
     </Card>
   );

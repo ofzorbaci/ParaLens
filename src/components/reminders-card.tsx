@@ -62,7 +62,7 @@ export function RemindersCard() {
         premium ? 'Faiz kararı açıklandığında' : 'Faiz kararı açıklandığında · Premium',
         nextRates.length > 0
           ? `TCMB Para Politikası Kurulu kararı 14:00’te açıklanır. Sonraki: ${ANNOUNCEMENT_FMT.format(nextRates[0])}.`
-          : 'TCMB yeni toplantı takvimini henüz yayımlamadı; yayımlanınca otomatik eklenecek.',
+          : 'Yeni takvim yayımlanınca eklenecek.',
         settings.notifyRate ?? false,
         nextRates.length === 0,
       )}
@@ -106,8 +106,7 @@ export function RemindersCard() {
         </ThemedText>
       )}
       <ThemedText type="small" themeColor="textSecondary">
-        Hatırlatmalar telefonda kurulur, internet ya da sunucu gerektirmez. Bildirimde rakam yazmaz; açıklanan oranı
-        uygulamada görürsün.
+        Bildirimde rakam yazmaz.
       </ThemedText>
     </Card>
   );

@@ -61,8 +61,7 @@ export function MoneyMarketCard() {
     <Card>
       <ThemedText style={styles.title}>Bu hafta: fonun mu, mevduat mı?</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Para piyasası fonunun son 1 aylık getirisi, aynı süre ortalama mevduatla (TCMB, 32 gün vade, {formatDate(rates.date)}{' '}
-        haftası). İkisi de stopaj öncesi.
+        Son 1 ay, stopaj öncesi · mevduat: TCMB ortalaması.
       </ThemedText>
       {rows.map((r) => (
         <View key={r.id} style={[styles.row, { borderColor: theme.border }]}>
@@ -89,8 +88,7 @@ export function MoneyMarketCard() {
         </View>
       ))}
       <ThemedText type="small" themeColor="textSecondary">
-        Fon parana her gün ulaşmanı sağlar; mevduatta vade dolmadan çekersen faiz yanar. Geçmiş getiri, geleceği
-        göstermez · Yatırım tavsiyesi değildir.
+        Geçmiş getiri, geleceği göstermez · Yatırım tavsiyesi değildir.
       </ThemedText>
     </Card>
   );

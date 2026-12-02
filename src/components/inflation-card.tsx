@@ -50,8 +50,8 @@ export function InflationCard() {
         <ThemedText type="smallBold">Senin enflasyonun kaç?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {saved !== undefined
-            ? `Sepetine göre ${formatRate(saved)}. Cevaplarını değiştirebilir ya da kalem kalem düzenleyebilirsin.`
-            : '5 soruyla kira, ulaşım, okul paylarından sana özel oranı hesapla. Ücretsiz.'}
+            ? `Sepetine göre ${formatRate(saved)}.`
+            : '5 soruyla sana özel oranı hesapla.'}
         </ThemedText>
         <Button title={saved !== undefined ? 'Enflasyonumu aç' : '5 soruyla hesapla'} onPress={openMine} />
       </View>

@@ -29,17 +29,17 @@ export function PowerSection() {
         {yearBack ? 'Son 12 ay' : 'İlk yatırımdan bu yana'}
       </ThemedText>
       {series ? (
-        <PremiumGate feature="powerChart" pitch="Hesabında görünen tutarın, başlangıç fiyatlarıyla ay ay ne ettiğini grafikte gör.">
+        <PremiumGate feature="powerChart" pitch="Birikiminin ay ay gerçek değeri.">
           <PowerCard series={series} />
         </PremiumGate>
       ) : (
         <EmptyPower />
       )}
-      <PremiumGate feature="benchmarks" pitch="Birikimini dolar, euro, gram altın, BIST 100, mevduat ve nakit TL ile bugünün lirasıyla aynı grafikte kıyasla; zaman makinesiyle geçmişteki birikimini bugünün fiyatlarıyla gör.">
+      <PremiumGate feature="benchmarks" pitch="Birikimini dolar, altın, BIST 100 ve mevduatla aynı grafikte kıyasla.">
         <CompareCard />
       </PremiumGate>
       {isLaunched('scenario') && (
-        <PremiumGate feature="scenario" pitch="Enflasyon piyasa beklentisi, bugünkü oran ya da hanehalkı beklentisi gibi gelirse mevduatının reel getirisini hesapla.">
+        <PremiumGate feature="scenario" pitch="Enflasyon farklı gelirse mevduatın ne kazandırır?">
           <ScenarioCard />
         </PremiumGate>
       )}
@@ -52,7 +52,7 @@ function EmptyPower() {
   return (
     <Card>
       <ThemedText type="small" themeColor="textSecondary">
-        Varlık ekledikçe hesabında görünen tutarla gerçek alım gücünü burada ay ay karşılaştıracağız.
+        Varlık ekledikçe alım gücün burada görünecek.
       </ThemedText>
     </Card>
   );

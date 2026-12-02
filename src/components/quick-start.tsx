@@ -62,8 +62,7 @@ export function QuickStart() {
       <Card>
         <ThemedText style={styles.title}>Hangi harcaman enflasyonunu yükseltiyor?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Kira, market, ulaşım, okul… Herkesin enflasyonu farklı. Harcamalarından sana özel oranı hesaplayalım, seni en
-          çok hangi kalemin vurduğunu gör. Hesap açman gerekmez; veriler telefonunda kalır.
+          Harcamalarından sana özel enflasyonu hesaplayalım. Hesap açman gerekmez.
         </ThemedText>
         <Button title="Kendi enflasyonumu hesapla" onPress={() => router.push('/my-inflation')} />
         <Button title="Harcamalarımı gir" kind="secondary" onPress={() => router.push('/butce')} />

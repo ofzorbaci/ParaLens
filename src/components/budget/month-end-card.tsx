@@ -32,12 +32,12 @@ export function MonthEndCard() {
           <Row label="TÜFE" value={formatRate(p.official)} />
           <ThemedText type="small" themeColor="textSecondary">
             Bu oranı en çok {p.rows[0].label.toLocaleLowerCase('tr-TR')} yükseltiyor ({p.rows[0].contribution.toFixed(1).replace('.', ',')} puan).
-            {p.source === 'questions' ? ' 5 soruluk tahmin; bir tam ay harcamadan sonra gerçek veriye geçer.' : ''}
+            {p.source === 'questions' ? ' 5 soruluk tahmin.' : ''}
           </ThemedText>
         </>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          Bütçe’ye bir ay harcama yazınca, enflasyonunu en çok hangi kalemin yükselttiğini burada göreceksin.
+          Bütçe’ye bir ay harcama yaz, burada görelim.
         </ThemedText>
       )}
       {salary ? (
@@ -50,7 +50,7 @@ export function MonthEndCard() {
         </>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          Maaşını Bütçe’ye “Maaş” geliri olarak yazınca, iki ay sonra alım gücünün nasıl değiştiğini burada görürsün.
+          Maaşını “Maaş” geliri olarak yaz; alım gücü burada görünür.
         </ThemedText>
       )}
     </Card>

@@ -48,7 +48,7 @@ export default function ProfileScreen() {
       <PremiumCard />
 
       <ThemedText type="small" themeColor="textSecondary">
-        Enflasyon ölçüsü, hedef ve alarmlar, hatırlatmalar ve portföyler Araçlar sekmesinde.
+        Ölçü, alarm ve hatırlatmalar Araçlar sekmesinde.
       </ThemedText>
 
       <SecurityCard />
@@ -58,8 +58,7 @@ export default function ProfileScreen() {
       <Card>
         <ThemedText style={styles.cardTitle}>Destek</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Yanlış bir rakam ya da hata mı gördün? E-posta taslağı açılır; uygulama sürümü ve veri tarihleri eklenir,
-          tutarlar eklenmez.
+          Yanlış bir rakam mı gördün? Bize yaz; tutarların eklenmez.
         </ThemedText>
         <Button
           title="Hata bildir"
@@ -141,8 +140,7 @@ export default function ProfileScreen() {
           return <Row key={label} label={label} value={formatRate(t.rate)} />;
         })}
         <ThemedText type="small" themeColor="textSecondary">
-          {formatDate(feed.withholding.validUntil)} tarihine kadar geçerli. Kaynak: {feed.withholding.source}. Varlık
-          eklerken değiştirebilirsin.
+          {formatDate(feed.withholding.validUntil)} tarihine kadar geçerli.
         </ThemedText>
       </Card>
 
@@ -157,8 +155,7 @@ export default function ProfileScreen() {
       <Card>
         <ThemedText style={styles.cardTitle}>ParaLens’i kim yaptı?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          ParaLens’i, Serbest Piyasa Analiz YouTube kanalının sahibi Ömer Faruk Zorbacı yaptı. Amaç basit: birikimin
-          enflasyonun önünde mi, dürüstçe ölçmek. Soru ve önerilerini “Hata bildir” ile doğrudan bana yazabilirsin.
+          ParaLens’i Serbest Piyasa Analiz’den Ömer Faruk Zorbacı yaptı. Soru ve önerilerin için “Hata bildir”.
         </ThemedText>
         <Button
           title="Kanalı aç"
@@ -171,7 +168,7 @@ export default function ProfileScreen() {
       <Card>
         <ThemedText style={styles.cardTitle}>Gizlilik</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Varlıkların yalnızca bu telefonda saklanır. Hesap açman gerekmez, hiçbir sunucuya gönderilmez.
+          Verilerin yalnızca bu telefonda; hesap yok.
         </ThemedText>
         <Button title="Verin nerede? Kanıtını gör" kind="secondary" onPress={() => router.push('/privacy-proof')} />
       </Card>
@@ -179,8 +176,7 @@ export default function ProfileScreen() {
       <Card>
         <ThemedText style={styles.cardTitle}>Yasal</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          ParaLens bir hesaplama ve bilgi aracıdır; yatırım danışmanlığı yapmaz, alım satım önermez. Geçmiş veriler
-          gelecekteki sonuçları garanti etmez.
+          ParaLens bir hesaplama aracıdır; yatırım tavsiyesi vermez. Geçmiş, geleceği garanti etmez.
         </ThemedText>
         {!!legal.termsUrl && (
           <Button title="Kullanım koşulları" kind="secondary" onPress={() => WebBrowser.openBrowserAsync(legal.termsUrl!)} />

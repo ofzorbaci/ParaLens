@@ -54,8 +54,7 @@ export function BackupCard() {
     <Card>
       <ThemedText style={styles.title}>Yedekleme</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        Verilerin her değişiklikte telefonunda otomatik yedeklenir; bu yedek telefonun iCloud ya da Google yedeğine
-        dahildir. Telefon değiştirirken ya da ekstra güvence için şifreli bir yedek dosyası da oluşturabilirsin.
+        Verilerin otomatik yedeklenir ve telefonunun iCloud/Google yedeğine dahildir. Telefon değiştirirken şifreli yedek de alabilirsin.
       </ThemedText>
       {autoBackupAt && (
         <ThemedText type="smallBold" style={{ color: theme.accent }}>

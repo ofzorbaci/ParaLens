@@ -135,8 +135,7 @@ export default function PaywallScreen() {
           Süreklilik sözü
         </ThemedText>
         <ThemedText type="small" style={{ color: C.muted }}>
-          Geliştirme bir gün dursa da Premium’un açık kalır ve verilerin telefonunda durur. Fiyatlar herkese açık veri
-          akışından otomatik güncellenmeye devam eder.
+          Geliştirme dursa da Premium’un açık kalır, fiyatlar güncellenmeye devam eder.
         </ThemedText>
       </View>
 
@@ -161,7 +160,7 @@ export default function PaywallScreen() {
         <View style={styles.block}>
           <ThemedText type="small" style={[styles.center, { color: C.muted }]}>
             {purchasesAvailable()
-              ? 'Abonelik seçenekleri şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'
+              ? 'Seçenekler yüklenemedi; bağlantını kontrol et.'
               : `Abonelik, uygulamanın ${STORE} sürümünde açılacak.`}
           </ThemedText>
           {__DEV__ && (
@@ -282,8 +281,7 @@ export default function PaywallScreen() {
 
       {!!legal.termsUrl && (
         <ThemedText type="small" style={[styles.center, styles.fine, { color: C.muted }]}>
-          Satın alarak Kullanım Koşulları’nı kabul etmiş olursun. Dijital içerik hemen kullanıma açıldığı için cayma
-          hakkı yoktur; iade talepleri {STORE} üzerinden değerlendirilir.
+          Satın alarak Kullanım Koşulları’nı kabul edersin. Dijital içerik olduğu için cayma hakkı yoktur; iadeler {STORE} üzerinden.
         </ThemedText>
       )}
 

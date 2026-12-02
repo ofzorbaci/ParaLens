@@ -134,7 +134,7 @@ export function CompareCard() {
           );
         })}
         <ThemedText type="small" themeColor="textSecondary">
-          Bir satıra dokunarak çizgisini gizle ya da göster.
+          Gizlemek için satıra dokun.
         </ThemedText>
       </View>
 
@@ -155,13 +155,11 @@ export function CompareCard() {
 
       <ThemedText type="small" themeColor="textSecondary">
         {!c.lines.some((l) => l.key === 'portfolio')
-          ? 'Bu dönemin başında elinde olan bir varlık yok; birikimin çizgisi için daha kısa bir dönem seç. '
+          ? 'Birikimin çizgisi için daha kısa bir dönem seç. '
           : c.excluded > 0
-            ? `Dönem içinde aldığın ${c.excluded} varlık, yeni para kazanç gibi görünmesin diye dışarıda. `
+            ? `Dönem içinde aldığın ${c.excluded} varlık dahil değil. `
             : ''}
-        Dolar, euro ve altın ay sonu fiyatları (ECB, Dünya Bankası); BIST 100 temettüler dahil getiri endeksi (Borsa
-        İstanbul, TCMB EVDS); mevduat o ayki politika faiziyle aylık yenileme ve stopaj varsayımıdır.{c.estimated ? ' Fiyat geçmişi olmayan varlıklarda ara aylar tahminidir.' : ''} Geçmiş, geleceği
-        göstermez.
+        Kaynak: ECB, Dünya Bankası, Borsa İstanbul, TCMB.{c.estimated ? ' Ara aylar tahmini.' : ''} Geçmiş, geleceği göstermez.
       </ThemedText>
     </Card>
   );

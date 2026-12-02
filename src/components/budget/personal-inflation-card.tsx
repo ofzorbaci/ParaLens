@@ -71,7 +71,7 @@ export function PersonalInflationCard() {
       <ThemedText type="small" themeColor="textSecondary">
         {p.source === 'spending'
           ? `${formatMonth(p.month!)} harcamalarından, TÜİK grup artışlarıyla. `
-          : 'Şimdilik 5 soruluk tahmin; bir tam ay harcama yazınca gerçek veriye geçer. '}
+          : '5 soruluk tahmin. '}
         {Math.abs(gap) < 0.5 ? 'Resmi orana çok yakın.' : gap > 0 ? `Resmi oranın ${points(gap)} üstünde.` : `Resmi oranın ${points(-gap)} altında.`}
       </ThemedText>
 

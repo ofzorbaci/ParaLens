@@ -43,7 +43,7 @@ export function GoalsCard() {
         <View style={styles.flex}>
           <ThemedText type="smallBold">Reel getirim eksiye düşerse haber ver</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Fiyatlar ya da yeni TÜFE güncellenince kontrol ederiz; durum değişince tek bildirim gelir.
+            Durum değişince bir kez bildirim gelir.
           </ThemedText>
         </View>
         <Switch
@@ -58,14 +58,13 @@ export function GoalsCard() {
       {goal ? (
         <View style={styles.goal}>
           <ThemedText type="small" themeColor="textSecondary">
-            {formatDate(goal.setAt)} fiyatlarıyla {formatTL(goal.amount)}. Enflasyon arttıkça hedef de aynı alım gücünü
-            koruyacak şekilde büyür; ilerlemeni Özet’te görürsün.
+            {formatDate(goal.setAt)} fiyatlarıyla {formatTL(goal.amount)}; enflasyonla birlikte büyür.
           </ThemedText>
           <Button title="Hedefi kaldır" kind="secondary" compact onPress={() => setGoal(undefined)} />
         </View>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
-          Örneğin “bugünün lirasıyla ₺1.000.000”. Birikimin bu alım gücüne ulaşınca haber veririz.
+          Birikimin bu alım gücüne ulaşınca haber veririz.
         </ThemedText>
       )}
       <Field label={goal ? 'Yeni hedef' : 'Hedef tutar'} prefix="₺" keyboardType="decimal-pad" placeholder="1.000.000" value={amount} onChangeText={setAmount} />

@@ -67,7 +67,7 @@ export function BasketEditor({ onSaved }: { onSaved?: () => void }) {
         </View>
         <ThemedText type="small" themeColor="textSecondary">
           {groups ? `Grup artışları TÜİK’in ${formatMonth(groups.month)} verisi. ` : ''}
-          Bütçe’ye bir ay harcama yazınca tahmin yerine senin gerçek harcamandan hesaplarız.
+          Bütçe’ye harcama yazarsan gerçek harcamandan hesaplarız.
         </ThemedText>
         <Button title="Kaydet: Özet’te bu orana karşı da ölç" onPress={() => save(false)} disabled={personal === undefined} />
         <Button

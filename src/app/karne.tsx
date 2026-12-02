@@ -53,8 +53,7 @@ export default function KarneScreen() {
         <Card>
           <ThemedText type="smallBold">{formatMonth(pending)} TÜFE’si güncelleniyor</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Yeni veri birkaç dakika içinde gelecek. Aşağıdaki karne {formatMonth(lastCpi.month)} verisiyle; yeni karnen
-            hazır olunca burada görünecek.
+            Yeni veri birazdan gelecek; aşağıdaki karne {formatMonth(lastCpi.month)} verisiyle.
           </ThemedText>
         </Card>
       )}
@@ -96,7 +95,7 @@ export default function KarneScreen() {
 
       {total && <Button title="Karnemi paylaş" onPress={() => void share()} />}
 
-      <PremiumGate feature="netWorth" pitch="Ay sonunda enflasyonunu en çok hangi kalemin yükselttiğini ve maaşının alım gücünü gör.">
+      <PremiumGate feature="netWorth" pitch="Enflasyonunu en çok yükselten kalem ve maaşının alım gücü.">
         <MonthEndCard />
       </PremiumGate>
       {status && (
@@ -109,7 +108,7 @@ export default function KarneScreen() {
         <Card>
           <ThemedText type="smallBold">Peki dolar ve altın ne yaptı?</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Aynı dönemde birikimini dolar, gram altın, mevduat ve nakit TL ile bugünün lirasıyla kıyasla.
+            Aynı dönemde dolar, altın ve mevduatla kıyasla.
           </ThemedText>
           <Button
             title={premium ? 'Kıyas grafiğini aç' : 'Kıyasla · Premium'}

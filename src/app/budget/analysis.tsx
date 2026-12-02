@@ -81,7 +81,7 @@ export default function AnalysisScreen() {
       </Card>
 
       {launched && (
-        <PremiumGate feature="budgetAnalysis" pitch="Hangi gün ne kadar harcadığını takvim üzerinde renklerle gör; harcamanın yoğunlaştığı günleri yakala.">
+        <PremiumGate feature="budgetAnalysis" pitch="Hangi gün ne kadar harcadığını takvimde gör.">
           <HeatMap month={range.to.slice(0, 7)} />
         </PremiumGate>
       )}
