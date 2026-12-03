@@ -9,13 +9,14 @@ import { exportBackup, pickBackupText } from '@/lib/backup-file';
 import { useTheme } from '@/hooks/use-theme';
 import { formatLongDate, formatStamp } from '@/lib/format';
 import { budgetData, restoreBudget } from '@/state/budget';
-import { restoreData, useStore } from '@/state/store';
+import { restoreData, updateSettings, useStore } from '@/state/store';
 
 /** Password-protected backup to a file the user keeps (Files, iCloud Drive, Google Drive). */
 export function BackupCard() {
   const theme = useTheme();
   const holdings = useStore((s) => s.allHoldings);
   const autoBackupAt = useStore((s) => s.autoBackupAt);
+  const lastEncrypted = useStore((s) => s.settings.lastEncryptedBackupAt);
   const settings = useStore((s) => s.settings);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,6 +39,7 @@ export function BackupCard() {
   const onExport = () =>
     run('Şifreleniyor…', async () => {
       await exportBackup({ holdings, settings, budget: budgetData(), exportedAt: new Date().toISOString() }, password);
+      updateSettings({ lastEncryptedBackupAt: new Date().toISOString() });
       setStatus('Yedek hazır. Kaydettiğin yeri ve şifreni unutma; şifre olmadan açılamaz.');
     });
 
@@ -55,6 +57,9 @@ export function BackupCard() {
       <ThemedText style={styles.title}>Yedekleme</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         Verilerin otomatik yedeklenir ve telefonunun iCloud/Google yedeğine dahildir. Telefon değiştirirken şifreli yedek de alabilirsin.
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {lastEncrypted ? `Son şifreli yedek: ${formatStamp(lastEncrypted)}` : 'Henüz şifreli yedek almadın.'}
       </ThemedText>
       {autoBackupAt && (
         <ThemedText type="smallBold" style={{ color: theme.accent }}>
@@ -89,7 +94,7 @@ export function BackupCard() {
             {formatLongDate(pending.exportedAt.slice(0, 10))} tarihli yedekte {pending.holdings.length} varlık var.
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Şu anki {holdings.length} varlığın yerine geçecek.
+            Şu anki {holdings.length} varlığın{pending.budget ? ' ve bütçe kayıtların' : ''} yerine geçecek.
           </ThemedText>
           <Button
             title="Yedeği yükle"

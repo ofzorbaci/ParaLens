@@ -8,10 +8,12 @@ import { useTheme } from '@/hooks/use-theme';
 
 /** Everything the app asks the internet, and why. Nothing on this list carries the user's data. */
 const CALLS: { host: string; what: string; sends: string }[] = [
-  { host: 'ofzorbaci.github.io', what: 'TÜFE, politika faizi, beklenti, stopaj ve grup verisi (ParaLens veri akışı)', sends: 'Hiçbir şey; herkese aynı dosya' },
+  { host: 'ofzorbaci.github.io', what: 'TÜFE, faiz, stopaj verisi ve TEFAS fon fiyatları (ParaLens veri akışı)', sends: 'Hiçbir şey; herkese aynı dosya' },
   { host: 'www.tcmb.gov.tr', what: 'Yeni TÜFE açıklandı mı ve günün kuru (yedek)', sends: 'Hiçbir şey' },
-  { host: 'api.frankfurter.dev', what: 'Dolar, euro, sterlin kuru (Avrupa Merkez Bankası)', sends: 'Hiçbir şey; yalnızca para birimi ve tarih' },
-  { host: 'api.gold-api.com', what: 'Altının ons fiyatı', sends: 'Hiçbir şey' },
+  { host: 'api.frankfurter.dev', what: 'Dolar, euro, sterlin kuru (Avrupa Merkez Bankası)', sends: 'Yalnızca para birimi ve tarih (geçmiş kur için alış tarihi); tutar yok' },
+  { host: 'cdn.jsdelivr.net · currency-api.pages.dev', what: 'Yedek kur, ana kaynak yanıt vermezse', sends: 'Hiçbir şey' },
+  { host: 'api.gold-api.com · api.goldprice.dev', what: 'Altının ons fiyatı (ikincisi yedek)', sends: 'Hiçbir şey' },
+  { host: 'u.expo.dev', what: 'Uygulama güncellemesi var mı', sends: 'Uygulama sürümü, telefonun türü (iOS/Android) ve rastgele bir kurulum kimliği' },
   { host: 'RevenueCat · App Store · Google Play', what: 'Aboneliğin geçerli mi', sends: 'Rastgele bir kullanıcı kimliği, abonelik durumu ve kişisel enflasyonu açıp açmadığın (evet/hayır)' },
 ];
 

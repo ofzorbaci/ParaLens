@@ -6,6 +6,7 @@ import { NetWorthCard } from '@/components/budget/net-worth-card';
 import { HeroCard } from '@/components/hero';
 import { MAIN_PORTFOLIO, NO_PORTFOLIOS } from '@/components/portfolios-card';
 import { MoneyMarketCard } from '@/components/money-market-card';
+import { BackupReminderCard } from '@/components/backup-reminder-card';
 import { QuickStart } from '@/components/quick-start';
 import { usePriceAlertWatcher } from '@/components/price-alerts-card';
 import { TrialReportCard } from '@/components/trial-report-card';
@@ -150,6 +151,8 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
       )}
 
       <TrialReportCard />
+
+      <BackupReminderCard />
 
       {total && <MoneyMarketCard />}
 

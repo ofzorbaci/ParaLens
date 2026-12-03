@@ -92,6 +92,9 @@ export type Settings = {
   bankOffers?: { bank: string; rate: number; date: string }[];
   /** the day-14 report card was closed */
   trialReportClosed?: boolean;
+  /** last encrypted backup file made, and when the reminder to make one was put off */
+  lastEncryptedBackupAt?: string;
+  backupReminderSnoozedAt?: string;
   /** Döviz ve altın alarmları (Premium) */
   priceAlerts?: import('./price-alerts').PriceAlert[];
   /** Premium: notify when the portfolio's real return turns negative */
