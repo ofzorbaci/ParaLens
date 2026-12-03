@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-03T09:31:40.888Z",
+ "generatedAt": "2026-12-03T10:08:57.115Z",
  "cpi": {
   "rows": [
    {
@@ -1454,11 +1454,11 @@
   "validUntil": "2026-12-31",
   "tiers": [
    {
-    "maxDays": 182,
+    "maxDays": 184,
     "rate": 17.5
    },
    {
-    "maxDays": 365,
+    "maxDays": 366,
     "rate": 15
    },
    {
@@ -2492,330 +2492,330 @@
   "rows": [
    {
     "month": "2020-01",
-    "value": 259.127
+    "value": 257.971
    },
    {
     "month": "2020-02",
-    "value": 259.25
+    "value": 258.678
    },
    {
     "month": "2020-03",
-    "value": 258.076
+    "value": 258.115
    },
    {
     "month": "2020-04",
-    "value": 256.032
+    "value": 256.389
    },
    {
     "month": "2020-05",
-    "value": 255.802
+    "value": 256.394
    },
    {
     "month": "2020-06",
-    "value": 257.042
+    "value": 257.797
    },
    {
     "month": "2020-07",
-    "value": 258.352
+    "value": 259.101
    },
    {
     "month": "2020-08",
-    "value": 259.316
+    "value": 259.918
    },
    {
     "month": "2020-09",
-    "value": 259.997
+    "value": 260.28
    },
    {
     "month": "2020-10",
-    "value": 260.319
+    "value": 260.388
    },
    {
     "month": "2020-11",
-    "value": 260.911
+    "value": 260.229
    },
    {
     "month": "2020-12",
-    "value": 262.045
+    "value": 260.474
    },
    {
     "month": "2021-01",
-    "value": 262.687
+    "value": 261.582
    },
    {
     "month": "2021-02",
-    "value": 263.579
+    "value": 263.014
    },
    {
     "month": "2021-03",
-    "value": 264.961
+    "value": 264.877
    },
    {
     "month": "2021-04",
-    "value": 266.614
+    "value": 267.054
    },
    {
     "month": "2021-05",
-    "value": 268.383
+    "value": 269.195
    },
    {
     "month": "2021-06",
-    "value": 270.654
+    "value": 271.696
    },
    {
     "month": "2021-07",
-    "value": 271.903
+    "value": 273.003
    },
    {
     "month": "2021-08",
-    "value": 272.676
+    "value": 273.567
    },
    {
     "month": "2021-09",
-    "value": 273.91
+    "value": 274.31
    },
    {
     "month": "2021-10",
-    "value": 276.55
+    "value": 276.589
    },
    {
     "month": "2021-11",
-    "value": 278.919
+    "value": 277.948
    },
    {
     "month": "2021-12",
-    "value": 280.845
+    "value": 278.802
    },
    {
     "month": "2022-01",
-    "value": 282.543
+    "value": 281.148
    },
    {
     "month": "2022-02",
-    "value": 284.5
+    "value": 283.716
    },
    {
     "month": "2022-03",
-    "value": 287.674
+    "value": 287.504
    },
    {
     "month": "2022-04",
-    "value": 288.561
+    "value": 289.109
    },
    {
     "month": "2022-05",
-    "value": 291.298
+    "value": 292.296
    },
    {
     "month": "2022-06",
-    "value": 294.957
+    "value": 296.311
    },
    {
     "month": "2022-07",
-    "value": 294.913
+    "value": 296.276
    },
    {
     "month": "2022-08",
-    "value": 295.097
+    "value": 296.171
    },
    {
     "month": "2022-09",
-    "value": 296.349
+    "value": 296.808
    },
    {
     "month": "2022-10",
-    "value": 298.007
+    "value": 298.012
    },
    {
     "month": "2022-11",
-    "value": 298.786
+    "value": 297.711
    },
    {
     "month": "2022-12",
-    "value": 298.832
+    "value": 296.797
    },
    {
     "month": "2023-01",
-    "value": 300.42
+    "value": 299.17
    },
    {
     "month": "2023-02",
-    "value": 301.45
+    "value": 300.84
    },
    {
     "month": "2023-03",
-    "value": 301.821
+    "value": 301.836
    },
    {
     "month": "2023-04",
-    "value": 302.845
+    "value": 303.363
    },
    {
     "month": "2023-05",
-    "value": 303.334
+    "value": 304.127
    },
    {
     "month": "2023-06",
-    "value": 304.014
+    "value": 305.109
    },
    {
     "month": "2023-07",
-    "value": 304.609
+    "value": 305.691
    },
    {
     "month": "2023-08",
-    "value": 306.082
+    "value": 307.026
    },
    {
     "month": "2023-09",
-    "value": 307.276
+    "value": 307.789
    },
    {
     "month": "2023-10",
-    "value": 307.696
+    "value": 307.671
    },
    {
     "month": "2023-11",
-    "value": 308.148
+    "value": 307.051
    },
    {
     "month": "2023-12",
-    "value": 308.741
+    "value": 306.746
    },
    {
     "month": "2024-01",
-    "value": 309.698
+    "value": 308.417
    },
    {
     "month": "2024-02",
-    "value": 310.967
+    "value": 310.326
    },
    {
     "month": "2024-03",
-    "value": 312.345
+    "value": 312.332
    },
    {
     "month": "2024-04",
-    "value": 313.023
+    "value": 313.548
    },
    {
     "month": "2024-05",
-    "value": 313.175
+    "value": 314.069
    },
    {
     "month": "2024-06",
-    "value": 313.044
+    "value": 314.175
    },
    {
     "month": "2024-07",
-    "value": 313.569
+    "value": 314.54
    },
    {
     "month": "2024-08",
-    "value": 314.062
+    "value": 314.796
    },
    {
     "month": "2024-09",
-    "value": 314.732
+    "value": 315.301
    },
    {
     "month": "2024-10",
-    "value": 315.631
+    "value": 315.664
    },
    {
     "month": "2024-11",
-    "value": 316.528
+    "value": 315.493
    },
    {
     "month": "2024-12",
-    "value": 317.604
+    "value": 315.605
    },
    {
     "month": "2025-01",
-    "value": 318.961
+    "value": 317.671
    },
    {
     "month": "2025-02",
-    "value": 319.679
+    "value": 319.082
    },
    {
     "month": "2025-03",
-    "value": 319.785
+    "value": 319.799
    },
    {
     "month": "2025-04",
-    "value": 320.302
+    "value": 320.795
    },
    {
     "month": "2025-05",
-    "value": 320.62
+    "value": 321.465
    },
    {
     "month": "2025-06",
-    "value": 321.435
+    "value": 322.561
    },
    {
     "month": "2025-07",
-    "value": 322.169
+    "value": 323.048
    },
    {
     "month": "2025-08",
-    "value": 323.291
+    "value": 323.976
    },
    {
     "month": "2025-09",
-    "value": 324.245
+    "value": 324.8
    },
    {
     "month": "2025-11",
-    "value": 325.063
+    "value": 324.122
    },
    {
     "month": "2025-12",
-    "value": 326.031
+    "value": 324.054
    },
    {
     "month": "2026-01",
-    "value": 326.588
+    "value": 325.252
    },
    {
     "month": "2026-02",
-    "value": 327.46
+    "value": 326.785
    },
    {
     "month": "2026-03",
-    "value": 330.293
+    "value": 330.213
    },
    {
     "month": "2026-04",
-    "value": 332.407
+    "value": 333.02
    },
    {
     "month": "2026-05",
-    "value": 333.979
+    "value": 335.123
    },
    {
     "month": "2026-06",
-    "value": 332.568
+    "value": 333.952
    },
    {
     "month": "2026-07",
-    "value": 332.813
+    "value": 333.918
    },
    {
     "month": "2026-08",
-    "value": 334.131
+    "value": 334.98
    },
    {
     "month": "2026-09",
-    "value": 336.298
+    "value": 336.94
    },
    {
     "month": "2026-10",
-    "value": 337.476
+    "value": 337.511
    }
   ],
-  "source": "ABD Çalışma İstatistikleri Bürosu (BLS) CPI-U, FRED üzerinden"
+  "source": "ABD Çalışma İstatistikleri Bürosu (BLS) CPI-U"
  },
  "depositRates": {
   "date": "2026-11-20",
@@ -2829,11 +2829,11 @@
     "rate": 42.31
    },
    {
-    "maxDays": 183,
+    "maxDays": 184,
     "rate": 39.86
    },
    {
-    "maxDays": 365,
+    "maxDays": 366,
     "rate": 38.73
    },
    {
@@ -3693,12 +3693,12 @@
   },
   "crypto": {
    "BTC": {
-    "price": 55353.81,
+    "price": 53694.9,
     "date": "2026-12-03",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1564.42,
+    "price": 1541.53,
     "date": "2026-12-03",
     "name": "Ethereum"
    },
@@ -3713,47 +3713,47 @@
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 530.25,
+    "price": 521.33,
     "date": "2026-12-03",
     "name": "BNB"
    },
    "SOL": {
-    "price": 66.43,
+    "price": 65.87,
     "date": "2026-12-03",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.8924,
+    "price": 0.89,
     "date": "2026-12-03",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.05551,
+    "price": 0.05449,
     "date": "2026-12-03",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1396,
+    "price": 0.1379,
     "date": "2026-12-03",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.2883,
+    "price": 0.2871,
     "date": "2026-12-03",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 6.14,
+    "price": 6.052,
     "date": "2026-12-03",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 8.493,
+    "price": 8.396,
     "date": "2026-12-03",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.64,
+    "price": 0.614,
     "date": "2026-12-03",
     "name": "Polkadot"
    },
@@ -3763,47 +3763,47 @@
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 40.27,
+    "price": 39.73,
     "date": "2026-12-03",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000351,
+    "price": 0.00000344,
     "date": "2026-12-03",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 201.1,
+    "price": 198.6,
     "date": "2026-12-03",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 1.118,
+    "price": 1.094,
     "date": "2026-12-03",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 3.133,
+    "price": 3.115,
     "date": "2026-12-03",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1146,
+    "price": 0.1142,
     "date": "2026-12-03",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3675,
+    "price": 0.3584,
     "date": "2026-12-03",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.1153,
+    "price": 0.1136,
     "date": "2026-12-03",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000326,
+    "price": 0.00000324,
     "date": "2026-12-03",
     "name": "Pepe"
    }
@@ -3998,22 +3998,5 @@
   ],
   "source": "Dünya Bankası (FP.CPI.TOTL.ZG)"
  },
- "errors": [
-  "TÜFE: fetch failed",
-  "Politika faizi: fetch failed",
-  "PPK takvimi: fetch failed",
-  "Beklenti anketi: fetch failed",
-  "Mevduat faizi: fetch failed",
-  "TÜFE grupları: fetch failed",
-  "BIST 100: fetch failed"
- ],
- "errorSince": {
-  "TÜFE": "2026-12-03T09:31:40.888Z",
-  "Politika faizi": "2026-12-03T09:31:40.888Z",
-  "PPK takvimi": "2026-12-03T09:31:40.888Z",
-  "Beklenti anketi": "2026-12-03T09:31:40.888Z",
-  "Mevduat faizi": "2026-12-03T09:31:40.888Z",
-  "TÜFE grupları": "2026-12-03T09:31:40.888Z",
-  "BIST 100": "2026-12-03T09:31:40.888Z"
- }
+ "errors": []
 }
