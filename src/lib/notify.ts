@@ -131,7 +131,8 @@ export async function cancelMaturityReminders(): Promise<void> {
 export function onNotificationOpen(open: (url: string) => void): () => void {
   const sub = Notifications.addNotificationResponseReceivedListener((r) => {
     const url = r.notification.request.content.data?.url;
-    if (typeof url === 'string') open(url);
+    // Only a screen inside the app: never another app's link or a web address.
+    if (typeof url === 'string' && /^\/(?!\/)[\w\-/[\]?=&.%]*$/.test(url)) open(url);
   });
   return () => sub.remove();
 }

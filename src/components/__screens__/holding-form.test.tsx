@@ -40,6 +40,11 @@ describe('add holding form: deposit fields', () => {
     expect(setPrincipal).toHaveBeenCalledWith('250.000');
   });
 
+  it('names every field for screen readers, not only by its placeholder', async () => {
+    await render(<DepositFields {...base} fxDeposit={undefined} />);
+    expect(screen.getByLabelText('Yatırdığın tutar')).toBeTruthy();
+  });
+
   it('adds the deposit-day rate for a dollar deposit', async () => {
     await render(<DepositFields {...base} fxDeposit="usd" autoWithholding={25} />);
     expect(screen.getByText('Yatırdığın günkü kur')).toBeTruthy();

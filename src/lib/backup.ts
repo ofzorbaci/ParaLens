@@ -15,6 +15,9 @@ export const BACKUP_APP = 'paralens';
 /** Ids of backups written by earlier versions; they still open. */
 const LEGACY_APPS = ['paraolcer', 'reel-getiri-pusulasi'];
 const ITERATIONS = 100_000;
+/** Accepted range when reading a file: below is too weak to be ours, above would hang the phone. */
+const MIN_ITERATIONS = 10_000;
+const MAX_ITERATIONS = 2_000_000;
 export const MIN_PASSWORD = 8;
 
 /** `budget` is absent in backups made before the Bütçe tab. */
@@ -63,7 +66,23 @@ export async function decryptBackup(text: string, password: string): Promise<Bac
   const known = file?.app === BACKUP_APP || LEGACY_APPS.includes(file?.app);
   if (!known || file.version !== 1) throw new Error('Bu dosya ParaLens yedeği değil');
 
-  const key = await deriveKey(password, hexToBytes(file.kdf.salt), file.kdf.iterations);
+  // The file says how it was sealed; a damaged or crafted one must not freeze the phone with a
+  // billion-round key derivation or crash on a missing field.
+  const iterations = file.kdf?.iterations;
+  const hex = (v: unknown) => typeof v === 'string' && /^[0-9a-f]*$/i.test(v) && v.length % 2 === 0;
+  if (
+    file.kdf?.alg !== 'PBKDF2-SHA256' ||
+    file.cipher?.alg !== 'AES-256-GCM' ||
+    !Number.isInteger(iterations) ||
+    iterations < MIN_ITERATIONS ||
+    iterations > MAX_ITERATIONS ||
+    !hex(file.kdf.salt) ||
+    !hex(file.cipher.nonce) ||
+    !hex(file.data)
+  ) {
+    throw new Error('Yedek dosyası bozulmuş');
+  }
+  const key = await deriveKey(password, hexToBytes(file.kdf.salt), iterations);
   let plain: Uint8Array;
   try {
     plain = gcm(key, hexToBytes(file.cipher.nonce)).decrypt(hexToBytes(file.data));

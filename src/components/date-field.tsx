@@ -74,8 +74,8 @@ export function DateField({ label, value, onChange, max }: Props) {
 
       {Platform.OS === 'ios' && (
         <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-          <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-            <Pressable style={[styles.sheet, { backgroundColor: theme.backgroundElement }]} onPress={() => {}}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Kapat" style={styles.backdrop} onPress={() => setOpen(false)}>
+            <Pressable accessible={false} style={[styles.sheet, { backgroundColor: theme.backgroundElement }]} onPress={() => {}}>
               <ThemedText type="smallBold">{label}</ThemedText>
               <DateTimePicker
                 value={draft}

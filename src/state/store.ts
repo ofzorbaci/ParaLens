@@ -174,10 +174,10 @@ export function loadStore(): Promise<void> {
       readSnapshot(),
     ]);
     const patch: Partial<State> = { ready: true };
-    if (holdings) patch.allHoldings = holdings;
+    if (Array.isArray(holdings)) patch.allHoldings = holdings;
     if (settings) patch.settings = { ...state.settings, ...settings };
     // Storage came back empty but the snapshot has data: recover instead of starting from zero.
-    if (!holdings && snapshot?.holdings.length) {
+    if (!Array.isArray(holdings) && snapshot?.holdings.length) {
       patch.allHoldings = snapshot.holdings;
       patch.settings = { ...state.settings, ...snapshot.settings };
       patch.restoredFromSnapshot = true;
@@ -194,7 +194,7 @@ export function loadStore(): Promise<void> {
       Object.assign(patch, feedPatch(cachedFeed, 'cached', lastCpiMonth()));
     }
     set(patch);
-    if (cpi && cpi.rows.at(-1)!.month > lastCpiMonth()) {
+    if (cpi?.rows?.length && cpi.rows.at(-1)!.month > lastCpiMonth()) {
       set({ cpi: { rows: cpi.rows, index: buildCpiIndex(cpi.rows), live: true } });
     }
     void initPurchases(applyStorePremium).then((s) => s && applyStorePremium(s));

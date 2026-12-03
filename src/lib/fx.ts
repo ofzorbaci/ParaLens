@@ -1,6 +1,8 @@
 // Exchange rates from Frankfurter (European Central Bank reference rates, no key needed).
 // Weekends and holidays resolve to the previous business day.
 
+import { fetchWithTimeout } from './http';
+
 const BASE = 'https://api.frankfurter.dev/v1';
 
 export type Currency = 'usd' | 'eur' | 'gbp';
@@ -13,7 +15,7 @@ export async function fetchTryRate(currency: Currency, date: string): Promise<nu
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
 
-  const res = await fetch(`${BASE}/${date}?base=${currency.toUpperCase()}&symbols=TRY`);
+  const res = await fetchWithTimeout(`${BASE}/${date}?base=${currency.toUpperCase()}&symbols=TRY`);
   if (!res.ok) throw new Error(`Kur alınamadı (${res.status})`);
   const body = (await res.json()) as { rates?: { TRY?: number } };
   const rate = body.rates?.TRY;
@@ -25,7 +27,7 @@ export async function fetchTryRate(currency: Currency, date: string): Promise<nu
 
 /** Daily TRY rates between two dates, keyed by 'YYYY-MM-DD' (business days only). */
 export async function fetchTryRateSeries(currency: Currency, from: string, to: string): Promise<Map<string, number>> {
-  const res = await fetch(`${BASE}/${from}..${to}?base=${currency.toUpperCase()}&symbols=TRY`);
+  const res = await fetchWithTimeout(`${BASE}/${from}..${to}?base=${currency.toUpperCase()}&symbols=TRY`);
   if (!res.ok) throw new Error(`Kur serisi alınamadı (${res.status})`);
   const body = (await res.json()) as { rates?: Record<string, { TRY?: number }> };
   const out = new Map<string, number>();

@@ -1,4 +1,5 @@
 import { FEED_VERSION, type Feed } from './feed-types';
+import { fetchWithTimeout } from './http';
 
 /** Shape check for a downloaded feed; anything unexpected is rejected and the cached feed stays. */
 export function isFeed(x: unknown): x is Feed {
@@ -21,7 +22,7 @@ export function isFeed(x: unknown): x is Feed {
 
 export async function fetchFeed(url: string): Promise<Feed> {
   // No custom headers: they would trigger a CORS preflight that GitHub Pages does not answer.
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) throw new Error(`Veri akışı alınamadı (${res.status})`);
   const body: unknown = await res.json();
   if (!isFeed(body)) throw new Error('Veri akışı beklenen biçimde değil');

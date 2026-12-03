@@ -19,6 +19,7 @@ import {
   type FundMonth,
   type UsMonth,
 } from './funds';
+import { fetchWithTimeout } from './http';
 
 const KEY = 'gg.funds.v1';
 
@@ -47,7 +48,7 @@ export async function loadFundBook(
   const cached = opts.cached ?? (await readCachedFundBook());
   if (cached && !opts.force && !fundBookStale(cached.fetchedAt, today)) return { result: cached, fresh: false };
   try {
-    const res = await fetch(fundLatestUrl(feedUrl));
+    const res = await fetchWithTimeout(fundLatestUrl(feedUrl));
     if (!res.ok) throw new Error(`Fon verisi alınamadı (${res.status})`);
     const book = parseFundLatest(await res.json());
     if (!book) throw new Error('Fon verisi beklenen biçimde değil');
@@ -97,7 +98,7 @@ async function loadMonthFile<T>(
     return cached.month;
   }
   try {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     const parsed = res.ok ? parse(await res.json()) : undefined;
     if (!parsed) return cached?.month;
     memo.set(month, parsed);

@@ -125,6 +125,19 @@ describe('encrypted backup', () => {
     expect(await decryptBackup(file, 'güçlü-şifre-1')).toEqual(data);
   });
 
+  it('refuses a damaged file instead of hanging or crashing on it', async () => {
+    const file = JSON.parse(await encryptBackup(data, 'doğru-şifre', rand));
+    const broken = (patch: (f: typeof file) => void) => {
+      const copy = JSON.parse(JSON.stringify(file));
+      patch(copy);
+      return decryptBackup(JSON.stringify(copy), 'doğru-şifre');
+    };
+    await expect(broken((f) => (f.kdf.iterations = 1e12))).rejects.toThrow(/bozulmuş/);
+    await expect(broken((f) => (f.kdf.iterations = 10))).rejects.toThrow(/bozulmuş/);
+    await expect(broken((f) => delete f.kdf)).rejects.toThrow(/bozulmuş/);
+    await expect(broken((f) => (f.cipher.nonce = 'zz'))).rejects.toThrow(/bozulmuş/);
+  });
+
   it('refuses a wrong password or a tampered file', async () => {
     const file = await encryptBackup(data, 'doğru-şifre', rand);
     await expect(decryptBackup(file, 'yanlış-şifre')).rejects.toThrow(/Şifre yanlış/);

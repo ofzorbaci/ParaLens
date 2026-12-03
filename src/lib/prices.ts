@@ -3,6 +3,7 @@
 
 import { fetchGoldUsdPerOunce, gramGoldTry } from './gold';
 import type { LivePrices } from './types';
+import { fetchWithTimeout } from './http';
 
 export type PriceKey = 'usd' | 'eur' | 'gbp' | 'gold';
 
@@ -52,7 +53,7 @@ export function parseTcmbRates(xml: string): { usd?: number; eur?: number; gbp?:
 type FxQuote = { usd: number; eur: number; gbp?: number; asOf?: string; source: string };
 
 async function fromEcb(): Promise<FxQuote> {
-  const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR,GBP');
+  const res = await fetchWithTimeout('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR,GBP');
   if (!res.ok) throw new Error(`ECB kuru alınamadı (${res.status})`);
   const body = (await res.json()) as { date?: string; rates?: { TRY?: number; EUR?: number; GBP?: number } };
   const usd = body.rates?.TRY;
@@ -63,7 +64,7 @@ async function fromEcb(): Promise<FxQuote> {
 }
 
 async function fromTcmb(): Promise<FxQuote> {
-  const res = await fetch('https://www.tcmb.gov.tr/kurlar/today.xml');
+  const res = await fetchWithTimeout('https://www.tcmb.gov.tr/kurlar/today.xml');
   if (!res.ok) throw new Error(`TCMB kuru alınamadı (${res.status})`);
   const { usd, eur, gbp, asOf } = parseTcmbRates(await res.text());
   if (!usd || !eur) throw new Error('TCMB yanıtı geçersiz');
@@ -95,7 +96,7 @@ const CURRENCY_API = [
 async function fromCurrencyApi(): Promise<FxQuote & { goldUsdOz?: number }> {
   for (const url of CURRENCY_API) {
     try {
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url);
       const q = res.ok ? parseCurrencyApi(await res.json()) : undefined;
       if (q) return q;
     } catch {
@@ -113,7 +114,7 @@ export function parseGoldpriceDev(body: unknown): number | undefined {
 }
 
 async function goldFromGoldpriceDev(): Promise<number> {
-  const res = await fetch('https://api.goldprice.dev/v1/prices?symbol=XAU-USD-SPOT');
+  const res = await fetchWithTimeout('https://api.goldprice.dev/v1/prices?symbol=XAU-USD-SPOT');
   const price = res.ok ? parseGoldpriceDev(await res.json()) : undefined;
   if (!price) throw new Error('goldprice.dev yanıtı geçersiz');
   return price;

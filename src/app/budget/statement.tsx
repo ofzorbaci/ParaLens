@@ -95,7 +95,7 @@ export default function StatementScreen() {
         <Icon name={{ ios: 'airplane', android: 'airplanemode_active', web: 'airplanemode_active' }} size={20} color={theme.infoText} />
         <ThemedText type="small" style={[styles.flex, { color: theme.infoText }]}>
           Dosyan yalnızca bu telefonda okunur.{' '}
-          <ThemedText type="smallBold" style={{ color: theme.infoText }} onPress={() => router.push('/privacy-proof')}>
+          <ThemedText type="smallBold" accessibilityRole="link" style={{ color: theme.infoText }} onPress={() => router.push('/privacy-proof')}>
             Uygulama internete ne gönderir? ›
           </ThemedText>
         </ThemedText>

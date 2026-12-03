@@ -213,7 +213,14 @@ export function Field({
           { backgroundColor: theme.backgroundElement, borderColor: error ? theme.negative : theme.border },
         ]}>
         {prefix ? <ThemedText style={styles.adornment}>{prefix}</ThemedText> : null}
-        <TextInput placeholderTextColor={theme.textSecondary} style={[styles.input, { color: theme.text }]} {...input} />
+        {/* Screen readers announce the field's name (and its error), not only the placeholder. */}
+        <TextInput
+          accessibilityLabel={suffix ? `${label} (${suffix})` : label}
+          accessibilityHint={error}
+          placeholderTextColor={theme.textSecondary}
+          style={[styles.input, { color: theme.text }]}
+          {...input}
+        />
         {suffix ? (
           <ThemedText style={styles.adornment} themeColor="textSecondary">
             {suffix}
