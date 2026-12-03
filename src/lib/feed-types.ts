@@ -43,7 +43,7 @@ export type Feed = {
   };
   /** BIST 100 total-return index (XU100, dividends reinvested), month-end close, via TCMB EVDS */
   bist100?: { rows: { month: string; value: number }[]; source: string };
-  /** US CPI-U (all items, seasonally adjusted) index by month, for dollar-based real returns */
+  /** US CPI-U (all items, not seasonally adjusted, as the official yearly rate) index by month, for dollar-based real returns */
   usCpi?: { rows: { month: string; value: number }[]; source: string };
   /** banks' weighted average TRY deposit rates for new deposits, latest week, by term */
   depositRates?: { date: string; byTerm: { maxDays: number | null; rate: number }[]; source: string };

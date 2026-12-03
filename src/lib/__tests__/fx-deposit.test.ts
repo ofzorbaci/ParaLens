@@ -30,8 +30,8 @@ describe('foreign-currency deposits', () => {
 
   it('grows in its own currency and converts at today’s rate', () => {
     const growth = depositGrowth(usdDeposit, '2026-10-30');
-    // 3% gross, 25% withholding → 2.25% net, rolled every 32 days
-    expect(growth).toBeCloseTo(Math.pow(1 + 0.0225 * (32 / 365), 365 / 32), 3);
+    // 3% gross, 25% withholding → 2.25% net, rolled every 32 days: 11 terms completed in 365 days
+    expect(growth).toBeCloseTo(Math.pow(1 + 0.0225 * (32 / 365), 11), 10);
     expect(holdingValue(usdDeposit, '2026-10-30', { usd: 50 })).toBeCloseTo(10_000 * 50 * growth, 6);
     expect(holdingValue(usdDeposit, '2026-10-30', {})).toBeUndefined();
     // Cost is the principal at the deposit-day rate.

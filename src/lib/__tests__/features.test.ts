@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import withholdingTable from '../../../feed/withholding.json';
 import feed from '../../data/feed-snapshot.json';
 import { nextCpiReleases, nextRateDecisions, rateDecisionDates } from '../calendar';
 import { buildCpiIndex } from '../cpi';
-import { defaultWithholding, depositValue, effectiveAnnualYield, netAnnualRate } from '../deposit';
+import { defaultWithholding, depositValue, effectiveAnnualYield, netAnnualRate, setWithholdingRules } from '../deposit';
+import type { Feed } from '../feed-types';
 import { gramGoldTry } from '../gold';
 import { analyzeHolding, holdingValue, summarizeByKind } from '../returns';
 import { salaryErosion } from '../salary';
@@ -22,12 +24,29 @@ function holding(over: Partial<Holding>): Holding {
 }
 
 describe('deposit', () => {
+  // The source table (feed/withholding.json), which the next data run copies into the app.
+  beforeAll(() => setWithholdingRules(withholdingTable as Feed['withholding']));
+
   it('picks the withholding rate by term', () => {
     expect(defaultWithholding(32)).toBe(17.5);
-    expect(defaultWithholding(182)).toBe(17.5);
-    expect(defaultWithholding(183)).toBe(15);
-    expect(defaultWithholding(365)).toBe(15);
-    expect(defaultWithholding(400)).toBe(10);
+    // "6 aya kadar": a six-month deposit runs 181 to 184 days depending on the months it spans.
+    expect(defaultWithholding(181)).toBe(17.5);
+    expect(defaultWithholding(184)).toBe(17.5);
+    expect(defaultWithholding(185)).toBe(15);
+    // "1 yıla kadar": 365 days, or 366 across 29 February.
+    expect(defaultWithholding(366)).toBe(15);
+    expect(defaultWithholding(367)).toBe(10);
+  });
+
+  it('shows the balance the bank shows: interest only at each maturity', () => {
+    const d = holding({ kind: 'deposit', buyDate: '2026-01-01', unitCost: 100_000, grossRate: 45, termDays: 32, withholding: 17.5 });
+    const term = 1 + 0.45 * 0.825 * (32 / 365);
+    // Day 31: still the principal. Day 32: first maturity. Day 40: unchanged until the second one.
+    expect(depositValue(d, '2026-02-01')).toBeCloseTo(100_000, 6);
+    expect(depositValue(d, '2026-02-02')).toBeCloseTo(100_000 * term, 6);
+    expect(depositValue(d, '2026-02-10')).toBeCloseTo(100_000 * term, 6);
+    // Three maturities: the bank's own figure, 110.085,64 TL (to a few kuruş of rounding).
+    expect(depositValue(d, '2026-04-07')).toBeCloseTo(110_085.64, 0);
   });
 
   it('nets out withholding', () => {

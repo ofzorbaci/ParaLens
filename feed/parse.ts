@@ -126,7 +126,10 @@ export function parseSebText(text: string): { month: string; market: number; rea
   };
 }
 
-/** FRED CSV ("observation_date,CPIAUCSL") → monthly index, keyed 'YYYY-MM'. */
+/**
+ * FRED CSV ("observation_date,CPIAUCNS") → monthly index, keyed 'YYYY-MM'. The unadjusted series, like
+ * TÜFE: the one the official yearly rate is computed from. Blank months (Oct 2025) are skipped.
+ */
 export function parseFredMonthly(csv: string): { month: string; value: number }[] {
   const out: { month: string; value: number }[] = [];
   for (const line of csv.trim().split(/\r?\n/).slice(1)) {

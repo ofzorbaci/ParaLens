@@ -42,7 +42,12 @@ export function isTlDeposit(h: Holding): boolean {
   return h.kind === 'deposit' && !h.depositCurrency;
 }
 
-/** How much the deposit has grown by `date`, compounding at each rollover; 1.1 means +10%. */
+/**
+ * How much the deposit has grown by `date`; 1.1 means +10%. Like the bank's screen: interest is
+ * added only when a term ends and rolls over, so mid-term the value is the last maturity's balance
+ * (what the user would get by breaking the deposit today). The coming interest shows as the value
+ * at the next maturity.
+ */
 export function depositGrowth(h: Holding, date: string): number {
   const days = Math.max(0, daysBetween(h.buyDate, date));
   if (h.grossRate === undefined) {
@@ -51,7 +56,7 @@ export function depositGrowth(h: Holding, date: string): number {
   }
   const term = Math.max(1, h.termDays ?? 32);
   const net = netAnnualRate(h.grossRate, h.withholding ?? defaultWithholding(term, h.depositCurrency));
-  return Math.pow(1 + (net / 100) * (term / 365), days / term);
+  return Math.pow(1 + (net / 100) * (term / 365), Math.floor(days / term));
 }
 
 /**

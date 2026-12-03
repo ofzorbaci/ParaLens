@@ -8,7 +8,7 @@ import { Card, Pct, StatStrip } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { defaultWithholding } from '@/lib/deposit';
+import { defaultWithholding, depositGrowth, depositValue } from '@/lib/deposit';
 import { formatDate, formatPct, formatRate, formatTL, groupThousands, todayISO } from '@/lib/format';
 import { usdReal } from '@/lib/usd-real';
 import { priceAgeDays } from '@/lib/lookup';
@@ -126,7 +126,15 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
           {h.kind === 'deposit' && h.grossRate !== undefined && (
             <ThemedText type="small" themeColor="textSecondary">
               {h.termDays} gün vade · %{String(h.withholding ?? defaultWithholding(h.termDays ?? 32, h.depositCurrency)).replace('.', ',')} stopaj
-              {maturity ? ` · sonraki vade ${formatDate(maturity)}` : ''}
+            </ThemedText>
+          )}
+          {/* The card shows what the bank shows; the coming interest is the value at the next maturity. */}
+          {h.kind === 'deposit' && h.grossRate !== undefined && maturity && (
+            <ThemedText type="small" style={{ color: theme.accent }}>
+              Vade sonunda ({formatDate(maturity)}):{' '}
+              {h.depositCurrency
+                ? `${CURRENCY_SYMBOL[h.depositCurrency]}${qty.format(h.quantity * depositGrowth(h, maturity))}`
+                : formatTL(depositValue(h, maturity))}
             </ThemedText>
           )}
         </Card>

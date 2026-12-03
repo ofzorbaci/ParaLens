@@ -47,7 +47,7 @@ export function parseWorldBankInflation(json: unknown): WorldInflationItem[] {
   return WORLD_COUNTRIES.map((c) => out.find((i) => i.code === c)).filter((i): i is WorldInflationItem => !!i);
 }
 
-/** BLS timeseries API v2 (CUSR0000SA0, CPI-U seasonally adjusted) → monthly index, oldest first. */
+/** BLS timeseries API v2 (CUUR0000SA0, CPI-U not seasonally adjusted, like FRED's CPIAUCNS) → monthly index, oldest first. */
 export function parseBlsCpi(json: unknown): { month: string; value: number }[] {
   const body = json as { status?: string; Results?: { series?: { data?: { year: string; period: string; value: string }[] }[] } };
   const data = body?.Results?.series?.[0]?.data;

@@ -156,14 +156,14 @@ const usCpi = await section(
     // BLS CPI-U via FRED; public-domain data, cited in the app. BLS's own API is the fallback.
     const from = `${Number(today.slice(0, 4)) - 6}-01`;
     try {
-      const rows = parseFredMonthly(await (await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL')).text());
+      const rows = parseFredMonthly(await (await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS')).text());
       return { rows: rows.filter((r) => r.month >= from), source: 'ABD Çalışma İstatistikleri Bürosu (BLS) CPI-U, FRED üzerinden' };
     } catch (fredError) {
       const year = Number(today.slice(0, 4));
       const res = await fetchRetry('https://api.bls.gov/publicAPI/v2/timeseries/data/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ seriesid: ['CUSR0000SA0'], startyear: String(year - 6), endyear: String(year) }),
+        body: JSON.stringify({ seriesid: ['CUUR0000SA0'], startyear: String(year - 6), endyear: String(year) }),
       });
       if (!res.ok) throw fredError;
       const rows = parseBlsCpi(await res.json());
@@ -177,7 +177,7 @@ const usCpi = await section(
 // new TRY savings deposits (bie_mt100h, tasarruf mevduatı) by term: up to 1, 3, 6, 12 months, longer; override with EVDS_DEPOSIT_SERIES="CODE:maxDays,…" if TCMB renames them.
 const EVDS_KEY = process.env.EVDS_API_KEY;
 const DEPOSIT_SERIES: [string, number | null][] = (process.env.EVDS_DEPOSIT_SERIES ??
-  'TP.TRYTAS.MT01:31,TP.TRYTAS.MT02:92,TP.TRYTAS.MT03:183,TP.TRYTAS.MT04:365,TP.TRYTAS.MT05:')
+  'TP.TRYTAS.MT01:31,TP.TRYTAS.MT02:92,TP.TRYTAS.MT03:184,TP.TRYTAS.MT04:366,TP.TRYTAS.MT05:')
   .split(',')
   .map((x) => {
     const [code, days] = x.split(':');
