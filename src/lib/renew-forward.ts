@@ -33,14 +33,15 @@ export function forwardReal(grossRate: number, termDays: number, withholding: nu
 export function lastTermReal(h: Holding, today: string, settings: Settings, index: CpiIndex): number | undefined {
   if (!isTlDeposit(h) || h.grossRate === undefined || !h.termDays) return undefined;
   const done = Math.floor(Math.max(0, daysBetween(h.buyDate, today)) / h.termDays);
-  if (done < 1) return undefined;
+  if (!(done >= 1)) return undefined;
   const at = (n: number) => {
     const d = new Date(`${h.buyDate}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n * h.termDays!);
-    return d.toISOString().slice(0, 10);
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
   };
   const start = at(done - 1);
   const end = at(done);
+  if (!start || !end) return undefined;
   const net = netAnnualRate(h.grossRate, h.withholding ?? defaultWithholding(h.termDays));
   const growth = 1 + (net / 100) * (h.termDays / 365);
   return growth / inflationFor(settings, index, start, end).factor - 1;

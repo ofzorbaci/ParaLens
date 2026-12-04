@@ -40,7 +40,8 @@ export function nextMaturity(h: Holding, today: string): string | undefined {
   const periods = Math.ceil(elapsed / h.termDays) || 1;
   const d = new Date(`${h.buyDate}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + periods * h.termDays);
-  return d.toISOString().slice(0, 10);
+  // A damaged date or an absurd term must not crash the screens that show maturities.
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
 }
 
 export function renewComparison(

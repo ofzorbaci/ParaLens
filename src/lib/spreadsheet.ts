@@ -4,10 +4,13 @@
 
 import * as XLSX from 'xlsx';
 
-import { formatLongDate, parseAmount, toISODate } from './format';
+import { amountsMasked, formatLongDate, isRealDate, parseAmount, toISODate } from './format';
 import { GOLD_LABELS, KIND_LABELS, type GoldType, type Holding, type HoldingKind } from './types';
 
 export const SHEET = 'İşlemler';
+
+/** Longest deposit term accepted from a file: ten years. */
+const MAX_TERM_DAYS = 3650;
 
 export const COLUMNS = [
   'Tür',
@@ -94,6 +97,12 @@ function pad(n: number): string {
 
 /** Excel serial numbers, yyyy-aa-gg, gg.aa.yyyy and gg/aa/yyyy. */
 export function toISODateCell(v: unknown): string | undefined {
+  const iso = dateCell(v);
+  // "2025-13-01" or "31.02.2025" would become an invalid date that later breaks the screens.
+  return iso && isRealDate(iso) ? iso : undefined;
+}
+
+function dateCell(v: unknown): string | undefined {
   if (typeof v === 'number' && v > 20_000 && v < 80_000) {
     const d = XLSX.SSF.parse_date_code(v);
     return d ? `${d.y}-${pad(d.m)}-${pad(d.d)}` : undefined;
@@ -206,6 +215,9 @@ export function rowsToHoldings(rows: unknown[][], today: string, id: () => strin
     const gross = toNumber(get('gross'));
     const term = toNumber(get('term'));
     if (kind === 'deposit' && gross === undefined) errors.push('Mevduat için brüt faiz gerekli');
+    if (kind === 'deposit' && term !== undefined && !(term >= 1 && term <= MAX_TERM_DAYS)) {
+      errors.push(`Vade 1 ile ${MAX_TERM_DAYS} gün arasında olmalı`);
+    }
 
     if (errors.length || !kind || !buyDate || !cost || !quantity) {
       out.push({ line, errors });
@@ -414,7 +426,7 @@ export function mergeLots(rows: ImportRow[]): ImportRow[] {
     merged.set(first, {
       ...first,
       holding: { ...hs[0], quantity, unitCost, buyDate, currentPrice: hs.find((h) => h.currentPrice !== undefined)?.currentPrice },
-      note: `${hs[0].name}: ${lots.length} alış tek satırda birleştirildi; ağırlıklı ortalama maliyet ₺${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(unitCost)}, ortalama alış tarihi ${formatLongDate(buyDate)}.`,
+      note: `${hs[0].name}: ${lots.length} alış tek satırda birleştirildi; ağırlıklı ortalama maliyet ₺${amountsMasked() ? '•••••' : new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(unitCost)}, ortalama alış tarihi ${formatLongDate(buyDate)}.`,
     });
     for (const r of lots.slice(1)) merged.set(r, { ...r, holding: undefined, note: `${r.holding!.name}: birleştirildi.`, routine: true });
   }

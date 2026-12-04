@@ -7,6 +7,15 @@ export function setAmountsMasked(on: boolean) {
   masked = on;
 }
 
+export function amountsMasked(): boolean {
+  return masked;
+}
+
+/** A quantity that is itself money (dollars, grams of gold, shares): dots while amounts are hidden. */
+export function formatQty(n: number, maxDecimals = 2): string {
+  return masked ? '•••••' : groupThousands(n, maxDecimals);
+}
+
 /** Groups thousands with dots, Turkish style: 1234567.5 → "1.234.567,5". Independent of the JS engine's Intl data. */
 export function groupThousands(n: number, maxDecimals = 0): string {
   const factor = 10 ** maxDecimals;
@@ -84,7 +93,8 @@ const STAMP = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short',
 
 /** ISO time → '28 Eki 14:32' */
 export function formatStamp(iso: string): string {
-  return STAMP.format(new Date(iso));
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : STAMP.format(d);
 }
 
 /** Local calendar date of a Date as 'YYYY-MM-DD'. */
@@ -95,6 +105,13 @@ export function toISODate(d: Date): string {
 /** 40 → "%40,0", for rates that are not returns */
 export function formatRate(percent: number): string {
   return `%${pct.format(percent)}`;
+}
+
+/** True for a real calendar day written 'YYYY-MM-DD' ("2025-02-30" is not). */
+export function isRealDate(iso: unknown): iso is string {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const date = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso;
 }
 
 /** 'GG.AA.YYYY' → 'YYYY-MM-DD', or undefined if it is not a real past-or-today date. */

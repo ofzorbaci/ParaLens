@@ -8,7 +8,10 @@ export const TASTE_DAYS = 14;
 /** Whole days of the free month left on `now`; 0 once it is over or before the first open is known. */
 export function tasteDaysLeft(firstOpenAt: string | undefined, now: Date): number {
   if (!firstOpenAt) return 0;
-  const end = Date.parse(firstOpenAt) + TASTE_DAYS * 86_400_000;
+  const start = Date.parse(firstOpenAt);
+  // A start in the future means the clock was moved; that never extends the free days.
+  if (!Number.isFinite(start) || start > now.getTime() + 86_400_000) return 0;
+  const end = start + TASTE_DAYS * 86_400_000;
   return Math.max(0, Math.ceil((end - now.getTime()) / 86_400_000));
 }
 

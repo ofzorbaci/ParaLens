@@ -166,7 +166,8 @@ export async function cancelTrialEndReminder(): Promise<void> {
 
 const BUDGET_TAG = 'budget-payment';
 
-export type PaymentReminder = { id: string; name: string; date: string; amount: string };
+/** Without `name` and `amount` the text stays generic, for the lock screen. */
+export type PaymentReminder = { id: string; name?: string; date: string; amount?: string };
 
 /** One reminder per planned payment on its due date at 10:00; tapping opens the payments screen. */
 export async function scheduleBudgetReminders(items: PaymentReminder[]): Promise<boolean> {
@@ -179,8 +180,10 @@ export async function scheduleBudgetReminders(items: PaymentReminder[]): Promise
     if (at.getTime() <= now) continue;
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: `Bugün ödeme günü: ${p.name}`,
-        body: `${p.amount} ödendiyse ParaLens’te işaretle, bütçen güncel kalsın.`,
+        title: p.name ? `Bugün ödeme günü: ${p.name}` : 'Bugün bir ödeme günün var',
+        body: p.amount
+          ? `${p.amount} ödendiyse ParaLens’te işaretle, bütçen güncel kalsın.`
+          : 'Ödendiyse ParaLens’te işaretle, bütçen güncel kalsın.',
         data: { tag: BUDGET_TAG, url: '/budget/payments' },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },

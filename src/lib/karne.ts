@@ -36,5 +36,8 @@ export function cpiPendingMonth(now: Date, lastMonth: string): string | undefine
 
 /** Sum of the lira gaps shown at maturities this year. */
 export function renewSavingsThisYear(log: { maturity: string; diff: number }[] | undefined, today: string): number {
-  return (log ?? []).filter((e) => e.maturity.slice(0, 4) === today.slice(0, 4)).reduce((a, e) => a + e.diff, 0);
+  if (!Array.isArray(log)) return 0;
+  return log
+    .filter((e) => typeof e?.maturity === 'string' && Number.isFinite(e.diff) && e.maturity.slice(0, 4) === today.slice(0, 4))
+    .reduce((a, e) => a + e.diff, 0);
 }

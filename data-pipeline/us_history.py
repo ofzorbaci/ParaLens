@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -66,6 +67,11 @@ def av_get(params: dict, key: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
+# Tarih anahtarı ay dosyasının adı olur; "C:/..." ya da "\\..." gibi bir değer klasör dışına yazabilir.
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_MONTH = re.compile(r"^\d{4}-\d{2}$")
+
+
 def parse_av_stock(body: dict) -> list[list] | None:
     series = body.get("Time Series (Daily)")
     if not isinstance(series, dict):
@@ -76,7 +82,7 @@ def parse_av_stock(body: dict) -> list[list] | None:
             p = float(row["4. close"])
         except (KeyError, TypeError, ValueError):
             continue
-        if p > 0:
+        if p > 0 and ISO_DATE.match(str(d)):
             out.append([d, round(p, 6)])
     return sorted(out)
 
@@ -93,7 +99,7 @@ def parse_av_crypto(body: dict) -> list[list] | None:
             p = float(raw)
         except (TypeError, ValueError):
             continue
-        if p > 0:
+        if p > 0 and ISO_DATE.match(str(d)[:10]):
             out.append([d[:10], round(p, 8)])
     return sorted(out)
 
@@ -139,10 +145,14 @@ def write_months(out: Path, months: set[str] | None) -> int:
         h = read_json(path) or {}
         group = "crypto" if h.get("type") == "crypto" else "stocks"
         for d, p in h.get("prices", []):
+            if not ISO_DATE.match(str(d)):
+                continue
             m = d[:7]
             if months is None or m in months:
                 by_month.setdefault(m, {"stocks": {}, "crypto": {}})[group].setdefault(h["symbol"], {})[d] = p
     for m, groups in by_month.items():
+        if not ISO_MONTH.match(m):
+            continue
         dates = sorted({d for g in groups.values() for prices in g.values() for d in prices})
         write_json(
             out / "us" / "daily" / f"{m}.json",

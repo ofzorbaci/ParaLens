@@ -91,5 +91,14 @@ class SyncTest(unittest.TestCase):
         self.assertIsNone(sync.returns([["2026-11-01", 1.0], ["2026-11-10", 1.1]])["y1"])  # geçmiş yetmiyorsa boş
 
 
+class FundCodeTest(unittest.TestCase):
+    def test_rejects_codes_and_dates_that_could_leave_the_folder(self):
+        ok = {"code": "AAK", "date": "2026-11-10", "price": 1.5}
+        self.assertTrue(sync.valid_row(ok))
+        for bad in ("../../US/HISTORY/AAPL", "C:/X", r"A\B", ""):
+            self.assertFalse(sync.valid_row({**ok, "code": bad}))
+        self.assertFalse(sync.valid_row({**ok, "date": "C:/2026-11"}))
+
+
 if __name__ == "__main__":
     unittest.main()

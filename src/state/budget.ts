@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { deleteBudgetSnapshot, readBudgetSnapshot, writeBudgetSnapshot } from '@/lib/auto-backup';
+import { cleanBudget } from '@/lib/backup-validate';
 import { afterPaying, occurrences } from '@/lib/budget/planned';
 import { addDays } from '@/lib/budget/calc';
 import { CURRENCY_SIGN, EMPTY_BUDGET, type Account, type BudgetData, type BudgetPrefs, type Planned, type Transaction } from '@/lib/budget/types';
@@ -50,9 +51,9 @@ function commit(patch: Partial<BudgetData>) {
   if (patch.planned || patch.prefs) void rescheduleBudgetReminders();
 }
 
-function valid(d: unknown): d is BudgetData {
-  const b = d as BudgetData | undefined;
-  return !!b && Array.isArray(b.accounts) && Array.isArray(b.transactions) && Array.isArray(b.planned);
+/** The data with every row checked, or undefined when it is not budget data at all. */
+function valid(d: unknown): BudgetData | undefined {
+  return cleanBudget(d);
 }
 
 let loading: Promise<void> | undefined;
@@ -67,9 +68,9 @@ export function loadBudget(): Promise<void> {
     } catch {
       /* fall through to the snapshot */
     }
-    if (!valid(data)) {
-      const snap = await readBudgetSnapshot<BudgetData>();
-      data = valid(snap) ? snap : undefined;
+    data = valid(data);
+    if (!data) {
+      data = valid(await readBudgetSnapshot<BudgetData>());
       if (data) AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
     }
     state = { ...EMPTY_BUDGET, ...data, prefs: { ...data?.prefs }, ready: true };
@@ -175,20 +176,45 @@ export function skipPlanned(id: string) {
   commit({ planned: next ? state.planned.map((x) => (x.id === id ? next : x)) : state.planned.filter((x) => x.id !== id) });
 }
 
+/**
+ * Set by the main store, which knows the subscription and the privacy settings: whether Premium
+ * is open now, and whether reminders must leave out the payee and the amount (app lock or
+ * "hide amounts" on), since notifications show on the lock screen.
+ */
+export type ReminderPolicy = { premium: () => boolean; private: () => boolean };
+let policy: ReminderPolicy = { premium: () => false, private: () => true };
+
+export function setBudgetReminderPolicy(p: ReminderPolicy) {
+  policy = p;
+}
+
+/** Premium ended: switch payment reminders off, as the rate-decision reminders are. */
+export function stopBudgetReminders() {
+  if (state.prefs.remindPayments) commit({ prefs: { ...state.prefs, remindPayments: false } });
+}
+
+/** Re-schedules payment reminders if they are on (Premium or privacy changed). */
+export function refreshBudgetReminders() {
+  if (state.prefs.remindPayments) void rescheduleBudgetReminders();
+}
+
 /** Premium: due-date reminders for the next 60 days. */
 export async function rescheduleBudgetReminders(): Promise<boolean> {
   if (!state.prefs.remindPayments) {
     await cancelBudgetReminders();
     return true;
   }
+  // Already scheduled reminders stay until the store confirms the subscription ended.
+  if (!policy.premium()) return false;
+  const hidden = policy.private();
   const today = todayISO();
   const items = state.planned
     .flatMap((p) =>
       occurrences(p, today, addDays(today, 60)).map((date) => ({
         id: p.id,
-        name: p.name,
+        name: hidden ? undefined : p.name,
         date,
-        amount: `${CURRENCY_SIGN[p.currency]}${groupThousands(p.amount / 100, 2)}`,
+        amount: hidden ? undefined : `${CURRENCY_SIGN[p.currency]}${groupThousands(p.amount / 100, 2)}`,
       })),
     )
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -199,7 +225,8 @@ export async function rescheduleBudgetReminders(): Promise<boolean> {
 
 /** Replaces the budget with a restored backup. */
 export function restoreBudget(data: BudgetData) {
-  if (valid(data)) commit({ accounts: data.accounts, transactions: data.transactions, planned: data.planned, prefs: data.prefs ?? {} });
+  const clean = valid(data);
+  if (clean) commit({ accounts: clean.accounts, transactions: clean.transactions, planned: clean.planned, prefs: clean.prefs });
 }
 
 export async function deleteBudget(): Promise<void> {

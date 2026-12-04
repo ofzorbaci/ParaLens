@@ -8,6 +8,7 @@ import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 
+import { cleanBudget, cleanHoldings, cleanSettings } from './backup-validate';
 import type { BudgetData } from './budget/types';
 import type { Holding, Settings } from './types';
 
@@ -89,7 +90,20 @@ export async function decryptBackup(text: string, password: string): Promise<Bac
   } catch {
     throw new Error('Şifre yanlış ya da dosya bozulmuş');
   }
-  const data = JSON.parse(bytesToUtf8(plain)) as BackupData;
-  if (!Array.isArray(data.holdings) || typeof data.settings !== 'object') throw new Error('Yedek içeriği geçersiz');
-  return data;
+  let data: Partial<BackupData>;
+  try {
+    data = JSON.parse(bytesToUtf8(plain));
+  } catch {
+    throw new Error('Yedek içeriği geçersiz');
+  }
+  if (!data || !Array.isArray(data.holdings) || typeof data.settings !== 'object' || data.settings === null) {
+    throw new Error('Yedek içeriği geçersiz');
+  }
+  // Every field is checked before anything is saved: a crafted file must not break the app.
+  return {
+    holdings: cleanHoldings(data.holdings),
+    settings: cleanSettings(data.settings) as Settings,
+    budget: data.budget === undefined ? undefined : cleanBudget(data.budget),
+    exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
+  };
 }

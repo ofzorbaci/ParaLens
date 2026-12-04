@@ -12,7 +12,7 @@ export const ALERT_ASSETS: { value: AlertAsset; label: string }[] = [
   { value: 'gold', label: 'Gram altın' },
 ];
 
-const label = (a: AlertAsset) => ALERT_ASSETS.find((x) => x.value === a)!.label;
+const label = (a: AlertAsset) => ALERT_ASSETS.find((x) => x.value === a)?.label ?? String(a);
 
 const tl = (n: number) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 2 }).format(n);
 

@@ -9,7 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { defaultWithholding, depositGrowth, depositValue } from '@/lib/deposit';
-import { formatDate, formatPct, formatRate, formatTL, groupThousands, todayISO } from '@/lib/format';
+import { formatDate, formatPct, formatRate, formatTL, formatQty, todayISO } from '@/lib/format';
 import { usdReal } from '@/lib/usd-real';
 import { priceAgeDays } from '@/lib/lookup';
 import { feedQuote } from '@/lib/securities';
@@ -19,7 +19,8 @@ import type { HoldingAnalysis } from '@/lib/returns';
 import { CURRENCY_SYMBOL, isLivePriced, isUsdPriced, KIND_LABELS, type Holding } from '@/lib/types';
 import { useStore } from '@/state/store';
 
-const qty = { format: (n: number) => groupThousands(n, 2) };
+/** Quantities are money too (dollars, grams, shares), so they hide with the amounts. */
+const qty = { format: (n: number) => formatQty(n, 2) };
 
 
 /** "Gram altın · 20 gr", "Dolar · $2.000" */
@@ -42,7 +43,7 @@ export function holdingTitle(h: Holding): string {
     case 'etf':
       return `${base} · ${qty.format(h.quantity)} adet`;
     case 'crypto':
-      return `${base} · ${groupThousands(h.quantity, 8)}`;
+      return `${base} · ${formatQty(h.quantity, 8)}`;
     default:
       return base;
   }

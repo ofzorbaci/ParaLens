@@ -18,7 +18,9 @@ export function AppLock({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const enabled = useStore((s) => s.settings.appLock ?? false);
   const [locked, setLocked] = useState(enabled);
-  const leftAt = useRef<number | undefined>(undefined);
+  // While the app is in the app switcher the cover hides the screen, so its snapshot shows no amounts.
+  const [covered, setCovered] = useState(false);
+  const leftAt = useRef<{ wall: number; mono: number } | undefined>(undefined);
 
   const tryUnlock = useCallback(async () => {
     if (await unlock()) setLocked(false);
@@ -27,8 +29,20 @@ export function AppLock({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!enabled) return;
     const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'background') leftAt.current = Date.now();
-      if (next === 'active' && leftAt.current && Date.now() - leftAt.current > RELOCK_AFTER_MS) setLocked(true);
+      // 'inactive' also comes with the Face ID sheet, so only leaving for real starts the timer.
+      if (next === 'inactive' || next === 'background') setCovered(true);
+      if (next === 'background') leftAt.current ??= { wall: Date.now(), mono: performance.now() };
+      if (next === 'active') {
+        const left = leftAt.current;
+        leftAt.current = undefined;
+        if (left) {
+          // Two clocks: the phone's time can be set back, the other can pause while the phone sleeps.
+          const wall = Date.now() - left.wall;
+          const mono = performance.now() - left.mono;
+          if (wall < 0 || wall > RELOCK_AFTER_MS || mono > RELOCK_AFTER_MS) setLocked(true);
+        }
+        setCovered(false);
+      }
     });
     return () => sub.remove();
   }, [enabled]);
@@ -45,7 +59,7 @@ export function AppLock({ children }: { children: ReactNode }) {
     };
   }, [enabled, locked]);
 
-  if (!enabled || !locked) return <>{children}</>;
+  if (!enabled || (!locked && !covered)) return <>{children}</>;
   return (
     <View style={[styles.cover, { backgroundColor: theme.hero }]}>
       <Image source={require('@/assets/images/icon.png')} style={styles.logo} />
@@ -53,9 +67,11 @@ export function AppLock({ children }: { children: ReactNode }) {
       <ThemedText type="small" style={{ color: theme.heroMuted }}>
         Birikimlerin kilitli.
       </ThemedText>
-      <View style={styles.button}>
-        <Button title="Kilidi aç" onPress={tryUnlock} />
-      </View>
+      {locked && (
+        <View style={styles.button}>
+          <Button title="Kilidi aç" onPress={tryUnlock} />
+        </View>
+      )}
     </View>
   );
 }

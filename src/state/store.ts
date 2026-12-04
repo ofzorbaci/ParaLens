@@ -3,12 +3,12 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
 import snapshot from '@/data/feed-snapshot.json';
-import { buildCpiIndex, type CpiIndex } from '@/lib/cpi';
+import { buildCpiIndex } from '@/lib/cpi';
 import { parseTcmbCpiHtml, TCMB_CPI_URL, type CpiRow } from '@/lib/cpi-parse';
 import { payout } from '@/lib/business-day';
 import { setFundBook } from '@/lib/securities';
-import { loadFundBook, readCachedFundBook, clearFundCache, type CachedFundBook } from '@/lib/fund-service';
-import { checkAlerts, goalTarget, type AlertState } from '@/lib/alerts';
+import { loadFundBook, readCachedFundBook, clearFundCache } from '@/lib/fund-service';
+import { checkAlerts, goalTarget } from '@/lib/alerts';
 import { NO_PREMIUM, type PremiumStatus } from '@/lib/entitlements';
 import { fetchFeed, isFeed, newerFeed } from '@/lib/feed';
 import { FEED_URL } from '@/lib/feed-url';
@@ -24,8 +24,11 @@ import {
   type ReminderKind,
 } from '@/lib/notify';
 import { nextMaturity } from '@/lib/renew';
-import { feedPatch, type FeedOrigin } from '@/state/feed-patch';
+import { refreshBudgetReminders, setBudgetReminderPolicy, stopBudgetReminders } from '@/state/budget';
+import { feedPatch } from '@/state/feed-patch';
+import { KEYS, type Meta, type State } from '@/state/store-types';
 import { deleteSnapshot, readSnapshot, writeSnapshot } from '@/lib/auto-backup';
+import { cleanHoldings, cleanSettings } from '@/lib/backup-validate';
 import { formatLongDate, setAmountsMasked, todayISO } from '@/lib/format';
 import { shouldAskForReview } from '@/lib/review';
 import { requestReview } from '@/lib/store-review';
@@ -33,55 +36,7 @@ import { refreshPriceBook, toLivePrices, type PriceBook } from '@/lib/prices';
 import { buy, initPurchases, restore, type Plan } from '@/lib/purchases';
 import { analyzeHolding, analyzePortfolio } from '@/lib/returns';
 import { premiumOpen } from '@/lib/taste';
-import type { Holding, LivePrices, Settings } from '@/lib/types';
-
-type State = {
-  ready: boolean;
-  /** every holding, in every portfolio; this is what is saved */
-  allHoldings: Holding[];
-  /** the holdings of the portfolio being viewed */
-  holdings: Holding[];
-  /** what the user chose; kept even when Premium lapses */
-  settings: Settings;
-  /** what the calculations use: Premium-only choices fall back to the free defaults */
-  calcSettings: Settings;
-  premium: PremiumStatus;
-  /** the store subscription, before the development switch is applied */
-  storePremium: PremiumStatus;
-  /** development builds only: pretend to be Premium to test gated screens */
-  devPremium: boolean;
-  /** last automatic snapshot (native only) */
-  autoBackupAt?: string;
-  /** set when the holdings were recovered from the automatic snapshot at launch */
-  restoredFromSnapshot?: boolean;
-  meta: Meta;
-  /** official data: CPI, policy rate, PPK calendar, expectations, withholding */
-  feed: Feed;
-  /** 'bundled' until a downloaded feed replaces it */
-  feedOrigin: FeedOrigin;
-  cpi: { rows: CpiRow[]; index: CpiIndex; live: boolean };
-  rateSchedule: Date[];
-  /** plain numbers for the calculators */
-  prices: LivePrices;
-  /** the same prices with source and time */
-  priceBook: PriceBook;
-  priceError?: string;
-  /** TEFAS fund prices (funds/latest.json) and when this phone last downloaded them */
-  funds?: CachedFundBook;
-};
-
-const KEYS = {
-  holdings: 'gg.holdings.v1',
-  settings: 'gg.settings.v1',
-  feed: 'gg.feed.v1',
-  cpi: 'gg.cpi.v1',
-  prices: 'gg.prices.v1',
-  devPremium: 'gg.devPremium.v1',
-  meta: 'gg.meta.v1',
-};
-
-/** `firstOpenAt` starts the 14-day free taste (lib/taste.ts). */
-type Meta = { opens: number; firstOpenAt?: string; reviewAskedAt?: string; alerts?: AlertState };
+import type { Holding, Settings } from '@/lib/types';
 
 const bundled = snapshot as Feed;
 
@@ -174,14 +129,15 @@ export function loadStore(): Promise<void> {
       readSnapshot(),
     ]);
     const patch: Partial<State> = { ready: true };
-    if (Array.isArray(holdings)) patch.allHoldings = holdings;
-    if (settings) patch.settings = { ...state.settings, ...settings };
+    // Checked on every launch too, so data saved by an older version can never crash a screen.
+    if (Array.isArray(holdings)) patch.allHoldings = cleanHoldings(holdings);
+    if (settings) patch.settings = { ...state.settings, ...cleanSettings(settings) };
     // Storage came back empty but the snapshot has data: recover instead of starting from zero.
-    if (!Array.isArray(holdings) && snapshot?.holdings.length) {
-      patch.allHoldings = snapshot.holdings;
-      patch.settings = { ...state.settings, ...snapshot.settings };
+    if (!Array.isArray(holdings) && Array.isArray(snapshot?.holdings) && snapshot.holdings.length) {
+      patch.allHoldings = cleanHoldings(snapshot.holdings);
+      patch.settings = { ...state.settings, ...cleanSettings(snapshot.settings) };
       patch.restoredFromSnapshot = true;
-      persist(KEYS.holdings, snapshot.holdings);
+      persist(KEYS.holdings, patch.allHoldings);
       persist(KEYS.settings, patch.settings);
     }
     if (snapshot) patch.autoBackupAt = snapshot.savedAt;
@@ -204,6 +160,8 @@ export function loadStore(): Promise<void> {
     // In the background, so a slow network never holds the splash screen. Reminders are
     // re-scheduled afterwards so they roll forward and pick up a newly published PPK calendar.
     void refreshFeed().finally(rescheduleReminders);
+    // The budget may have loaded first, before Premium was known.
+    refreshBudgetReminders();
   })();
   return loading;
 }
@@ -312,7 +270,14 @@ export function updateSettings(patch: Partial<Settings>) {
   const settings = { ...state.settings, ...patch };
   set({ settings });
   persist(KEYS.settings, settings);
+  // Payment reminders drop the payee and amount while the lock or "hide amounts" is on.
+  if ('appLock' in patch || 'hideAmounts' in patch) refreshBudgetReminders();
 }
+
+setBudgetReminderPolicy({
+  premium: () => state.ready && premiumOpen(state.premium.active, state.meta.firstOpenAt),
+  private: () => !!(state.settings.appLock || state.settings.hideAmounts),
+});
 
 /** A subscription change from the store: trial start, renewal, expiry or refund. */
 function applyStorePremium(status: PremiumStatus) {
@@ -320,8 +285,11 @@ function applyStorePremium(status: PremiumStatus) {
   // Promised on the paywall: a reminder two days before a trial would start charging.
   if (status.trial && status.willRenew && status.expiresAt) void scheduleTrialEndReminder(status.expiresAt);
   else void cancelTrialEndReminder();
-  // Rate-decision reminders are Premium; stop them when the subscription ends.
-  if (!premiumOpen(state.premium.active, state.meta.firstOpenAt) && state.settings.notifyRate) void setReminders('rate', false);
+  // Rate-decision and payment reminders are Premium; stop them when the subscription ends.
+  if (!premiumOpen(state.premium.active, state.meta.firstOpenAt)) {
+    if (state.settings.notifyRate) void setReminders('rate', false);
+    stopBudgetReminders();
+  } else refreshBudgetReminders();
 }
 
 /** Opens the store purchase sheet; false if the user cancelled. Throws on store errors. */
@@ -410,12 +378,20 @@ export async function setReminders(kind: ReminderKind, on: boolean): Promise<boo
 
 /** Replaces all holdings and settings with a restored backup. */
 export function restoreData(holdings: Holding[], settings: Settings) {
-  // Reminders belong to this phone's permissions, not to the backup.
+  // Reminders, the app lock and the last backup date belong to this phone, not to the backup.
   set({
-    allHoldings: holdings,
-    settings: { ...settings, notifyCpi: state.settings.notifyCpi, notifyRate: state.settings.notifyRate, notifyMaturity: state.settings.notifyMaturity },
+    allHoldings: cleanHoldings(holdings),
+    settings: {
+      ...defaultSettings,
+      ...cleanSettings(settings),
+      notifyCpi: state.settings.notifyCpi,
+      notifyRate: state.settings.notifyRate,
+      notifyMaturity: state.settings.notifyMaturity,
+      appLock: state.settings.appLock,
+      lastEncryptedBackupAt: state.settings.lastEncryptedBackupAt,
+    },
   });
-  persist(KEYS.holdings, holdings);
+  persist(KEYS.holdings, state.allHoldings);
   persist(KEYS.settings, state.settings);
   if (state.settings.notifyMaturity) void scheduleMaturityReminders(maturities());
 }

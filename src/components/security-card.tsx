@@ -16,7 +16,11 @@ export function SecurityCard() {
   const [status, setStatus] = useState<string>();
 
   const toggleLock = async (on: boolean) => {
-    if (!on) return updateSettings({ appLock: false });
+    // Turning the lock off needs the owner too, or anyone holding the phone could remove it.
+    if (!on) {
+      if (await unlock()) updateSettings({ appLock: false });
+      return;
+    }
     if (!(await lockAvailable())) {
       setStatus('Telefonunda şifre, parmak izi ya da Face ID tanımlı değil. Önce telefon ayarlarından ekle.');
       return;

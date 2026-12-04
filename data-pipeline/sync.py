@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import shutil
 import sys
 import tempfile
@@ -77,6 +78,16 @@ def fetch_rows(start: date, end: date) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- yardımcılar
+
+# Fon kodu dosya adı olur: yalnızca harf ve rakam, yoksa "../" ya da "C:/" klasör dışına yazabilir.
+FUND_CODE = re.compile(r"^[A-Z0-9]{2,8}$")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def valid_row(r: dict) -> bool:
+    price = num(r.get("price"))
+    return bool(FUND_CODE.match(str(r.get("code") or ""))) and bool(ISO_DATE.match(str(r.get("date") or ""))) and bool(price and price > 0)
+
 
 
 def num(v) -> float | None:
@@ -228,7 +239,7 @@ def sync(out: Path, mode: str, today: date, fetch=fetch_rows, checkpoint_dir: Pa
         print(f"Çekiliyor: {start} - {today} ({'ilk yükleme' if first_load else mode})")
         fetched = fetch(start, today)
         checkpoint.write_text(json.dumps(fetched, ensure_ascii=False, default=str), encoding="utf-8")
-    rows = [r for r in fetched if r["code"] and num(r["price"]) and num(r["price"]) > 0]
+    rows = [r for r in fetched if valid_row(r)]
     if not rows:
         print("Kaynakta bu aralık için fiyat yok (hafta sonu/tatil olabilir); değişiklik yapılmadı.")
         return {"changed": False}
@@ -250,6 +261,8 @@ def sync(out: Path, mode: str, today: date, fetch=fetch_rows, checkpoint_dir: Pa
 
         for code, fund_rows in by_code.items():
             path = history_dir / f"{code}.json"
+            if path.resolve().parent != history_dir.resolve():
+                raise RuntimeError(f"Fon kodu klasör dışına çıkıyor: {code!r}")
             hist = read_json(path) or {}
             prices = {d: p for d, p in hist.get("prices", [])}
             for r in fund_rows:

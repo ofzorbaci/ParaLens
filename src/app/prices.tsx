@@ -9,7 +9,7 @@ import { Button, Card, Disclaimer, Field, IconButton, Screen } from '@/component
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { formatMoney, formatTL, parseAmount } from '@/lib/format';
+import { amountsMasked, formatMoney, formatTL, parseAmount } from '@/lib/format';
 import { priceAgeDays, priceLookup } from '@/lib/lookup';
 import { enteredLabel, enteredPrice, manualHoldings, STALE_DAYS, withEnteredPrice } from '@/lib/stale';
 import { isUsdPriced, KIND_LABELS } from '@/lib/types';
@@ -101,7 +101,7 @@ export default function PricesScreen() {
                 prefix={usd ? '$' : '₺'}
                 decimals={6}
                 keyboardType="decimal-pad"
-                placeholder={current !== undefined ? String(current).replace('.', ',') : ''}
+                placeholder={current !== undefined && !amountsMasked() ? String(current).replace('.', ',') : ''}
                 value={typed[h.id] ?? ''}
                 onChangeText={(t) => {
                   setTyped((x) => ({ ...x, [h.id]: t }));
