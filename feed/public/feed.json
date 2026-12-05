@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-04T22:41:06.515Z",
+ "generatedAt": "2026-12-05T16:19:37.605Z",
  "cpi": {
   "rows": [
    {
@@ -3693,118 +3693,118 @@
   },
   "crypto": {
    "BTC": {
-    "price": 47117.73,
-    "date": "2026-12-04",
+    "price": 42318.47,
+    "date": "2026-12-05",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1479.22,
-    "date": "2026-12-04",
+    "price": 1289.97,
+    "date": "2026-12-05",
     "name": "Ethereum"
    },
    "USDT": {
     "price": 1,
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "name": "Tether"
    },
    "USDC": {
     "price": 1,
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 462.05,
-    "date": "2026-12-04",
+    "price": 411.32,
+    "date": "2026-12-05",
     "name": "BNB"
    },
    "SOL": {
-    "price": 60.04,
-    "date": "2026-12-04",
+    "price": 54.16,
+    "date": "2026-12-05",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.7562,
-    "date": "2026-12-04",
+    "price": 0.7108,
+    "date": "2026-12-05",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.05134,
-    "date": "2026-12-04",
+    "price": 0.04211,
+    "date": "2026-12-05",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1297,
-    "date": "2026-12-04",
+    "price": 0.1162,
+    "date": "2026-12-05",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.27,
-    "date": "2026-12-04",
+    "price": 0.2556,
+    "date": "2026-12-05",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 5.748,
-    "date": "2026-12-04",
+    "price": 5.157,
+    "date": "2026-12-05",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 7.837,
-    "date": "2026-12-04",
+    "price": 6.986,
+    "date": "2026-12-05",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.543,
-    "date": "2026-12-04",
+    "price": 0.478,
+    "date": "2026-12-05",
     "name": "Polkadot"
    },
    "TON": {
     "price": 1.6,
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 36.27,
-    "date": "2026-12-04",
+    "price": 31.56,
+    "date": "2026-12-05",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000317,
-    "date": "2026-12-04",
+    "price": 0.00000283,
+    "date": "2026-12-05",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 185.5,
-    "date": "2026-12-04",
+    "price": 151.7,
+    "date": "2026-12-05",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 1.02,
-    "date": "2026-12-04",
+    "price": 0.938,
+    "date": "2026-12-05",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 3.151,
-    "date": "2026-12-04",
+    "price": 2.578,
+    "date": "2026-12-05",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1085,
-    "date": "2026-12-04",
+    "price": 0.1053,
+    "date": "2026-12-05",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3488,
-    "date": "2026-12-04",
+    "price": 0.301,
+    "date": "2026-12-05",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.1163,
-    "date": "2026-12-04",
+    "price": 0.094,
+    "date": "2026-12-05",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000298,
-    "date": "2026-12-04",
+    "price": 0.00000279,
+    "date": "2026-12-05",
     "name": "Pepe"
    }
   },
