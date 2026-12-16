@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-16T03:00:17.608Z",
+ "generatedAt": "2026-12-16T03:11:48.596Z",
  "cpi": {
   "rows": [
    {
@@ -3697,12 +3697,12 @@
   },
   "crypto": {
    "BTC": {
-    "price": 44868.56,
+    "price": 44830.92,
     "date": "2026-12-16",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1399.64,
+    "price": 1400.82,
     "date": "2026-12-16",
     "name": "Ethereum"
    },
@@ -3717,47 +3717,47 @@
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 434.87,
+    "price": 434.81,
     "date": "2026-12-16",
     "name": "BNB"
    },
    "SOL": {
-    "price": 55.69,
+    "price": 55.74,
     "date": "2026-12-16",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.7458,
+    "price": 0.7473,
     "date": "2026-12-16",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.04477,
+    "price": 0.04487,
     "date": "2026-12-16",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1214,
+    "price": 0.1219,
     "date": "2026-12-16",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.2796,
+    "price": 0.2803,
     "date": "2026-12-16",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 5.589,
+    "price": 5.586,
     "date": "2026-12-16",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 7.046,
+    "price": 7.048,
     "date": "2026-12-16",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.551,
+    "price": 0.552,
     "date": "2026-12-16",
     "name": "Polkadot"
    },
@@ -3767,12 +3767,12 @@
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 42.13,
+    "price": 42.24,
     "date": "2026-12-16",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000315,
+    "price": 0.00000316,
     "date": "2026-12-16",
     "name": "Shiba Inu"
    },
@@ -3782,12 +3782,12 @@
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 0.93,
+    "price": 0.931,
     "date": "2026-12-16",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 2.358,
+    "price": 2.364,
     "date": "2026-12-16",
     "name": "NEAR"
    },
@@ -3797,17 +3797,17 @@
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3289,
+    "price": 0.3298,
     "date": "2026-12-16",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.0992,
+    "price": 0.0993,
     "date": "2026-12-16",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000349,
+    "price": 0.00000351,
     "date": "2026-12-16",
     "name": "Pepe"
    }
@@ -4002,22 +4002,5 @@
   ],
   "source": "Dünya Bankası (FP.CPI.TOTL.ZG)"
  },
- "errors": [
-  "TÜFE: fetch failed",
-  "Politika faizi: fetch failed",
-  "PPK takvimi: fetch failed",
-  "Beklenti anketi: fetch failed",
-  "Mevduat faizi: fetch failed",
-  "TÜFE grupları: fetch failed",
-  "BIST 100: fetch failed"
- ],
- "errorSince": {
-  "TÜFE": "2026-12-16T03:00:17.608Z",
-  "Politika faizi": "2026-12-16T03:00:17.608Z",
-  "PPK takvimi": "2026-12-16T03:00:17.608Z",
-  "Beklenti anketi": "2026-12-16T03:00:17.608Z",
-  "Mevduat faizi": "2026-12-16T03:00:17.608Z",
-  "TÜFE grupları": "2026-12-16T03:00:17.608Z",
-  "BIST 100": "2026-12-16T03:00:17.608Z"
- }
+ "errors": []
 }
