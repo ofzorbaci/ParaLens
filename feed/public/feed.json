@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-16T22:44:36.952Z",
+ "generatedAt": "2026-12-17T14:13:43.223Z",
  "cpi": {
   "rows": [
    {
@@ -2822,27 +2822,27 @@
   "source": "ABD Çalışma İstatistikleri Bürosu (BLS) CPI-U"
  },
  "depositRates": {
-  "date": "2026-12-04",
+  "date": "2026-12-11",
   "byTerm": [
    {
     "maxDays": 31,
-    "rate": 43.46
+    "rate": 43.47
    },
    {
     "maxDays": 92,
-    "rate": 43.78
+    "rate": 44.35
    },
    {
     "maxDays": 184,
-    "rate": 41.27
+    "rate": 42.37
    },
    {
     "maxDays": 366,
-    "rate": 36.65
+    "rate": 40.35
    },
    {
     "maxDays": null,
-    "rate": 33.26
+    "rate": 33.61
    }
   ],
   "source": "TCMB EVDS, yeni açılan TL tasarruf mevduatlarına uygulanan ağırlıklı ortalama faiz"
@@ -3204,7 +3204,7 @@
    },
    {
     "month": "2026-12",
-    "value": 21798.1
+    "value": 21431.68
    }
   ],
   "source": "Borsa İstanbul XU100 getiri endeksi, TCMB EVDS üzerinden"
@@ -3697,118 +3697,118 @@
   },
   "crypto": {
    "BTC": {
-    "price": 44094.29,
-    "date": "2026-12-16",
+    "price": 45377.42,
+    "date": "2026-12-17",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1358.61,
-    "date": "2026-12-16",
+    "price": 1446.95,
+    "date": "2026-12-17",
     "name": "Ethereum"
    },
    "USDT": {
     "price": 1,
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "name": "Tether"
    },
    "USDC": {
     "price": 1,
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 429.91,
-    "date": "2026-12-16",
+    "price": 437,
+    "date": "2026-12-17",
     "name": "BNB"
    },
    "SOL": {
-    "price": 54.47,
-    "date": "2026-12-16",
+    "price": 56.86,
+    "date": "2026-12-17",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.7344,
-    "date": "2026-12-16",
+    "price": 0.7594,
+    "date": "2026-12-17",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.04394,
-    "date": "2026-12-16",
+    "price": 0.04581,
+    "date": "2026-12-17",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1199,
-    "date": "2026-12-16",
+    "price": 0.1275,
+    "date": "2026-12-17",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.2803,
-    "date": "2026-12-16",
+    "price": 0.2793,
+    "date": "2026-12-17",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 5.655,
-    "date": "2026-12-16",
+    "price": 5.948,
+    "date": "2026-12-17",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 6.92,
-    "date": "2026-12-16",
+    "price": 7.482,
+    "date": "2026-12-17",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.526,
-    "date": "2026-12-16",
+    "price": 0.569,
+    "date": "2026-12-17",
     "name": "Polkadot"
    },
    "TON": {
     "price": 1.6,
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 40.14,
-    "date": "2026-12-16",
+    "price": 40.5,
+    "date": "2026-12-17",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000308,
-    "date": "2026-12-16",
+    "price": 0.00000318,
+    "date": "2026-12-17",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 175.6,
-    "date": "2026-12-16",
+    "price": 183.5,
+    "date": "2026-12-17",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 0.93,
-    "date": "2026-12-16",
+    "price": 0.926,
+    "date": "2026-12-17",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 2.246,
-    "date": "2026-12-16",
+    "price": 2.301,
+    "date": "2026-12-17",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1134,
-    "date": "2026-12-16",
+    "price": 0.1188,
+    "date": "2026-12-17",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3197,
-    "date": "2026-12-16",
+    "price": 0.3377,
+    "date": "2026-12-17",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.1002,
-    "date": "2026-12-16",
+    "price": 0.1035,
+    "date": "2026-12-17",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000359,
-    "date": "2026-12-16",
+    "price": 0.00000382,
+    "date": "2026-12-17",
     "name": "Pepe"
    }
   },
