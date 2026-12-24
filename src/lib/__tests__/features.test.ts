@@ -178,8 +178,11 @@ describe('rate decision calendar', () => {
     }
   });
 
+  // Fixed dates: the live calendar grows whenever TCMB publishes more meetings.
+  const fixed = rateDecisionDates(['2026-10-22', '2026-12-10', '2027-01-21', '2027-03-18', '2027-04-22', '2027-06-10'], '14:00');
+
   it('finds the next decisions after a moment', () => {
-    const next = nextRateDecisions(new Date(2026, 9, 28), schedule);
+    const next = nextRateDecisions(new Date(2026, 9, 28), fixed);
     expect(next.map((d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()])).toEqual([
       [2026, 12, 10],
       [2027, 1, 21],
@@ -187,10 +190,10 @@ describe('rate decision calendar', () => {
       [2027, 4, 22],
       [2027, 6, 10],
     ]);
-    expect(nextRateDecisions(new Date(2026, 11, 10, 15), schedule, 1)[0].getMonth()).toBe(0);
+    expect(nextRateDecisions(new Date(2026, 11, 10, 15), fixed, 1)[0].getMonth()).toBe(0);
   });
 
   it('runs out after the last published meeting', () => {
-    expect(nextRateDecisions(new Date(2027, 6, 1), schedule)).toEqual([]);
+    expect(nextRateDecisions(new Date(2027, 6, 1), fixed)).toEqual([]);
   });
 });
