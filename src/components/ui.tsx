@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,8 +9,10 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EASE_OUT } from '@/components/appear';
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { BottomTabInset, BrandFonts, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -117,6 +119,20 @@ export function Icon({ name, size = 22, color }: { name: SymbolViewProps['name']
   return <SymbolView name={name} size={size} tintColor={color ?? theme.text} />;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const PRESS_TRANSITION = { transitionProperty: 'transform', transitionDuration: 120, transitionTimingFunction: EASE_OUT } as const;
+
+/** Buttons shrink slightly while a finger is on them. */
+function usePressScale() {
+  const [pressed, setPressed] = useState(false);
+  const still = useReducedMotion();
+  return {
+    pressed,
+    scale: { ...PRESS_TRANSITION, transform: [{ scale: pressed && !still ? 0.97 : 1 }] },
+    handlers: { onPressIn: () => setPressed(true), onPressOut: () => setPressed(false) },
+  };
+}
+
 export function IconButton({
   name,
   onPress,
@@ -129,18 +145,21 @@ export function IconButton({
   active?: boolean;
 }) {
   const theme = useTheme();
+  const { pressed, scale, handlers } = usePressScale();
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      {...handlers}
       hitSlop={6}
-      style={({ pressed }) => [
+      style={[
         styles.iconButton,
+        scale,
         { backgroundColor: theme.backgroundElement, borderColor: active ? theme.accent : theme.border, opacity: pressed ? 0.7 : 1 },
       ]}>
       <Icon name={name} color={active ? theme.accent : theme.text} />
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -162,14 +181,17 @@ export function Button({
   const theme = useTheme();
   const bg = kind === 'primary' ? theme.accent : kind === 'danger' ? theme.negativeSoft : theme.backgroundElement;
   const fg = kind === 'primary' ? theme.onAccent : kind === 'danger' ? theme.negative : theme.text;
+  const { pressed, scale, handlers } = usePressScale();
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      {...handlers}
+      style={[
         styles.button,
         compact && styles.buttonCompact,
+        scale,
         {
           backgroundColor: bg,
           borderColor: kind === 'secondary' ? theme.border : bg,
@@ -178,7 +200,7 @@ export function Button({
       ]}>
       {icon ? <Icon name={icon} size={18} color={fg} /> : null}
       <ThemedText style={[styles.buttonText, { color: fg }]}>{title}</ThemedText>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

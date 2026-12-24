@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
@@ -13,17 +14,24 @@ import type { PowerPoint } from '@/lib/series';
 const HEIGHT = 220;
 const PAD = { top: 16, bottom: 24, x: 8 };
 
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
 function shortMonth(month: string): string {
   const [name, year] = formatMonth(month).split(' ');
   return `${name.slice(0, 3)} ${year}`;
 }
 
+const linePath = (coords: number[][]) =>
+  coords.map(([cx, cy], i) => `${i === 0 ? 'M' : 'L'}${cx.toFixed(1)},${cy.toFixed(1)}`).join(' ');
+
 /** Dashed grey: what the account shows. Solid blue: what it buys in start-month prices. */
-export function PowerChart({ points }: { points: PowerPoint[] }) {
+export function PowerChart({ points, visible = true }: { points: PowerPoint[]; visible?: boolean }) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   useMasked();
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  // A hidden tab can report 0; keeping the last width keeps the line mounted, so it does not draw again.
+  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width || width);
 
   const values = points.flatMap((p) => [p.nominal, p.real]);
   const min = Math.min(...values);
@@ -32,8 +40,6 @@ export function PowerChart({ points }: { points: PowerPoint[] }) {
   const innerW = Math.max(1, width - PAD.x * 2);
   const x = (i: number) => PAD.x + (points.length === 1 ? innerW : (i / (points.length - 1)) * innerW);
   const y = (v: number) => PAD.top + (1 - (v - min) / span) * (HEIGHT - PAD.top - PAD.bottom);
-  const path = (key: 'nominal' | 'real') =>
-    points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
 
   const first = points[0];
   const last = points[points.length - 1];
@@ -51,10 +57,9 @@ export function PowerChart({ points }: { points: PowerPoint[] }) {
               stroke={theme.border}
               strokeDasharray="3 4"
             />
-            <Path d={path('nominal')} stroke={theme.chartMuted} strokeWidth={3} strokeDasharray="8 7" fill="none" />
-            <Path d={path('real')} stroke={theme.accent} strokeWidth={3.5} fill="none" strokeLinejoin="round" />
+            <Path d={linePath(points.map((p, i) => [x(i), y(p.nominal)]))} stroke={theme.chartMuted} strokeWidth={3} strokeDasharray="8 7" fill="none" />
             <Circle cx={x(points.length - 1)} cy={y(last.nominal)} r={5} fill={theme.chartMuted} />
-            <Circle cx={x(points.length - 1)} cy={y(last.real)} r={6} fill={theme.accent} />
+            <RealLine coords={points.map((p, i) => [x(i), y(p.real)])} color={theme.accent} visible={visible} />
             <Circle cx={x(0)} cy={y(first.nominal)} r={4} fill={theme.accent} />
           </Svg>
         )}
@@ -78,6 +83,41 @@ export function PowerChart({ points }: { points: PowerPoint[] }) {
         <Legend color={theme.accent} label="Gerçek alım gücü" />
       </View>
     </View>
+  );
+}
+
+/**
+ * The blue line draws itself from left to right once, the first time the chart is `visible`; its end
+ * point shows when the line gets there. At 600 ms it is longer than other motion in the app on
+ * purpose: the gap opening between the two lines is the point of the chart. Mounted only once the
+ * chart's width is known, because the first frame uses the length of the first render.
+ */
+function RealLine({ coords, color, visible }: { coords: number[][]; color: string; visible: boolean }) {
+  const drawn = useSharedValue(useReducedMotion() ? 1 : 0);
+  useEffect(() => {
+    if (visible) drawn.set(withTiming(1, { duration: 600, easing: Easing.bezier(0.23, 1, 0.32, 1) }));
+  }, [visible, drawn]);
+  // One dash as long as the whole line, shifted out of sight and slid in.
+  const length = Math.ceil(
+    coords.slice(1).reduce((sum, [cx, cy], i) => sum + Math.hypot(cx - coords[i][0], cy - coords[i][1]), 1),
+  );
+  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - drawn.get()) }));
+  const endProps = useAnimatedProps(() => ({ opacity: drawn.get() > 0.99 ? 1 : 0 }));
+  const [endX, endY] = coords[coords.length - 1];
+
+  return (
+    <>
+      <AnimatedPath
+        d={linePath(coords)}
+        stroke={color}
+        strokeWidth={3.5}
+        fill="none"
+        strokeLinejoin="round"
+        strokeDasharray={[length, length]}
+        animatedProps={lineProps}
+      />
+      <AnimatedCircle cx={endX} cy={endY} r={6} fill={color} animatedProps={endProps} />
+    </>
   );
 }
 

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Appear } from '@/components/appear';
 import { ImportButtons } from '@/components/import-buttons';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Choice, Field, Pct } from '@/components/ui';
@@ -32,6 +33,8 @@ export function QuickStart() {
   const [months, setMonths] = useState<string>('12');
   const savedEnag = useStore((s) => s.settings.customAnnualRate);
   const [enag, setEnag] = useState(savedEnag ? String(savedEnag).replace('.', ',') : '');
+  // The result is recalculated on every key; it slides in only the first time it is shown.
+  const [resultShown, setResultShown] = useState(false);
   const today = todayISO();
 
   const principal = parseAmount(amount);
@@ -93,7 +96,11 @@ export function QuickStart() {
         />
 
         {result?.real !== undefined && result.realGain !== undefined && (
-          <View style={[styles.result, { backgroundColor: theme.info }]}>
+          <Appear
+            entrance="rise"
+            play={!resultShown}
+            onLayout={() => setResultShown(true)}
+            style={[styles.result, { backgroundColor: theme.info }]}>
             <ThemedText type="small" style={{ color: theme.infoText }}>
               Bugünün lirasıyla
             </ThemedText>
@@ -117,7 +124,7 @@ export function QuickStart() {
                 </ThemedText>
               </ThemedText>
             )}
-          </View>
+          </Appear>
         )}
 
         <Button

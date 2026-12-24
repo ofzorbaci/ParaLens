@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -62,6 +63,8 @@ function PowerCard({ series }: { series: NonNullable<ReturnType<typeof usePowerS
   const theme = useTheme();
   useMasked();
   const last = series.points[series.points.length - 1];
+  // Every tab is mounted at launch: the line waits until this one is opened.
+  const focused = useIsFocused();
   return (
     <Card>
       <ThemedText style={styles.sentence}>
@@ -71,7 +74,7 @@ function PowerCard({ series }: { series: NonNullable<ReturnType<typeof usePowerS
         ediyor.
       </ThemedText>
       {series.points.length > 1 ? (
-        <PowerChart points={series.points} />
+        <PowerChart points={series.points} visible={focused} />
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
           Grafik için en az bir ay geçmesi gerekiyor.

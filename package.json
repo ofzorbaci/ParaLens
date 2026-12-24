@@ -75,6 +75,7 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver",
     "testMatch": [
       "<rootDir>/src/**/__screens__/**/*.test.tsx"
     ],

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Appear } from '@/components/appear';
 import { MonthEndCard } from '@/components/budget/month-end-card';
 import { openPaywall, PremiumGate, usePremium } from '@/components/premium-gate';
 import { ThemedText } from '@/components/themed-text';
@@ -66,7 +67,9 @@ export default function KarneScreen() {
         {total && grade ? (
           <>
             <View style={styles.gradeRow}>
-              <ThemedText style={[styles.grade, { color: theme.heroAccent }]}>{grade.letter}</ThemedText>
+              <Appear entrance="grow">
+                <ThemedText style={[styles.grade, { color: theme.heroAccent }]}>{grade.letter}</ThemedText>
+              </Appear>
               <View style={styles.flex}>
                 <ThemedText style={[styles.verdict, { color: theme.heroText }]}>{grade.verdict}</ThemedText>
                 <ThemedText style={[styles.small, { color: theme.heroMuted }]}>
