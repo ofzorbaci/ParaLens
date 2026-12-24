@@ -75,6 +75,30 @@ describe('sectoral expectations report', () => {
     expect(() => parseSebText('Beklentiler açıklandı.')).toThrow(/bulunamadı/);
   });
 
+  // December 2026: the household rate is stated before the real sector's.
+  const december =
+    '2026 yılı Aralık ayında 12 ay sonrası yıllık enflasyon beklentileri bir önceki aya göre, piyasa katılımcıları için 0,07\npuan artarak yüzde 24,11 seviyesine, hanehalkı için 0,13 puan artarak yüzde 43,37 seviyesine yükselirken, reel\nsektör için 0,20 puan azalarak yüzde 31,50 seviyesine gerilemiştir.\nGelecek 12 aylık dönemde enflasyonun düşeceğini bekleyen hanehalkı oranı bir önceki aya göre 0,96 puan artarak\nyüzde 17,02 seviyesinde gerçekleşmiştir.';
+  const col = '12 Ay Sonrası\nEnflasyon Beklentisi';
+  const table = `Piyasa Katılımcıları\n${col}\nReel Sektör\n${col}\nHanehalkı\n${col}\nKasım 2026 24,04 31,70 43,24 16,06\nAralık 2026 24,11 31,50 43,37 17,02\n`;
+  const expected = { month: '2026-12', market: 24.11, realSector: 31.5, household: 43.37 };
+
+  it('reads the groups in any order', () => {
+    expect(parseSebText(december)).toEqual(expected);
+    expect(parseSebText(table + december)).toEqual(expected);
+  });
+
+  it('takes a rate missing from the sentence from the table, never from another group', () => {
+    const joined = december.replace('hanehalkı için 0,13 puan artarak yüzde 43,37 seviyesine yükselirken, reel\nsektör için', 'reel sektör ve hanehalkı için');
+    expect(() => parseSebText(joined)).toThrow(/bulunamadı/);
+    const noHousehold = december.replace('hanehalkı için 0,13', 'tüketiciler için 0,13');
+    expect(() => parseSebText(noHousehold)).toThrow(/bulunamadı/);
+    expect(parseSebText(table + noHousehold)).toEqual(expected);
+  });
+
+  it('refuses a sentence and a table that disagree', () => {
+    expect(() => parseSebText(table.replace('43,37', '34,37') + december)).toThrow(/uyuşmuyor/);
+  });
+
   it('finds the report PDF link', () => {
     const html =
       '<a href="/wps/wcm/connect/a5df108d-d109-4dc0-9ea6-76a78b196b4d/Pop-up-A4-TR.pdf?MOD=AJPERES">x</a>' +

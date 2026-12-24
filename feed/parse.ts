@@ -109,21 +109,44 @@ export function findSebReportUrl(html: string): string {
  * The SEB report states all three 12-month expectations in one sentence:
  * "2026 yılı Ekim ayında 12 ay sonrası yıllık enflasyon beklentileri … piyasa katılımcıları
  * için … yüzde 23,89 …, reel sektör için … yüzde 31,80 …, hanehalkı için … yüzde 43,75 …"
+ * The order of the three groups changes with the month (rising ones are listed together), so each
+ * is read on its own. The report's table is the fallback, and a check when both can be read.
  */
 export function parseSebText(text: string): { month: string; market: number; realSector: number; household: number } {
   const t = text.replace(/\s+/g, ' ');
-  const m =
-    /(\d{4}) yılı (\S+) ayında 12 ay sonrası yıllık enflasyon beklentileri.*?piyasa katılımcıları için.*?yüzde ([\d,]+).*?reel sektör için.*?yüzde ([\d,]+).*?hanehalkı için.*?yüzde ([\d,]+)/i.exec(
-      t,
-    );
-  if (!m) throw new Error('Beklenti cümlesi SEB raporunda bulunamadı');
   const num = (s: string) => Number(s.replace(',', '.'));
-  return {
-    month: `${m[1]}-${String(monthNumber(m[2])).padStart(2, '0')}`,
-    market: num(m[3]),
-    realSector: num(m[4]),
-    household: num(m[5]),
+  // Up to the full stop that ends the sentence; decimals use a comma.
+  const m = /(\d{4}) yılı (\S+) ayında 12 ay sonrası yıllık enflasyon beklentileri.*?\.(?= |$)/i.exec(t);
+  if (!m) throw new Error('Beklenti cümlesi SEB raporunda bulunamadı');
+  // The first rate after "<group> için", never one that belongs to the next group.
+  const rate = (group: string) => {
+    const r = new RegExp(`${group} için (?:(?! için ).)*?yüzde (\\d+(?:,\\d+)?)`, 'i').exec(m[0]);
+    return r ? num(r[1]) : undefined;
   };
+  const sentence = [rate('piyasa katılımcıları'), rate('reel sektör'), rate('hanehalkı')];
+  const table = sebTableRow(t, m[2], m[1])?.map(num);
+
+  const values = sentence.map((v, i) => {
+    const fromTable = table?.[i];
+    if (v !== undefined && fromTable !== undefined && v !== fromTable) {
+      throw new Error(`SEB raporunda cümle ile tablo uyuşmuyor: ${v} / ${fromTable}`);
+    }
+    return v ?? fromTable;
+  });
+  const [market, realSector, household] = values;
+  if (market === undefined || realSector === undefined || household === undefined) {
+    throw new Error('Beklenti oranları SEB raporunda bulunamadı');
+  }
+  return { month: `${m[1]}-${String(monthNumber(m[2])).padStart(2, '0')}`, market, realSector, household };
+}
+
+/** The month's row of the SEB table ("Aralık 2026 24,11 31,50 43,37 17,02"), if its columns are in the known order. */
+function sebTableRow(t: string, month: string, year: string): string[] | undefined {
+  const col = '12 Ay Sonrası Enflasyon Beklentisi';
+  const head = t.indexOf(`Piyasa Katılımcıları ${col} Reel Sektör ${col} Hanehalkı ${col}`);
+  if (head < 0) return undefined;
+  const row = new RegExp(`${month} ${year} (\\d+,\\d+) (\\d+,\\d+) (\\d+,\\d+)`).exec(t.slice(head));
+  return row ? row.slice(1, 4) : undefined;
 }
 
 /**
