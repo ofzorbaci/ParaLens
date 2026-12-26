@@ -62,8 +62,16 @@ export async function loadFundBook(
   }
 }
 
+/** Also drops the month files: which months are kept tells when something was bought. */
 export async function clearFundCache(): Promise<void> {
-  await AsyncStorage.removeItem(KEY).catch(() => {});
+  months.clear();
+  usMonths.clear();
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k === KEY || k.startsWith(MONTH_KEY) || k.startsWith(US_MONTH_KEY));
+    await AsyncStorage.multiRemove(keys);
+  } catch {
+    /* the cache is only public prices */
+  }
 }
 
 const MONTH_KEY = 'gg.fundmonth.';

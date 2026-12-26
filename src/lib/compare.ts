@@ -6,7 +6,7 @@ import { defaultWithholding, netAnnualRate } from './deposit';
 import type { Feed } from './feed-types';
 import { GRAMS_PER_TROY_OUNCE } from './gold';
 import { valueAt } from './renew';
-import { addMonths, monthEnd, purchasingPowerSeries, type FxHistory } from './series';
+import { addMonths, marketHistory, monthEnd, purchasingPowerSeries } from './series';
 import type { Holding, LivePrices, Settings } from './types';
 
 export const COMPARE_PERIODS = [
@@ -73,9 +73,13 @@ export function compareSeries(opts: {
   const n = monthsBetween(start, last);
   const monthList = Array.from({ length: n + 1 }, (_, i) => addMonths(start, i));
 
+  // The current month is only partly over: it counts for the share of its days that have passed.
+  const passed = Number(today.slice(8, 10)) / Number(monthEnd(last).slice(8, 10));
+  const elapsed = (month: string) => monthsBetween(start, month) - (month === last ? 1 - passed : 0);
+
   // Price level at each month-end relative to the start month.
   const level = (month: string) => {
-    if (settings.inflationSource === 'custom') return Math.pow(1 + settings.customAnnualRate / 100, monthsBetween(start, month) / 12);
+    if (settings.inflationSource === 'custom') return Math.pow(1 + settings.customAnnualRate / 100, elapsed(month) / 12);
     const clamp = (m: string) => (m > index.last ? index.last : m < index.first ? index.first : m);
     return index.levels.get(clamp(month))! / index.levels.get(clamp(start))!;
   };
@@ -106,14 +110,13 @@ export function compareSeries(opts: {
   const depositLevels = new Map<string, number>([[start, 1]]);
   for (const m of monthList.slice(1)) {
     const gross = policyRateOn(feed.policyRate.history, `${m}-01`);
-    deposit *= 1 + netAnnualRate(gross, defaultWithholding(32)) / 100 / 12;
+    deposit *= 1 + (netAnnualRate(gross, defaultWithholding(32)) / 100 / 12) * (m === last ? passed : 1);
     depositLevels.set(m, deposit);
   }
 
   // Portfolio: only holdings already owned at the start, so new money does not look like a gain.
   const owned = holdings.filter((h) => h.buyDate <= monthEnd(start));
-  const fx: FxHistory = markets ? { usd: new Map(markets.usdTry.map((p) => [monthEnd(p.month), p.value])) } : {};
-  const series = owned.length ? purchasingPowerSeries(owned, today, prices, fx, settings, index, start) : undefined;
+  const series = owned.length ? purchasingPowerSeries(owned, today, prices, marketHistory(markets), settings, index, start) : undefined;
   const nominalByMonth = new Map(series?.points.map((p) => [p.month, p.nominal]));
 
   const lines = [

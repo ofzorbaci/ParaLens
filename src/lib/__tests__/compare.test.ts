@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import feed from '../../data/feed-snapshot.json';
 import { compareSeries } from '../compare';
 import { buildCpiIndex } from '../cpi';
+import { defaultWithholding } from '../deposit';
 import type { Feed } from '../feed-types';
 import type { Holding, Settings } from '../types';
 
 const index = buildCpiIndex(feed.cpi.rows);
 const custom24: Settings = { inflationSource: 'custom', customAnnualRate: 24, notifyCpi: false };
-const today = '2026-10-15';
+const today = '2026-10-31';
 
 const markets: Feed['markets'] = {
   usdTry: [
@@ -58,6 +59,27 @@ describe('compareSeries', () => {
     const deposit = run([]).lines.find((l) => l.key === 'deposit')!;
     expect(deposit.real).toBeGreaterThan(0);
     expect(deposit.real).toBeLessThan(0.36 / 1.24);
+  });
+
+  it('counts only the days of the current month that have passed', () => {
+    const at = (day: string) => compareSeries({ holdings: [], months: 12, today: day, prices: {}, feed: testFeed, settings: custom24, index });
+    const cash = at('2026-10-15').lines.find((l) => l.key === 'cash')!;
+    expect(cash.real).toBeCloseTo(Math.pow(1.24, -(11 + 15 / 31) / 12) - 1, 8);
+    const nominal = (day: string) => {
+      const c = at(day);
+      return (1 + c.lines.find((l) => l.key === 'deposit')!.real) / (1 + c.lines.find((l) => l.key === 'cash')!.real);
+    };
+    const net = 0.36 * (1 - defaultWithholding(32) / 100);
+    expect(nominal('2026-10-01')).toBeCloseTo(Math.pow(1 + net / 12, 11) * (1 + net / 12 / 31), 8);
+  });
+
+  it('gives a portfolio of only gold, dollars or euros the same line as that asset', () => {
+    const live = { usd: 50, eur: 57.5, gold: (3300 / 31.1034768) * 50 };
+    for (const kind of ['gold', 'usd', 'eur'] as const) {
+      const c = run([holding({ kind, buyDate: '2024-01-01', quantity: 3, unitCost: 10 })], live);
+      const asset = c.lines.find((l) => l.key === kind)!;
+      expect(c.lines.find((l) => l.key === 'portfolio')!.real).toBeCloseTo(asset.real, 8);
+    }
   });
 
   it('prefers live prices for the current month', () => {

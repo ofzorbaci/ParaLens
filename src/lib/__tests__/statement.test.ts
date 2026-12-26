@@ -79,3 +79,12 @@ describe('PDF statement lines', () => {
     expect(rows.map((r) => r.amount)).toEqual([-499.9, 5000]);
   });
 });
+
+describe('category guesses', () => {
+  it('does not read a word inside another one', () => {
+    expect(guessCategory('KIRAZ MANAV', false)).toBe('other-out');
+    expect(guessCategory('KİRA ÖDEMESİ ARALIK', false)).toBe('rent');
+    expect(guessCategory('METODBOX KIRTASIYE', false)).toBe('other-out');
+    expect(guessCategory('ISKI SU FATURASI', false)).toBe('bills');
+  });
+});

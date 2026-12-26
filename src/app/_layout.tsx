@@ -77,6 +77,7 @@ export default function RootLayout() {
         <Stack.Screen name="paywall" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="renew/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="method" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" options={{ headerShown: false }} />
         <Stack.Screen name="import" options={{ headerShown: false }} />
         <Stack.Screen name="karne" options={{ headerShown: false }} />
         <Stack.Screen name="budget/transaction" options={{ headerShown: false, presentation: 'modal' }} />

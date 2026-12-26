@@ -27,15 +27,14 @@ export function groupThousands(n: number, maxDecimals = 0): string {
 }
 
 export function formatTL(n: number, precise = false): string {
-  if (masked) return '₺•••••';
-  const s = groupThousands(n, precise ? 2 : 0);
-  return s.startsWith('-') ? `-₺${s.slice(1)}` : `₺${s}`;
+  return formatMoney(n, '₺', precise);
 }
 
-/** Any currency with its sign, honouring "hide amounts": `formatMoney(12.5, '$', true)` → "$12,5". */
+/** Any currency with its sign, honouring "hide amounts": `formatMoney(12.5, '$', true)` → "$12,50". */
 export function formatMoney(n: number, sign = '₺', precise = false): string {
   if (masked) return `${sign}•••••`;
-  const s = groupThousands(n, precise ? 2 : 0);
+  // Kuruş are written with two digits: ₺1.250,50, and whole amounts with none.
+  const s = groupThousands(n, precise ? 2 : 0).replace(/,(\d)$/, ',$10');
   return s.startsWith('-') ? `-${sign}${s.slice(1)}` : `${sign}${s}`;
 }
 

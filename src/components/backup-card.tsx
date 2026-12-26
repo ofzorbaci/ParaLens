@@ -8,7 +8,7 @@ import { decryptBackup, MIN_PASSWORD, type BackupData } from '@/lib/backup';
 import { exportBackup, pickBackupText } from '@/lib/backup-file';
 import { useTheme } from '@/hooks/use-theme';
 import { formatLongDate, formatStamp } from '@/lib/format';
-import { budgetData, restoreBudget } from '@/state/budget';
+import { budgetData, restoreBudget, useBudget } from '@/state/budget';
 import { restoreData, updateSettings, useStore } from '@/state/store';
 
 /** Password-protected backup to a file the user keeps (Files, iCloud Drive, Google Drive). */
@@ -23,6 +23,8 @@ export function BackupCard() {
   const [status, setStatus] = useState<string>();
   const [pending, setPending] = useState<BackupData>();
   const shortPassword = password.length < MIN_PASSWORD;
+  // Someone who only keeps a budget has data worth a backup too.
+  const nothing = useBudget((s) => s.accounts.length === 0 && s.planned.length === 0) && holdings.length === 0;
 
   const run = async (label: string, job: () => Promise<void>) => {
     setBusy(true);
@@ -77,7 +79,7 @@ export function BackupCard() {
       />
       <View style={styles.row}>
         <View style={styles.flex}>
-          <Button title="Yedek oluştur" compact disabled={busy || shortPassword || holdings.length === 0} onPress={onExport} />
+          <Button title="Yedek oluştur" compact disabled={busy || shortPassword || nothing} onPress={onExport} />
         </View>
         <View style={styles.flex}>
           <Button title="Geri yükle" kind="secondary" compact disabled={busy || password.length === 0} onPress={onPick} />
@@ -91,7 +93,8 @@ export function BackupCard() {
       {pending && (
         <View style={styles.confirm}>
           <ThemedText type="smallBold">
-            {formatLongDate(pending.exportedAt.slice(0, 10))} tarihli yedekte {pending.holdings.length} varlık var.
+            {pending.exportedAt ? `${formatLongDate(pending.exportedAt.slice(0, 10))} tarihli yedekte` : 'Yedekte'} {pending.holdings.length} varlık
+            {pending.budget?.transactions.length ? ` ve ${pending.budget.transactions.length} bütçe işlemi` : ''} var.
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             Şu anki {holdings.length} varlığın{pending.budget ? ' ve bütçe kayıtların' : ''} yerine geçecek.
@@ -103,7 +106,7 @@ export function BackupCard() {
               restoreData(pending.holdings, pending.settings);
               if (pending.budget) restoreBudget(pending.budget);
               setPending(undefined);
-              setStatus(`${pending.holdings.length} varlık geri yüklendi.`);
+              setStatus('Yedek geri yüklendi.');
             }}
           />
           <Button title="Vazgeç" kind="secondary" onPress={() => setPending(undefined)} />

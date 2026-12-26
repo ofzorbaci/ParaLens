@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
 import { DepositFields } from '@/components/holding-form/deposit-fields';
+import { DividendField } from '@/components/holding-form/dividend-field';
 import { FormSummary } from '@/components/holding-form/form-summary';
 import { GROUPS, groupOf, numText, type Group } from '@/components/holding-form/form-types';
 import { UsAssetFields } from '@/components/holding-form/us-asset-fields';
@@ -21,7 +22,7 @@ import { fundPriceOn, usPriceOn } from '@/lib/fund-service';
 import { closeLabel } from '@/lib/funds';
 import { feedQuote, knownSymbols, usSymbol } from '@/lib/securities';
 import { analyzeHolding } from '@/lib/returns';
-import { CURRENCY_SYMBOL, GOLD_LABELS, isCurrencyKind, isUsdPriced, KIND_LABELS, type CurrencyKind, type GoldType, type Holding, type HoldingKind } from '@/lib/types';
+import { CURRENCY_SYMBOL, GOLD_LABELS, isCurrencyKind, isUsdPriced, KIND_LABELS, paysDividends, type CurrencyKind, type GoldType, type Holding, type HoldingKind } from '@/lib/types';
 import { plausibilityWarnings } from '@/lib/validate';
 import { newId } from '@/lib/ids';
 import { saveHolding, useStore } from '@/state/store';
@@ -56,6 +57,7 @@ export default function EditHoldingScreen() {
     numText(existing?.usdUnitCost ? Number((existing.unitCost / existing.usdUnitCost).toFixed(4)) : undefined),
   );
   const [currentUsd, setCurrentUsd] = useState(numText(existing?.currentPriceUsd));
+  const [dividends, setDividends] = useState(numText(existing?.dividends));
   const [goldType, setGoldType] = useState<GoldType>(existing?.goldType ?? 'gram');
   const [rateNote, setRateNote] = useState<string>();
   // the unit cost we filled from TEFAS, so a later date or code may replace it (a typed one stays)
@@ -85,6 +87,7 @@ export default function EditHoldingScreen() {
     setUsdCost('');
     setUsdRate('');
     setCurrentUsd('');
+    setDividends('');
     setGoldType('gram');
     setDepositCurrency('try');
     setRateNote(undefined);
@@ -280,6 +283,7 @@ export default function EditHoldingScreen() {
         termDays: draft.termDays,
         withholding: draft.withholding,
         depositCurrency: fxDeposit,
+        dividends: paysDividends(kind) ? parseAmount(dividends) || undefined : undefined,
       }
     : undefined;
   const preview = holding ? analyzeHolding(holding, today, prices, settings, index) : undefined;
@@ -300,11 +304,7 @@ export default function EditHoldingScreen() {
   return (
     <Screen tabs={false}>
       <View style={styles.header}>
-        <IconButton
-          name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }}
-          label="Geri"
-          onPress={() => router.back()}
-        />
+        <IconButton name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Geri" onPress={() => router.back()} />
         <ThemedText style={styles.title}>{existing ? 'Varlığı düzenle' : 'Varlık ekle'}</ThemedText>
       </View>
 
@@ -337,10 +337,7 @@ export default function EditHoldingScreen() {
         )}
         {isGold && (
           <Choice
-            options={(Object.keys(GOLD_LABELS) as GoldType[]).map((g) => ({
-              value: g,
-              label: g === 'gram' ? 'Gram' : GOLD_LABELS[g].split(' ')[0],
-            }))}
+            options={(Object.keys(GOLD_LABELS) as GoldType[]).map((g) => ({ value: g, label: g === 'gram' ? 'Gram' : GOLD_LABELS[g].split(' ')[0] }))}
             value={goldType}
             onChange={setGoldType}
           />
@@ -476,6 +473,7 @@ export default function EditHoldingScreen() {
             )}
           </>
         )}
+        {paysDividends(kind) && <DividendField value={dividends} onChange={setDividends} />}
       </Card>
 
       <FormSummary

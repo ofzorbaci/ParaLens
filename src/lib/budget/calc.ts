@@ -22,6 +22,14 @@ export function toTry(minor: number, currency: BudgetCurrency, rates: Rates): nu
   return r === undefined ? undefined : (minor / 100) * r;
 }
 
+/** Minor units of one currency in another at today's rates; undefined without a rate. */
+export function convertMinor(minor: number, from: BudgetCurrency, to: BudgetCurrency, rates: Rates): number | undefined {
+  if (from === to) return minor;
+  const tl = toTry(minor, from, rates);
+  const rate = to === 'TRY' ? 1 : rates[to];
+  return tl === undefined || !rate ? undefined : toMinor(tl / rate);
+}
+
 /** Balance in the account's own currency, minor units. */
 export function accountBalance(account: Account, txs: Transaction[]): number {
   let b = account.opening;
@@ -107,6 +115,19 @@ export function previousRange(key: PeriodKey, today: string): Range {
   if (key === 'month') return monthRange(shiftMonth(month, -1));
   if (key === 'lastMonth') return monthRange(shiftMonth(month, -2));
   return { from: monthRange(shiftMonth(month, -5)).from, to: monthRange(shiftMonth(month, -3)).to };
+}
+
+/**
+ * The previous period cut to as many days as the current one has run, so three days of a month are
+ * compared with three days of the month before, not with all of it.
+ */
+export function comparableRange(key: PeriodKey, today: string): Range {
+  const now = periodRange(key, today);
+  const before = previousRange(key, today);
+  if (today >= now.to) return before;
+  const days = Math.round((parse(today).getTime() - parse(now.from).getTime()) / 86_400_000);
+  const to = addDays(before.from, days);
+  return { from: before.from, to: to < before.to ? to : before.to };
 }
 
 const inRange = (t: Transaction, r: Range) => t.date >= r.from && t.date <= r.to;

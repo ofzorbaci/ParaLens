@@ -172,3 +172,23 @@ describe('format', () => {
     expect(formatPct(-0.05)).toBe('−%5,0');
   });
 });
+
+describe('net dividends', () => {
+  const none: Settings = { inflationSource: 'custom', customAnnualRate: 0, notifyCpi: false };
+  const share: Holding = { id: 'd', kind: 'stock', name: 'XYZ', quantity: 10, unitCost: 100, currentPrice: 110, buyDate: '2025-01-01' };
+
+  it('counts in the return but not in the value', () => {
+    const a = analyzeHolding({ ...share, dividends: 50 }, '2026-01-01', {}, none, index);
+    expect(a.value).toBe(1100);
+    expect(a.nominal).toBeCloseTo(0.15, 10);
+    expect(a.realGain).toBeCloseTo(150, 6);
+    const p = analyzePortfolio([a])!;
+    expect(p.value).toBe(1100);
+    expect(p.nominal).toBeCloseTo(0.15, 10);
+  });
+
+  it('is ignored for kinds that pay none', () => {
+    const a = analyzeHolding({ ...share, kind: 'other', dividends: 50 }, '2026-01-01', {}, none, index);
+    expect(a.nominal).toBeCloseTo(0.1, 10);
+  });
+});

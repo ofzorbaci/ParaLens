@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { ImportButtons } from '@/components/import-buttons';
 import { GoalsCard } from '@/components/goals-card';
 import { InflationCard } from '@/components/inflation-card';
 import { PowerSection } from '@/components/power-section';
@@ -30,7 +29,6 @@ export default function ToolsScreen() {
         <View style={styles.grid}>
           <Button title="TÜFE karnem" onPress={() => router.push('/karne')} />
           <Button title="Hızlı reel getiri hesabı" kind="secondary" onPress={() => router.push('/tools/calculator')} />
-          <ImportButtons />
         </View>
         <ThemedText type="small" themeColor="textSecondary">
           Her ay TÜFE açıklanınca güncellenir.

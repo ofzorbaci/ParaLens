@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
@@ -59,8 +60,7 @@ export function AppLock({ children }: { children: ReactNode }) {
     };
   }, [enabled, locked]);
 
-  if (!enabled || (!locked && !covered)) return <>{children}</>;
-  return (
+  const cover = (
     <View style={[styles.cover, { backgroundColor: theme.hero }]}>
       <Image source={require('@/assets/images/icon.png')} style={styles.logo} />
       <Wordmark size={28} onDark />
@@ -73,6 +73,17 @@ export function AppLock({ children }: { children: ReactNode }) {
         </View>
       )}
     </View>
+  );
+  // Locked: nothing of the app is on screen, or even mounted, until the unlock succeeds.
+  if (enabled && locked) return cover;
+  // Only covered (app switcher, file picker, notification shade): the screens stay mounted under
+  // the cover, so a half-filled form or a file being picked is still there on return. On iOS the
+  // cover needs its own window to sit above modal screens.
+  return (
+    <>
+      {children}
+      {enabled && covered && (Platform.OS === 'ios' ? <FullWindowOverlay>{cover}</FullWindowOverlay> : <View style={StyleSheet.absoluteFill}>{cover}</View>)}
+    </>
   );
 }
 

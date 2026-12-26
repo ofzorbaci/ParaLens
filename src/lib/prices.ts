@@ -23,11 +23,14 @@ export type PriceBook = Partial<Record<PriceKey, PriceQuote>>;
 const SANE: Record<PriceKey, [number, number]> = { usd: [1, 1000], eur: [1, 1000], gbp: [1, 1000], gold: [50, 200_000] };
 /** Largest believable change between two refreshes. */
 export const MAX_JUMP = 0.25;
+/** After this many days without a refresh the old price proves nothing: a big move is believable. */
+const JUMP_CHECK_DAYS = 7;
 
-export function checkQuote(key: PriceKey, value: number, prev: PriceQuote | undefined): string | undefined {
+export function checkQuote(key: PriceKey, value: number, prev: PriceQuote | undefined, now = new Date()): string | undefined {
   const [lo, hi] = SANE[key];
   if (!Number.isFinite(value) || value < lo || value > hi) return `${key} fiyatı makul aralıkta değil (${value})`;
-  if (prev && Math.abs(value / prev.value - 1) > MAX_JUMP) {
+  const recent = !!prev && now.getTime() - Date.parse(prev.fetchedAt) <= JUMP_CHECK_DAYS * 86_400_000;
+  if (prev && recent && Math.abs(value / prev.value - 1) > MAX_JUMP) {
     return `${key} fiyatı son değerden %${Math.round(Math.abs(value / prev.value - 1) * 100)} farklı, doğrulanana kadar eski değer kullanılıyor`;
   }
   return undefined;

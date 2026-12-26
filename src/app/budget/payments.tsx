@@ -15,7 +15,7 @@ import { monthlyCost, occurrences, REPEAT_LABEL } from '@/lib/budget/planned';
 import type { Planned } from '@/lib/budget/types';
 import { formatDate, formatMonth, formatTL, todayISO } from '@/lib/format';
 import { requestNotificationPermission } from '@/lib/notify';
-import { ensureDefaultAccount, payPlanned, setBudgetPrefs, skipPlanned, useBudget } from '@/state/budget';
+import { payPlanned, setBudgetPrefs, skipPlanned, useBudget } from '@/state/budget';
 import { useStore } from '@/state/store';
 
 type Tab = 'upcoming' | 'subscriptions' | 'calendar';
@@ -145,6 +145,8 @@ function Empty({ title, body, action, onPress }: { title: string; body: string; 
 function PlannedRow({ p, today }: { p: Planned; today: string }) {
   const theme = useTheme();
   const c = category(p.categoryId);
+  const rates = useStore((s) => s.prices);
+  const [payError, setPayError] = useState(false);
   const late = p.dueDate < today;
   return (
     <View style={styles.planned}>
@@ -165,9 +167,14 @@ function PlannedRow({ p, today }: { p: Planned; today: string }) {
         <ThemedText style={styles.rowTitle}>{money(p.amount, p.currency)}</ThemedText>
       </Pressable>
       <View style={styles.actions}>
-        <Button title="Ödendi" kind="secondary" compact onPress={() => payPlanned(p.id, p.accountId ?? ensureDefaultAccount().id, today)} />
+        <Button title="Ödendi" kind="secondary" compact onPress={() => setPayError(!payPlanned(p.id, today, rates))} />
         {p.repeat !== 'none' && <Button title="Bu seferi atla" kind="secondary" compact onPress={() => skipPlanned(p.id)} />}
       </View>
+      {payError && (
+        <ThemedText type="small" style={{ color: theme.negative }}>
+          Kur henüz alınamadı. Bağlanınca tekrar dene.
+        </ThemedText>
+      )}
     </View>
   );
 }

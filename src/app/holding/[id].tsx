@@ -77,6 +77,7 @@ export default function HoldingDetailScreen() {
         <View style={[styles.divider, { backgroundColor: theme.border }]} />
         <Row label="Yatırdığın" value={formatTL(a.cost)} />
         <Row label="Bugünkü değeri" value={a.value === undefined ? '—' : formatTL(a.value)} strong />
+        {!!a.income && <Row label="Aldığın net temettü" value={formatTL(a.income)} />}
         <Row label="Nominal getiri" value={a.nominal === undefined ? '—' : formatPct(a.nominal)} />
         <Row label="Dönem enflasyonu" value={formatPct(a.inflation.factor - 1)} />
         <Row label="Korunmak için gereken" value={formatTL(a.breakEven)} />

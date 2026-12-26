@@ -4,6 +4,7 @@
 
 import * as XLSX from 'xlsx';
 
+import { csvSeparator } from '../spreadsheet';
 import type { Transaction } from './types';
 
 type Col = 'date' | 'desc' | 'amount' | 'debit' | 'credit';
@@ -19,12 +20,12 @@ const HEADERS: Record<Col, string[]> = {
 /** Words in a description → budget category. First match wins, so specific names come first. */
 const RULES: [RegExp, string][] = [
   [/maas|maaş|ucret odeme|ücret ödeme|salary|bordro/, 'salary'],
-  [/kira/, 'rent'],
-  [/netflix|spotify|youtube|disney|exxen|blutv|apple\.com|icloud|google \*|amazon prime|gain|tod/, 'subscriptions'],
+  [/\bkira(?!z|at)/, 'rent'],
+  [/netflix|spotify|youtube|disney|exxen|blutv|apple\.com|icloud|google \*|amazon prime|\bgain\b|\btod\b/, 'subscriptions'],
   [/migros|a101|bim |bim$|şok|sok market|carrefour|file market|macrocenter|metro grossmarket|getir|market/, 'market'],
   [/yemeksepeti|trendyol yemek|restoran|restaurant|cafe|kafe|starbucks|kahve|burger|pizza|dominos|lokanta/, 'food'],
   [/shell|opet|petrol|bp |total|akaryakit|akaryakıt|istanbulkart|metro|uber|bitaksi|taksi|otopark|hgs|ogs|thy|pegasus|tcdd/, 'transport'],
-  [/turkcell|vodafone|turk telekom|türk telekom|superonline|enerjisa|elektrik|dogalgaz|doğalgaz|igdas|igdaş|iski|aski|su idaresi|fatura|aidat/, 'bills'],
+  [/turkcell|vodafone|turk telekom|türk telekom|superonline|enerjisa|elektrik|dogalgaz|doğalgaz|igdas|igdaş|\biski\b|\baski\b|su idaresi|fatura|aidat/, 'bills'],
   [/eczane|hastane|klinik|medical|saglik|sağlık|dis hekim|diş hekim/, 'health'],
   [/okul|kurs|universite|üniversite|egitim|eğitim|kitap/, 'education'],
   [/sinema|tiyatro|konser|biletix|passo|oyun|steam|playstation/, 'fun'],
@@ -117,8 +118,7 @@ export function parseStatement(
   cardStatement = false,
 ): StatementRow[] {
   const isText = typeof data === 'string';
-  const first = isText ? data.split('\n')[0] : '';
-  const fs = isText && (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ';' : undefined;
+  const fs = isText ? csvSeparator(data) : undefined;
   const wb = XLSX.read(data, { type: isText ? 'string' : 'array', ...(isText && { raw: true }), ...(fs && { FS: fs }) });
   const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
   const header = findHeader(rows);

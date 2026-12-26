@@ -2,7 +2,7 @@ import { inflationFor, type CpiIndex, type InflationResult } from './cpi';
 import { depositValue } from './deposit';
 import { goldPureGrams } from './gold';
 import { feedQuote } from './securities';
-import { isLivePriced, isUsdPriced, type Holding, type HoldingKind, type LivePrices, type Settings } from './types';
+import { isLivePriced, isUsdPriced, paysDividends, type Holding, type HoldingKind, type LivePrices, type Settings } from './types';
 
 /** Fisher equation: growth in purchasing power. */
 export function realReturn(nominal: number, inflation: number): number {
@@ -45,9 +45,16 @@ export function holdingValue(h: Holding, today: string, prices: LivePrices): num
   return price === undefined ? undefined : h.quantity * price;
 }
 
+/** Net dividends received: money already paid out, so part of the return but not of today's value. */
+export function holdingIncome(h: Holding): number {
+  return paysDividends(h.kind) && h.dividends && h.dividends > 0 ? h.dividends : 0;
+}
+
 export type HoldingAnalysis = {
   cost: number;
   value: number | undefined;
+  /** net dividends received, counted in the returns below but not in `value` */
+  income?: number;
   inflation: InflationResult;
   /** cost restated in today's money */
   breakEven: number;
@@ -71,15 +78,17 @@ export function analyzeHolding(
   if (value === undefined || cost <= 0) {
     return { cost, value, inflation, breakEven, nominal: undefined, real: undefined, realGain: undefined };
   }
-  const nominal = value / cost - 1;
+  const income = holdingIncome(h);
+  const nominal = (value + income) / cost - 1;
   return {
     cost,
     value,
+    income,
     inflation,
     breakEven,
     nominal,
     real: realReturn(nominal, inflation.factor - 1),
-    realGain: value - breakEven,
+    realGain: value + income - breakEven,
   };
 }
 
@@ -104,14 +113,15 @@ export function analyzePortfolio(items: HoldingAnalysis[]): PortfolioAnalysis | 
   const cost = sum(priced.map((a) => a.cost));
   const value = sum(priced.map((a) => a.value!));
   const breakEven = sum(priced.map((a) => a.breakEven));
+  const proceeds = value + sum(priced.map((a) => a.income ?? 0));
   return {
     cost,
     value,
     breakEven,
-    nominal: value / cost - 1,
+    nominal: proceeds / cost - 1,
     inflation: breakEven / cost - 1,
-    real: value / breakEven - 1,
-    realGain: value - breakEven,
+    real: proceeds / breakEven - 1,
+    realGain: proceeds - breakEven,
     unpriced: items.length - priced.length,
     incomplete: priced.some((a) => !a.inflation.complete),
   };

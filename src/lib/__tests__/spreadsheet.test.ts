@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findHeader, exportWorkbook, parseSpreadsheet, rowsToHoldings, templateWorkbook, toISODateCell, mergeLots, withoutExisting } from '../spreadsheet';
+import { csvSeparator, findHeader, exportWorkbook, parseSpreadsheet, rowsToHoldings, templateWorkbook, toISODateCell, mergeLots, withoutExisting } from '../spreadsheet';
 import type { Holding } from '../types';
 
 let n = 0;
@@ -193,5 +193,48 @@ describe('any spreadsheet, with the user’s own columns', () => {
   it('without a date column, says the date is missing instead of guessing', () => {
     const r = rowsToHoldings(sheet, today, id, { headerIndex: 2, columns: { name: 0, quantity: 1, cost: 2 } });
     expect(r[0].errors[0]).toMatch(/Alış tarihi/);
+  });
+});
+
+describe('sells and later buys', () => {
+  it('never takes a sell out of shares bought after it', () => {
+    const rows = [
+      ['Tarih', 'Sembol', 'İşlem', 'Adet', 'Fiyat'],
+      ['2026-02-10', 'THYAO', 'Satış', 10, 300],
+      ['2026-03-05', 'THYAO', 'Alış', 10, 320],
+    ];
+    const r = rowsToHoldings(rows, today, id);
+    expect(r[1].holding).toMatchObject({ name: 'THYAO', quantity: 10, unitCost: 320 });
+    expect(r[0].note).toMatch(/10 adet satışın alışı dosyada yok/);
+  });
+
+  it('subtracts sells in date order whatever order the file lists them in', () => {
+    const rows = [
+      ['Tarih', 'Sembol', 'İşlem', 'Adet', 'Fiyat'],
+      ['2026-05-01', 'THYAO', 'Satış', 10, 350],
+      ['2026-02-10', 'THYAO', 'Satış', 10, 300],
+      ['2026-01-05', 'THYAO', 'Alış', 10, 280],
+      ['2026-03-05', 'THYAO', 'Alış', 15, 320],
+    ];
+    const held = rowsToHoldings(rows, today, id).filter((x) => x.holding);
+    expect(held.map((x) => [x.holding!.buyDate, x.holding!.quantity])).toEqual([['2026-03-05', 5]]);
+  });
+});
+
+describe('dividends and separators', () => {
+  const rows = [
+    ['Tür', 'Ad', 'Alış tarihi', 'Miktar', 'Birim maliyet (TL)', 'Alınan net temettü (TL)'],
+    ['Hisse', 'THYAO', '2026-01-05', 10, 300, 100],
+    ['Hisse', 'THYAO', '2026-02-05', 10, 320, 50],
+  ];
+
+  it('reads net dividends and adds them up when buys merge', () => {
+    const merged = mergeLots(rowsToHoldings(rows, today, id)).filter((x) => x.holding);
+    expect(merged.map((x) => x.holding!.dividends)).toEqual([150]);
+  });
+
+  it('finds the semicolon below a title line, and is not misled by decimal commas', () => {
+    expect(csvSeparator('Hesap hareketleri\nTarih;Ad;Tutar\n01.01.2026;A;1,5')).toBe(';');
+    expect(csvSeparator('Date,Name,Amount\n2026-01-01,A,1.5')).toBeUndefined();
   });
 });

@@ -47,7 +47,8 @@ export function compareAlternatives(
   const priced = items.filter((i) => i.analysis.value !== undefined && i.analysis.cost > 0);
   if (priced.length === 0) return [];
   const breakEven = priced.reduce((s, i) => s + i.analysis.breakEven, 0);
-  const value = priced.reduce((s, i) => s + i.analysis.value!, 0);
+  // Dividends included: the alternatives below also count everything they would have paid.
+  const value = priced.reduce((s, i) => s + i.analysis.value! + (i.analysis.income ?? 0), 0);
   const real = (v: number) => v / breakEven - 1;
 
   const out: Alternative[] = [{ key: 'portfolio', label: 'Senin portföyün', value, real: real(value) }];

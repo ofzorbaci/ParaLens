@@ -58,6 +58,11 @@ describe('planning an import', () => {
     expect(p.already).toBe(2);
   });
 
+  it('keeps the dividends typed on the lines it replaces', () => {
+    const old = [{ ...lot('HLGYO', 11, 6.1, '2026-05-06'), dividends: 20 }, { ...lot('HLGYO', 500, 6.3, '2026-06-03'), dividends: 30 }];
+    expect(planImport(rowsToHoldings(FILE, today, id), old).add.find((h) => h.name === 'HLGYO')?.dividends).toBe(50);
+  });
+
   it('leaves a hand-entered lot with another date alone', () => {
     const own = lot('HLGYO', 100, 5, '2025-01-10');
     const p = planImport(rowsToHoldings(FILE, today, id), [own]);

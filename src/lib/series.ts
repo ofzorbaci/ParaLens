@@ -1,5 +1,7 @@
 import { daysBetween, monthOf, monthsBetween, type CpiIndex } from './cpi';
 import { depositValue } from './deposit';
+import type { Feed } from './feed-types';
+import { goldPureGrams, gramGoldTry } from './gold';
 import { unitPrice } from './returns';
 import { isCurrencyKind, type CurrencyKind, type Holding, type LivePrices, type Settings } from './types';
 
@@ -19,8 +21,8 @@ export type PowerSeries = {
   estimated: boolean;
 };
 
-/** Daily FX rates per currency, keyed by 'YYYY-MM-DD' */
-export type FxHistory = Partial<Record<CurrencyKind, Map<string, number>>>;
+/** TRY rates per currency and per gram of fine gold, keyed by 'YYYY-MM-DD' */
+export type FxHistory = Partial<Record<CurrencyKind | 'gold', Map<string, number>>>;
 
 export function addMonths(month: string, n: number): string {
   const [y, m] = month.split('-').map(Number);
@@ -31,6 +33,18 @@ export function addMonths(month: string, n: number): string {
 export function monthEnd(month: string): string {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+/** Month-end dollar, euro and gram gold in TRY from the data feed, for months gone by. */
+export function marketHistory(markets: Feed['markets']): FxHistory {
+  if (!markets) return {};
+  const usd = new Map(markets.usdTry.map((p) => [monthEnd(p.month), p.value]));
+  const gold = new Map<string, number>();
+  for (const p of markets.goldUsdOz) {
+    const rate = usd.get(monthEnd(p.month));
+    if (rate) gold.set(monthEnd(p.month), gramGoldTry(p.value, rate));
+  }
+  return { usd, gold, ...(markets.eurTry && { eur: new Map(markets.eurTry.map((p) => [monthEnd(p.month), p.value])) }) };
 }
 
 /** Latest rate on or before `date`. */
@@ -63,6 +77,10 @@ function valueOn(h: Holding, date: string, today: string, prices: LivePrices, fx
     const r = fx[h.kind] && date < today ? rateOn(fx[h.kind]!, date) : undefined;
     if (r !== undefined) return { v: h.quantity * r, est: false };
   }
+  if (h.kind === 'gold') {
+    const r = fx.gold && date < today ? rateOn(fx.gold, date) : undefined;
+    if (r !== undefined) return { v: h.quantity * r * goldPureGrams(h.goldType), est: false };
+  }
   if (now === undefined) return { v: h.quantity * h.unitCost, est: true };
   // No price history: straight line from purchase price to today's price.
   const span = Math.max(1, daysBetween(h.buyDate, today));
@@ -82,15 +100,17 @@ export function purchasingPowerSeries(
   if (holdings.length === 0) return undefined;
   const start = from ?? windowStart(holdings, today);
   const last = monthOf(today);
+  // The first point is a month-end (or today), so inflation counts from there, not from the 1st.
+  const first = start === last ? today : monthEnd(start);
   const level = (month: string, date: string) => {
     if (settings.inflationSource === 'custom') {
-      return Math.pow(1 + settings.customAnnualRate / 100, daysBetween(`${start}-01`, date) / 365);
+      return Math.pow(1 + settings.customAnnualRate / 100, daysBetween(first, date) / 365);
     }
     const m = month > index.last ? index.last : month < index.first ? index.first : month;
     return index.levels.get(m)!;
   };
   // A purchase month's level is the base, so the first point has real = nominal.
-  const base = level(start, `${start}-01`);
+  const base = level(start, first);
 
   const points: PowerPoint[] = [];
   let estimated = false;

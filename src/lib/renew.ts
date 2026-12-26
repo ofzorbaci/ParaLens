@@ -2,12 +2,11 @@
 // 1, 3 and 12 months: rolled over at the same terms, held in dollars, or held in gold, all
 // measured against the same inflation. It describes the past; it never recommends.
 
-import { daysBetween, inflationFor, monthOf, type CpiIndex } from './cpi';
+import { daysBetween, inflationFor, type CpiIndex } from './cpi';
 import { defaultWithholding, isTlDeposit, netAnnualRate } from './deposit';
 import type { Feed } from './feed-types';
-import { GRAMS_PER_TROY_OUNCE } from './gold';
-import { addMonths } from './series';
-import type { Holding, LivePrices, Settings } from './types';
+import { addMonths, monthEnd } from './series';
+import type { Holding, Settings } from './types';
 
 export const RENEW_WINDOWS = [1, 3, 12] as const;
 export type RenewWindow = (typeof RENEW_WINDOWS)[number];
@@ -15,7 +14,9 @@ export type RenewWindow = (typeof RENEW_WINDOWS)[number];
 export type RenewOption = { key: 'deposit' | 'usd' | 'gold'; label: string; nominal: number; real: number };
 
 export type RenewResult = {
+  /** month-ends the window runs between, 'YYYY-MM-DD' */
   from: string;
+  to: string;
   /** price level change over the window, ratio */
   inflation: number;
   options: RenewOption[];
@@ -44,43 +45,47 @@ export function nextMaturity(h: Holding, today: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
 }
 
+/**
+ * The window ends at the last published CPI month and is measured month-end to month-end for the
+ * deposit, dollar, gold and inflation alike, so a gain is never set against a shorter stretch of
+ * price rises (or, right before a CPI release, against none at all).
+ */
 export function renewComparison(
   h: Holding,
   months: RenewWindow,
-  today: string,
-  prices: LivePrices,
   markets: Feed['markets'],
   settings: Settings,
   index: CpiIndex,
 ): RenewResult | undefined {
   if (!isTlDeposit(h) || h.grossRate === undefined) return undefined;
-  const startMonth = addMonths(monthOf(today), -months);
-  const from = `${startMonth}-01`;
-  const inflation = inflationFor(settings, index, from, today).factor;
+  const endMonth = index.last;
+  const startMonth = addMonths(endMonth, -months);
+  const from = monthEnd(startMonth);
+  const to = monthEnd(endMonth);
+  const inflation = inflationFor(settings, index, from, to).factor;
   const real = (growth: number) => growth / inflation - 1;
 
   const term = Math.max(1, h.termDays ?? 32);
   const net = netAnnualRate(h.grossRate, h.withholding ?? defaultWithholding(term));
-  const depositGrowth = Math.pow(1 + (net / 100) * (term / 365), daysBetween(from, today) / term);
+  const depositGrowth = Math.pow(1 + (net / 100) * (term / 365), daysBetween(from, to) / term);
   const options: RenewOption[] = [
     { key: 'deposit', label: 'Aynı koşullarla yenileseydin', nominal: depositGrowth - 1, real: real(depositGrowth) },
   ];
 
-  // The month before the window is the closest month-end to its first day.
-  const before = addMonths(startMonth, -1);
-  const usdThen = markets && valueAt(markets.usdTry, before);
-  const usdNow = prices.usd ?? (markets && valueAt(markets.usdTry, monthOf(today)));
+  // Both ends must be in the data: an earlier month standing in would show a false "no change".
+  const at = (series: Series | undefined, month: string) => series?.find((p) => p.month === month)?.value;
+  const usdThen = at(markets?.usdTry, startMonth);
+  const usdNow = at(markets?.usdTry, endMonth);
   if (usdThen && usdNow) {
     const g = usdNow / usdThen;
     options.push({ key: 'usd', label: 'Dolarda tutsaydın', nominal: g - 1, real: real(g) });
+    const ozThen = at(markets?.goldUsdOz, startMonth);
+    const ozNow = at(markets?.goldUsdOz, endMonth);
+    if (ozThen && ozNow) {
+      const gold = (ozNow / ozThen) * g;
+      options.push({ key: 'gold', label: 'Gram altında tutsaydın', nominal: gold - 1, real: real(gold) });
+    }
   }
 
-  const ozThen = markets && valueAt(markets.goldUsdOz, before);
-  const goldThen = ozThen && usdThen ? (ozThen / GRAMS_PER_TROY_OUNCE) * usdThen : undefined;
-  if (goldThen && prices.gold) {
-    const g = prices.gold / goldThen;
-    options.push({ key: 'gold', label: 'Gram altında tutsaydın', nominal: g - 1, real: real(g) });
-  }
-
-  return { from, inflation: inflation - 1, options };
+  return { from, to, inflation: inflation - 1, options };
 }

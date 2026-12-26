@@ -50,7 +50,9 @@ export function planImport(rows: ImportRow[], existing: Holding[]): ImportPlan {
     if (earlier && separate.length === 0) return skip(r);
     const gone = [...separate, ...(earlier ? [earlier.id] : [])];
     replace.push(...gone);
-    add.push(h);
+    // Dividends typed in the app are not in a statement: they move to the new line.
+    const kept = existing.filter((x) => gone.includes(x.id)).reduce((s, x) => s + (x.dividends ?? 0), 0);
+    add.push(h.dividends === undefined && kept > 0 ? { ...h, dividends: kept } : h);
     return gone.length > 0 ? { ...r, note: `${r.note} Uygulamadaki ${gone.length} ayrı satırın yerine geçecek.` } : r;
   });
   return { rows: out, add, replace, already };

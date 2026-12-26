@@ -60,12 +60,18 @@ describe('forward estimate', () => {
     const r = lastTermReal(deposit, '2026-02-10', custom24, index)!;
     const growth = 1 + 0.33 * (32 / 365);
     expect(r).toBeCloseTo(growth / Math.pow(1.24, 32 / 365) - 1, 8);
+    // Official CPI: silent until the month the term ended in is published.
+    const tuik: Settings = { ...custom24, inflationSource: 'tuik' };
+    const upTo = (last: string) => buildCpiIndex(feed.cpi.rows.filter((x) => x.month <= last));
+    expect(lastTermReal(deposit, '2026-02-10', tuik, upTo('2026-01'))).toBeUndefined();
+    expect(lastTermReal(deposit, '2026-02-10', tuik, upTo('2026-02'))).toBeLessThan(growth - 1);
   });
 });
 
 describe('maturity ranking and lira amounts', () => {
   const result: RenewResult = {
-    from: '2026-09-01',
+    from: '2026-08-31',
+    to: '2026-09-30',
     inflation: 0.02,
     options: [
       { key: 'deposit', label: 'Mevduat', nominal: 0.03, real: 0.01 },
@@ -96,6 +102,11 @@ describe('dollar-based real return', () => {
     const usd: Holding = { id: 'u', kind: 'usd', name: 'Dolar', buyDate: '2025-10-05', quantity: 1000, unitCost: 40 };
     const r = usdReal(usd, { cost: 40_000, value: 50_000 }, { usd: 50 }, f);
     expect(r).toBeCloseTo(1 / 1.03 - 1, 8);
+  });
+
+  it('takes a dollar deposit’s principal as its exact dollar cost', () => {
+    const d: Holding = { id: 'd', kind: 'deposit', depositCurrency: 'usd', name: '', buyDate: '2025-10-05', quantity: 1000, unitCost: 44 };
+    expect(usdReal(d, { cost: 44_000, value: 51_500 }, { usd: 50 }, f)).toBeCloseTo(0, 8);
   });
 
   it('converts other holdings at the buy month’s rate', () => {

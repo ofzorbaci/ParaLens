@@ -97,7 +97,7 @@ export async function loadPlans(): Promise<Plan[]> {
 export function markUsage(key: 'kisisel_enflasyon', value: string) {
   if (!configured) return;
   try {
-    void Purchases.setAttributes({ [key]: value });
+    void Purchases.setAttributes({ [key]: value }).catch(() => {});
   } catch {
     /* measurement must never break the app */
   }

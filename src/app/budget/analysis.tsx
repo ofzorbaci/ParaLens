@@ -9,9 +9,9 @@ import { Card, Choice, IconButton, Pct, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { byAccount, byCategory, dailyHeat, periodRange, PERIODS, previousRange, totals, weekdayIndex, type BreakdownRow, type PeriodKey } from '@/lib/budget/calc';
+import { byAccount, byCategory, dailyHeat, periodRange, PERIODS, comparableRange, totals, weekdayIndex, type BreakdownRow, type PeriodKey } from '@/lib/budget/calc';
 import { isLaunched } from '@/lib/entitlements';
-import { formatMonth, formatTL, todayISO } from '@/lib/format';
+import { formatMonth, formatPct, formatTL, todayISO } from '@/lib/format';
 import { useBudget } from '@/state/budget';
 import { useStore } from '@/state/store';
 
@@ -31,7 +31,7 @@ export default function AnalysisScreen() {
   const today = todayISO();
   const range = periodRange(period, today);
   const t = totals(txs, range, accounts, rates);
-  const before = totals(txs, previousRange(period, today), accounts, rates);
+  const before = totals(txs, comparableRange(period, today), accounts, rates);
   const change = (now: number, then: number) => (then > 0 ? now / then - 1 : undefined);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/butce'));
 
@@ -70,7 +70,7 @@ export default function AnalysisScreen() {
             </ThemedText>
             {premium && change(t.expense, before.expense) !== undefined && (
               <ThemedText type="small" themeColor="textSecondary">
-                önceki döneme göre {Math.round((change(t.expense, before.expense) ?? 0) * 100)}%
+                önceki dönemin aynı günlerine göre {formatPct(change(t.expense, before.expense)!)}
               </ThemedText>
             )}
           </View>

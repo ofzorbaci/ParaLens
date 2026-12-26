@@ -82,7 +82,7 @@ function PowerCard({ series }: { series: NonNullable<ReturnType<typeof usePowerS
       )}
       {series.estimated && (
         <ThemedText type="small" themeColor="textSecondary">
-          Altın, hisse ve fonlarda ara aylar alış ile bugünkü fiyat arasında tahmin edilmiştir.
+          Hisse ve fonlarda ara aylar alış ile bugünkü fiyat arasında tahmin edilmiştir.
         </ThemedText>
       )}
     </Card>

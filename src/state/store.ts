@@ -11,6 +11,7 @@ import { loadFundBook, readCachedFundBook, clearFundCache } from '@/lib/fund-ser
 import { checkAlerts, goalTarget } from '@/lib/alerts';
 import { NO_PREMIUM, type PremiumStatus } from '@/lib/entitlements';
 import { fetchFeed, isFeed, newerFeed } from '@/lib/feed';
+import { fetchWithTimeout } from '@/lib/http';
 import { FEED_URL } from '@/lib/feed-url';
 import type { Feed } from '@/lib/feed-types';
 import {
@@ -210,7 +211,7 @@ export async function refreshFeed(): Promise<boolean> {
 export async function refreshCpi(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   try {
-    const res = await fetch(TCMB_CPI_URL);
+    const res = await fetchWithTimeout(TCMB_CPI_URL);
     if (!res.ok) return false;
     const rows = parseTcmbCpiHtml(await res.text());
     if (rows.at(-1)!.month <= lastCpiMonth()) return false;
@@ -245,14 +246,14 @@ export function saveHolding(h: Holding) {
     ? { ...h, portfolioId: h.portfolioId ?? old.portfolioId, sample: h.sample ?? old.sample }
     : { ...h, portfolioId: state.settings.activePortfolio };
   setHoldings(old ? state.allHoldings.map((x) => (x.id === h.id ? saved : x)) : [...state.allHoldings, saved]);
-  if (state.settings.notifyMaturity && h.kind === 'deposit') void scheduleMaturityReminders(maturities());
+  if (state.settings.notifyMaturity && (h.kind === 'deposit' || old?.kind === 'deposit')) void scheduleMaturityReminders(maturities());
 }
 
-/** Adds several holdings at once (example portfolio, imports). */
 /** Adds holdings to the portfolio on screen; `replace` ids are removed in the same step (import merges). */
 export function addHoldings(list: Holding[], replace: string[] = []) {
   const portfolioId = state.settings.activePortfolio;
   setHoldings([...state.allHoldings.filter((h) => !replace.includes(h.id)), ...list.map((h) => ({ ...h, portfolioId }))]);
+  if (state.settings.notifyMaturity) void scheduleMaturityReminders(maturities());
 }
 
 /** Removes the example portfolio. */
@@ -271,7 +272,10 @@ export function updateSettings(patch: Partial<Settings>) {
   set({ settings });
   persist(KEYS.settings, settings);
   // Payment reminders drop the payee and amount while the lock or "hide amounts" is on.
-  if ('appLock' in patch || 'hideAmounts' in patch) refreshBudgetReminders();
+  if ('appLock' in patch || 'hideAmounts' in patch) {
+    refreshBudgetReminders();
+    if (settings.notifyMaturity) void scheduleMaturityReminders(maturities());
+  }
 }
 
 setBudgetReminderPolicy({
@@ -324,6 +328,8 @@ export async function rescheduleReminders(): Promise<void> {
 
 function maturities() {
   const today = todayISO();
+  // Notifications show on the lock screen: no deposit name while the lock or "hide amounts" is on.
+  const hidden = state.settings.appLock || state.settings.hideAmounts;
   return state.allHoldings
     .filter((h) => h.kind === 'deposit' && !h.sample)
     .map((h) => {
@@ -331,7 +337,7 @@ function maturities() {
       const paid = date ? payout(date) : undefined;
       return {
         id: h.id,
-        name: h.name,
+        name: hidden ? 'Mevduatın' : h.name,
         date,
         payoutNote: paid?.reason ? `${paid.reason} olduğu için ödeme ${formatLongDate(paid.date)} günü yapılır.` : undefined,
       };

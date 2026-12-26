@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import feed from '../../data/feed-snapshot.json';
 import { buildCpiIndex } from '../cpi';
+import { defaultWithholding } from '../deposit';
 import { nextMaturity, renewComparison, valueAt } from '../renew';
+import { addMonths } from '../series';
 import type { Holding, Settings } from '../types';
 
-const index = buildCpiIndex(feed.cpi.rows);
 const custom24: Settings = { inflationSource: 'custom', customAnnualRate: 24, notifyCpi: false };
 
 const deposit: Holding = {
@@ -55,25 +55,39 @@ describe('valueAt', () => {
 });
 
 describe('renew comparison', () => {
-  it('measures the deposit, dollars and gold against the same inflation', () => {
-    const r = renewComparison(deposit, 12, '2026-10-29', { usd: 49.8, gold: 6500 }, markets, custom24, index)!;
-    expect(r.from).toBe('2025-10-01');
-    expect(r.options.map((o) => o.key)).toEqual(['deposit', 'usd', 'gold']);
-    const usd = r.options[1];
-    // Dollars from the September 2025 month-end rate.
-    expect(usd.nominal).toBeCloseTo(49.8 / 41 - 1, 6);
-    expect(usd.real).toBeCloseTo((49.8 / 41) / (1 + r.inflation) - 1, 6);
-    const dep = r.options[0];
-    expect(dep.nominal).toBeGreaterThan(0.3);
-    expect(dep.real).toBeCloseTo((1 + dep.nominal) / (1 + r.inflation) - 1, 6);
+  // Prices rise 2% a month; September 2026 is the last published month.
+  const rows = Array.from({ length: 24 }, (_, i) => ({ month: addMonths('2024-10', i), mom: 2, yoy: 26.8 }));
+  const steady = buildCpiIndex(rows);
+  const tuik: Settings = { inflationSource: 'tuik', customAnnualRate: 0, notifyCpi: false };
+
+  it('measures the deposit, dollars and gold over the same months as inflation', () => {
+    const r = renewComparison(deposit, 12, markets, tuik, steady)!;
+    expect([r.from, r.to]).toEqual(['2025-09-30', '2026-09-30']);
+    expect(r.inflation).toBeCloseTo(Math.pow(1.02, 12) - 1, 8);
+    const [dep, usd, gold] = r.options;
+    const net = 0.4 * (1 - defaultWithholding(32) / 100);
+    expect(dep.nominal).toBeCloseTo(Math.pow(1 + (net * 32) / 365, 365 / 32) - 1, 8);
+    expect(usd.nominal).toBeCloseTo(49 / 41 - 1, 8);
+    expect(gold.nominal).toBeCloseTo((4300 * 49) / (3600 * 41) - 1, 8);
+    for (const o of r.options) expect(o.real).toBeCloseTo((1 + o.nominal) / Math.pow(1.02, 12) - 1, 8);
   });
 
-  it('leaves out an asset with no history for the window', () => {
-    const r = renewComparison(deposit, 12, '2026-10-29', {}, undefined, custom24, index)!;
-    expect(r.options.map((o) => o.key)).toEqual(['deposit']);
+  it('never shows a month without its inflation', () => {
+    expect(renewComparison(deposit, 1, markets, tuik, steady)!.inflation).toBeCloseTo(0.02, 8);
+  });
+
+  it('uses the user’s own rate over the same days', () => {
+    expect(renewComparison(deposit, 12, markets, custom24, steady)!.inflation).toBeCloseTo(0.24, 8);
+  });
+
+  it('leaves out an asset with no data for either end of the window', () => {
+    const keys = (m: Parameters<typeof renewComparison>[2], w: 1 | 12 = 12) => renewComparison(deposit, w, m, tuik, steady)!.options.map((o) => o.key);
+    expect(keys(undefined)).toEqual(['deposit']);
+    expect(keys({ ...markets, goldUsdOz: markets.goldUsdOz.slice(0, 2) })).toEqual(['deposit', 'usd']);
+    expect(keys(markets, 1)).toEqual(['deposit']);
   });
 
   it('only applies to deposits', () => {
-    expect(renewComparison({ ...deposit, kind: 'usd' }, 3, '2026-10-29', {}, markets, custom24, index)).toBeUndefined();
+    expect(renewComparison({ ...deposit, kind: 'usd' }, 3, markets, tuik, steady)).toBeUndefined();
   });
 });

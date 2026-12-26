@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { deleteBudgetSnapshot, readBudgetSnapshot, writeBudgetSnapshot } from '@/lib/auto-backup';
 import { cleanBudget } from '@/lib/backup-validate';
 import { afterPaying, occurrences } from '@/lib/budget/planned';
-import { addDays } from '@/lib/budget/calc';
+import { addDays, convertMinor, type Rates } from '@/lib/budget/calc';
 import { CURRENCY_SIGN, EMPTY_BUDGET, type Account, type BudgetData, type BudgetPrefs, type Planned, type Transaction } from '@/lib/budget/types';
 import { groupThousands, todayISO } from '@/lib/format';
 import { cancelBudgetReminders, scheduleBudgetReminders } from '@/lib/notify';
@@ -146,15 +146,23 @@ export function deletePlanned(id: string) {
   commit({ planned: state.planned.filter((p) => p.id !== id) });
 }
 
-/** Records the payment as an expense and moves the plan to its next due date (a one-off ends). */
-export function payPlanned(id: string, accountId: string, date: string, amount?: number) {
+/**
+ * Records the payment as an expense and moves the plan to its next due date (a one-off ends). It is
+ * paid from the plan's account, else one in the same currency, else the first one; a $10 plan paid
+ * from a lira account is recorded in lira at today's rate. False when that rate is not known yet.
+ */
+export function payPlanned(id: string, date: string, rates: Rates): boolean {
   const p = state.planned.find((x) => x.id === id);
-  if (!p) return;
+  if (!p) return true;
+  const account =
+    state.accounts.find((a) => a.id === p.accountId) ?? state.accounts.find((a) => a.currency === p.currency) ?? ensureDefaultAccount();
+  const amount = convertMinor(p.amount, p.currency, account.currency, rates);
+  if (!amount) return false;
   const t: Transaction = {
     id: newBudgetId(),
     type: 'expense',
-    amount: amount ?? p.amount,
-    accountId,
+    amount,
+    accountId: account.id,
     categoryId: p.categoryId,
     date,
     note: p.name,
@@ -166,6 +174,7 @@ export function payPlanned(id: string, accountId: string, date: string, amount?:
     transactions: [...state.transactions, t],
     planned: next ? state.planned.map((x) => (x.id === id ? next : x)) : state.planned.filter((x) => x.id !== id),
   });
+  return true;
 }
 
 /** Moves the plan to its next due date without recording anything. */
@@ -230,6 +239,8 @@ export function restoreBudget(data: BudgetData) {
 }
 
 export async function deleteBudget(): Promise<void> {
+  // A snapshot still waiting to be written would bring the deleted budget back on the next launch.
+  if (snapshotTimer) clearTimeout(snapshotTimer);
   await cancelBudgetReminders();
   await AsyncStorage.removeItem(KEY).catch(() => {});
   deleteBudgetSnapshot();

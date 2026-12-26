@@ -41,7 +41,7 @@ export function symbol(material: string): SymbolViewProps['name'] {
   return { ios: (SF[material] ?? 'circle') as never, android: material as never, web: material as never };
 }
 
-/** "₺1.250" / "$40,5" from minor units, honouring "hide amounts". */
+/** "₺1.250" / "$40,50" from minor units, honouring "hide amounts". */
 export function money(minor: number, currency: BudgetCurrency = 'TRY', precise = true): string {
   return formatMoney(fromMinor(minor), CURRENCY_SIGN[currency], precise);
 }

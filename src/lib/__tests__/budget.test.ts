@@ -9,8 +9,7 @@ import {
   previousRange,
   totalBalance,
   totals,
-  weekRange,
-} from '../budget/calc';
+  weekRange, comparableRange, convertMinor } from '../budget/calc';
 import { afterPaying, monthlyCost, nextAfter, occurrences } from '../budget/planned';
 import type { Account, Planned, Transaction } from '../budget/types';
 
@@ -146,5 +145,21 @@ describe('planned payments', () => {
   it('expresses subscriptions per month', () => {
     expect(monthlyCost({ ...rent, amount: 120_000, repeat: 'yearly' })).toBe(10_000);
     expect(monthlyCost(rent)).toBe(2_000_000);
+  });
+});
+
+describe('money across currencies and part-month comparisons', () => {
+  it('converts a dollar plan into lira, and back', () => {
+    expect(convertMinor(1000, 'usd', 'TRY', { usd: 51.6 })).toBe(51_600);
+    expect(convertMinor(51_600, 'TRY', 'usd', { usd: 51.6 })).toBe(1000);
+    expect(convertMinor(1000, 'usd', 'eur', { usd: 50, eur: 60 })).toBe(833);
+    expect(convertMinor(1000, 'usd', 'TRY', {})).toBeUndefined();
+  });
+
+  it('compares the days gone by with the same days before', () => {
+    expect(comparableRange('month', '2026-12-03')).toEqual({ from: '2026-11-01', to: '2026-11-03' });
+    expect(comparableRange('month', '2026-03-30')).toEqual({ from: '2026-02-01', to: '2026-02-28' });
+    expect(comparableRange('month', '2026-12-31')).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+    expect(comparableRange('lastMonth', '2026-12-03')).toEqual({ from: '2026-10-01', to: '2026-10-31' });
   });
 });

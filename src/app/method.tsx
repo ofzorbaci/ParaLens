@@ -50,6 +50,14 @@ export default function MethodScreen() {
       </Card>
 
       <Card>
+        <ThemedText style={styles.h}>Temettü</ThemedText>
+        <Formula>nominal = (bugünkü değer + aldığın net temettü) ÷ maliyet − 1</Formula>
+        <ThemedText type="small" themeColor="textSecondary">
+          Hisse, fon ve ETF’te yazdığın temettü getiriye eklenir; bugünkü değere ve Kıyas grafiğine eklenmez.
+        </ThemedText>
+      </Card>
+
+      <Card>
         <ThemedText style={styles.h}>Enflasyon</ThemedText>
         <Formula>enflasyon = TÜFE(son ay) ÷ TÜFE(alış ayı) − 1</Formula>
         <ThemedText type="small" themeColor="textSecondary">
@@ -181,7 +189,8 @@ export default function MethodScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Aynı paranın aynı tarihlerde dolarda, gram altında ya da aynı koşullu mevduatta tutulsaydı ne olacağı, aynı
           enflasyonla kıyaslanır. Geçmiş dolar kuru ECB’nin ay sonu kuru, geçmiş altın Dünya Bankası’nın aylık ortalama
-          fiyatıdır. Bu hesaplar geçmişi gösterir; gelecek için öneri değildir.
+          fiyatıdır. “Yenilesem mi?” son açıklanan TÜFE ayının sonunda biter; faiz, dolar, altın ve enflasyon aynı
+          aylar için hesaplanır. Bu hesaplar geçmişi gösterir; gelecek için öneri değildir.
         </ThemedText>
         {feed.markets && <Row label="Piyasa geçmişi" value={feed.markets.source} />}
       </Card>

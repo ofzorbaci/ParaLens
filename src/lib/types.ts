@@ -9,6 +9,11 @@ export function isUsdPriced(kind: string | undefined): kind is UsdKind {
   return kind === 'usStock' || kind === 'etf' || kind === 'crypto';
 }
 
+/** Kinds that can pay a dividend or a profit share */
+export function paysDividends(kind: HoldingKind): boolean {
+  return kind === 'stock' || kind === 'fund' || kind === 'usStock' || kind === 'etf';
+}
+
 /** Foreign currencies held as cash or in a deposit, priced live */
 export type CurrencyKind = 'usd' | 'eur' | 'gbp';
 
@@ -44,6 +49,8 @@ export type Holding = {
   usdUnitCost?: number;
   /** US stocks, ETFs, crypto: USD per unit entered by the user when the feed has no price */
   currentPriceUsd?: number;
+  /** stocks, funds, ETFs: net dividends received since the purchase, TRY in total */
+  dividends?: number;
   /** ISO time the current price was entered */
   priceUpdatedAt?: string;
   /** deposits: annual gross interest, % */

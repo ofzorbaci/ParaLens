@@ -26,6 +26,7 @@ export default function BudgetScreen() {
   const prefs = useBudget((s) => s.prefs);
   const ready = useBudget((s) => s.ready);
   const rates = useStore((s) => s.prices);
+  const [payError, setPayError] = useState(false);
   const today = todayISO();
   const byId = new Map(accounts.map((a) => [a.id, a]));
 
@@ -122,10 +123,15 @@ export default function BudgetScreen() {
                     title="Öde"
                     kind="secondary"
                     compact
-                    onPress={() => payPlanned(p.id, p.accountId ?? ensureDefaultAccount().id, today)}
+                    onPress={() => setPayError(!payPlanned(p.id, today, rates))}
                   />
                 </View>
               ))
+            )}
+            {payError && (
+              <ThemedText type="small" style={{ color: theme.negative }}>
+                Kur henüz alınamadı. Bağlanınca tekrar dene.
+              </ThemedText>
             )}
             <Button title="Ödeme planla" kind="secondary" compact onPress={() => router.push('/budget/payment')} />
           </Card>

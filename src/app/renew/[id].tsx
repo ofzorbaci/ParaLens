@@ -9,7 +9,7 @@ import { Button, Card, Choice, Disclaimer, IconButton, Pct, Screen } from '@/com
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { formatLongDate, formatPct, todayISO } from '@/lib/format';
+import { formatLongDate, formatMonth, formatPct, todayISO } from '@/lib/format';
 import { nextMaturity, RENEW_WINDOWS, renewComparison, type RenewWindow } from '@/lib/renew';
 import { liraOutcomes, liraSpread, renewRanking } from '@/lib/renew-forward';
 import { payout } from '@/lib/business-day';
@@ -25,7 +25,6 @@ export default function RenewScreen() {
   const settings = useStore((s) => s.calcSettings);
   const notifyMaturity = useStore((s) => s.settings.notifyMaturity ?? false);
   const index = useStore((s) => s.cpi.index);
-  const prices = useStore((s) => s.prices);
   const markets = useStore((s) => s.feed.markets);
   // Premium, or the first 14 days (one rule for every free window).
   const premium = usePremium();
@@ -35,7 +34,7 @@ export default function RenewScreen() {
   const maturityDate = h ? nextMaturity(h, today) : undefined;
   // Free users see the last month's ranking; the lira amounts and longer windows are Premium.
   const window = (premium ? Number(chosen) : 1) as RenewWindow;
-  const result = h ? renewComparison(h, window, today, prices, markets, settings, index) : undefined;
+  const result = h ? renewComparison(h, window, markets, settings, index) : undefined;
   const maturity = maturityDate;
   const spread = h && result && maturity && premium ? liraSpread(result, h, today) : 0;
 
@@ -97,7 +96,7 @@ export default function RenewScreen() {
       {result && premium && lira && (
         <Card>
           <ThemedText type="small" themeColor="textSecondary">
-            {WINDOW_LABEL[window]} · aynı dönemde enflasyon {formatPct(result.inflation, false)}
+            {formatMonth(result.from.slice(0, 7))} sonundan {formatMonth(result.to.slice(0, 7))} sonuna · enflasyon {formatPct(result.inflation, false)}
           </ThemedText>
           {result.options.map((o) => (
             <View key={o.key} style={styles.option}>
@@ -120,7 +119,7 @@ export default function RenewScreen() {
       {result && !premium && (
         <Card>
           <ThemedText type="small" themeColor="textSecondary">
-            Son 1 ayda alım gücünü en iyi koruyan:
+            {formatMonth(result.to.slice(0, 7))} ayında alım gücünü en iyi koruyan:
           </ThemedText>
           {renewRanking(result).map((o, i) => (
             <View key={o.key} style={styles.option}>

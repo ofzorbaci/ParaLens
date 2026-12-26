@@ -5,7 +5,7 @@
 import * as XLSX from 'xlsx';
 
 import { amountsMasked, formatLongDate, isRealDate, parseAmount, toISODate } from './format';
-import { GOLD_LABELS, KIND_LABELS, type GoldType, type Holding, type HoldingKind } from './types';
+import { GOLD_LABELS, KIND_LABELS, paysDividends, type GoldType, type Holding, type HoldingKind } from './types';
 
 export const SHEET = 'İşlemler';
 
@@ -23,9 +23,10 @@ export const COLUMNS = [
   'Vade (gün)',
   'Stopaj (%)',
   'Altın türü',
+  'Alınan net temettü (TL)',
 ] as const;
 
-export type Field = 'kind' | 'name' | 'date' | 'quantity' | 'cost' | 'total' | 'current' | 'gross' | 'term' | 'withholding' | 'gold' | 'side';
+export type Field = 'kind' | 'name' | 'date' | 'quantity' | 'cost' | 'total' | 'current' | 'gross' | 'term' | 'withholding' | 'gold' | 'side' | 'dividends';
 
 /** Header spellings we accept, normalised (lower case, no accents or punctuation). */
 const HEADER_ALIASES: Record<Field, string[]> = {
@@ -48,6 +49,7 @@ const HEADER_ALIASES: Record<Field, string[]> = {
   term: ['vade gun', 'vade', 'term'],
   withholding: ['stopaj', 'stopaj %'],
   gold: ['altin turu'],
+  dividends: ['alinan net temettu tl', 'alinan net temettu', 'alinan temettu'],
   side: ['islem tipi', 'islem', 'alis satis', 'side', 'islem turu', 'yon', 'emir yonu', 'buy sell', 'action'],
 };
 
@@ -127,7 +129,7 @@ export type ImportRow = {
   routine?: boolean;
 };
 
-type Sell = { line: number; kind: HoldingKind; name: string; quantity: number };
+type Sell = { line: number; kind: HoldingKind; name: string; quantity: number; /** when the row has a readable date */ date?: string };
 
 /** Which column holds which field; the user can change what was detected. */
 export type ColumnMap = Partial<Record<Field, number>>;
@@ -182,7 +184,7 @@ export function rowsToHoldings(rows: unknown[][], today: string, id: () => strin
 
     const side = normalise(get('side'));
     if (side && /temettu|dividend|kar payi|bolunme|bedelsiz|split/.test(side)) {
-      out.push({ line, errors: [], note: 'Temettü ya da bölünme satırı; maliyeti değiştirmediği için atlandı.' });
+      out.push({ line, errors: [], note: 'Temettü ya da bölünme satırı atlandı. Aldığın net temettüyü varlığı düzenlerken yazabilirsin.' });
       return;
     }
 
@@ -194,7 +196,7 @@ export function rowsToHoldings(rows: unknown[][], today: string, id: () => strin
     if (side && /sat|sell/.test(side)) {
       const sold = toNumber(get('quantity'));
       const soldName = String(get('name') ?? '').trim();
-      if (kind && soldName && sold && sold > 0) sells.push({ line, kind, name: upperName(kind, soldName), quantity: sold });
+      if (kind && soldName && sold && sold > 0) sells.push({ line, kind, name: upperName(kind, soldName), quantity: sold, date: toISODateCell(get('date')) });
       else out.push({ line, errors: ['Satış satırında varlık adı ya da adet okunamadı'] });
       return;
     }
@@ -242,6 +244,7 @@ export function rowsToHoldings(rows: unknown[][], today: string, id: () => strin
         withholding: kind === 'deposit' ? toNumber(get('withholding')) : undefined,
         depositCurrency,
         goldType,
+        dividends: paysDividends(kind) ? toNumber(get('dividends')) : undefined,
       },
     });
   });
@@ -259,12 +262,13 @@ function upperName(kind: HoldingKind, name: string): string {
 /**
  * Subtracts each sell from the oldest buys of the same asset first (FIFO), so a broker's or
  * another tracker's full trade history imports as what is held today. A lot sold in full is
- * not added; the remaining lots keep their own date and cost.
+ * not added; the remaining lots keep their own date and cost. A sell never touches shares bought
+ * after it: those are still held, and what was sold was bought before the file starts.
  */
 function applySells(out: ImportRow[], sells: Sell[]) {
-  for (const sell of sells) {
+  for (const sell of [...sells].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))) {
     const lots = out
-      .filter((r) => r.holding && r.holding.kind === sell.kind && r.holding.name === sell.name)
+      .filter((r) => r.holding && r.holding.kind === sell.kind && r.holding.name === sell.name && (!sell.date || r.holding.buyDate <= sell.date))
       .sort((a, b) => a.holding!.buyDate.localeCompare(b.holding!.buyDate));
     let left = sell.quantity;
     for (const lot of lots) {
@@ -292,11 +296,20 @@ function groupQty(n: number): string {
   return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 8 }).format(n);
 }
 
+/** ';' for a file that uses it. Judged on the first lines together: a title line often has none. */
+export function csvSeparator(text: string): ';' | undefined {
+  const lines = text.split('\n', 15);
+  // A decimal comma ("38,25") is not a separator, so lines are compared by whether ';' appears at all.
+  const semicolons = lines.filter((l) => l.includes(';')).length;
+  const commas = lines.filter((l) => !l.includes(';') && l.includes(',')).length;
+  return semicolons > commas ? ';' : undefined;
+}
+
 /** The rows of an .xlsx/.xls/.csv file: the "İşlemler" sheet if present, else the first sheet. */
 export function sheetRows(data: Uint8Array | string): unknown[][] {
   const isText = typeof data === 'string';
   // Turkish CSV files are usually separated by semicolons because the comma is the decimal mark.
-  const fs = isText && (data.split('\n')[0].match(/;/g)?.length ?? 0) > (data.split('\n')[0].match(/,/g)?.length ?? 0) ? ';' : undefined;
+  const fs = isText ? csvSeparator(data) : undefined;
   // Text files are read raw, so "38,25" and "1.000" reach our Turkish-aware number parser intact.
   const wb = XLSX.read(data, { type: isText ? 'string' : 'array', cellDates: false, ...(isText && { raw: true }), ...(fs && { FS: fs }) });
   const ws = wb.Sheets[SHEET] ?? wb.Sheets[wb.SheetNames[0]];
@@ -320,6 +333,7 @@ function holdingRow(h: Holding): (string | number)[] {
     h.termDays ?? '',
     h.withholding ?? '',
     h.goldType ? GOLD_LABELS[h.goldType] : '',
+    h.dividends ?? '',
   ];
 }
 
@@ -423,9 +437,10 @@ export function mergeLots(rows: ImportRow[]): ImportRow[] {
     const buyDate = new Date(Math.round(when / DAY) * DAY).toISOString().slice(0, 10);
     const first = lots[0];
     const unitCost = cost / quantity;
+    const dividends = hs.reduce((s, h) => s + (h.dividends ?? 0), 0) || undefined;
     merged.set(first, {
       ...first,
-      holding: { ...hs[0], quantity, unitCost, buyDate, currentPrice: hs.find((h) => h.currentPrice !== undefined)?.currentPrice },
+      holding: { ...hs[0], quantity, unitCost, buyDate, dividends, currentPrice: hs.find((h) => h.currentPrice !== undefined)?.currentPrice },
       note: `${hs[0].name}: ${lots.length} alış tek satırda birleştirildi; ağırlıklı ortalama maliyet ₺${amountsMasked() ? '•••••' : new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(unitCost)}, ortalama alış tarihi ${formatLongDate(buyDate)}.`,
     });
     for (const r of lots.slice(1)) merged.set(r, { ...r, holding: undefined, note: `${r.holding!.name}: birleştirildi.`, routine: true });

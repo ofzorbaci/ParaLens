@@ -16,7 +16,7 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isTime = (v: unknown): v is string => isStr(v) && Number.isFinite(Date.parse(v));
 
 const KINDS = Object.keys(KIND_LABELS) as HoldingKind[];
-const NUMBER_FIELDS = ['currentPrice', 'usdUnitCost', 'currentPriceUsd', 'grossRate', 'withholding', 'depositRate'] as const;
+const NUMBER_FIELDS = ['currentPrice', 'usdUnitCost', 'currentPriceUsd', 'grossRate', 'withholding', 'depositRate', 'dividends'] as const;
 /** Ten years, the longest term the forms accept. */
 const MAX_TERM_DAYS = 3650;
 
@@ -59,7 +59,8 @@ export function cleanSettings(raw: unknown): Partial<Settings> {
   if (!isObj(raw)) return {};
   const s = { ...raw } as Obj;
   if (s.inflationSource !== 'tuik' && s.inflationSource !== 'custom') delete s.inflationSource;
-  if (!isNum(s.customAnnualRate)) delete s.customAnnualRate;
+  // Below −100% there is no price level left to divide by.
+  if (!isNum(s.customAnnualRate) || s.customAnnualRate <= -100) delete s.customAnnualRate;
   for (const k of BOOLEANS) if (s[k] !== undefined && typeof s[k] !== 'boolean') delete s[k];
   for (const k of ['lastEncryptedBackupAt', 'backupReminderSnoozedAt'] as const) if (s[k] !== undefined && !isTime(s[k])) delete s[k];
   if (s.activePortfolio !== undefined && !isStr(s.activePortfolio)) delete s.activePortfolio;

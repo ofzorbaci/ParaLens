@@ -79,7 +79,10 @@ describe('price layer', () => {
     const prev = { value: 49.8, source: 'ECB', fetchedAt: '2026-10-27T10:00:00Z' };
     expect(checkQuote('usd', 50.1, prev)).toBeUndefined();
     expect(checkQuote('usd', 0.5, prev)).toMatch(/makul/);
-    expect(checkQuote('usd', 70, prev)).toMatch(/farklı/);
+    const soon = new Date('2026-10-28T10:00:00Z');
+    expect(checkQuote('usd', 70, prev, soon)).toMatch(/farklı/);
+    // Weeks later the old price no longer blocks a real move.
+    expect(checkQuote('usd', 70, prev, new Date('2026-12-01T10:00:00Z'))).toBeUndefined();
     expect(checkQuote('gold', 6500, undefined)).toBeUndefined();
   });
 

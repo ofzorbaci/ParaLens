@@ -5,7 +5,7 @@ import { compareAlternatives } from '@/lib/benchmark';
 import { currencyBenchmark, fetchTryRateSeries } from '@/lib/fx';
 import { analyzeHolding, analyzePortfolio, summarizeByKind } from '@/lib/returns';
 import { depositTerms } from '@/lib/scenario';
-import { purchasingPowerSeries, windowStart, type FxHistory } from '@/lib/series';
+import { marketHistory, purchasingPowerSeries, windowStart, type FxHistory } from '@/lib/series';
 import { isCurrencyKind } from '@/lib/types';
 import { useStore } from '@/state/store';
 
@@ -17,6 +17,7 @@ export function usePortfolio() {
   const prices = useStore((s) => s.prices);
   // Fund and stock prices come with the feed; a new feed must re-run the analysis.
   const securities = useStore((s) => s.feed.securities);
+  const funds = useStore((s) => s.funds);
   const today = todayISO();
 
   return useMemo(() => {
@@ -40,7 +41,7 @@ export function usePortfolio() {
       settings,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [holdings, settings, rawSettings, index, prices, securities, today]);
+  }, [holdings, settings, rawSettings, index, prices, securities, funds, today]);
 }
 
 /** Monthly "what the account shows" vs "what it buys", over the last 12 months. */
@@ -49,6 +50,8 @@ export function usePowerSeries() {
   const settings = useStore((s) => s.calcSettings);
   const index = useStore((s) => s.cpi.index);
   const prices = useStore((s) => s.prices);
+  const markets = useStore((s) => s.feed.markets);
+  const funds = useStore((s) => s.funds);
   const today = todayISO();
   const [fx, setFx] = useState<{ key: string; data: FxHistory }>({ key: '', data: {} });
 
@@ -74,8 +77,10 @@ export function usePowerSeries() {
   }, [key]);
 
   return useMemo(
-    () => purchasingPowerSeries(holdings, today, prices, fx.key === key ? fx.data : {}, settings, index),
-    [holdings, today, prices, fx, key, settings, index],
+    // Month-end history from the feed (gold, and currencies while offline); daily rates win.
+    () => purchasingPowerSeries(holdings, today, prices, { ...marketHistory(markets), ...(fx.key === key ? fx.data : {}) }, settings, index),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [holdings, today, prices, fx, key, settings, index, markets, funds],
   );
 }
 

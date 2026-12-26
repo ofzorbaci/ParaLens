@@ -29,7 +29,10 @@ export function forwardReal(grossRate: number, termDays: number, withholding: nu
   return scenarioReal({ grossRate, termDays: term, withholding: withholding ?? defaultWithholding(term), fromPortfolio: true }, expectedCpi);
 }
 
-/** Real return of the last completed term, or undefined before the first rollover. */
+/**
+ * Real return of the last completed term; undefined before the first rollover and while the CPI of
+ * the month it ended in is not published yet (it would count as a term without inflation).
+ */
 export function lastTermReal(h: Holding, today: string, settings: Settings, index: CpiIndex): number | undefined {
   if (!isTlDeposit(h) || h.grossRate === undefined || !h.termDays) return undefined;
   const done = Math.floor(Math.max(0, daysBetween(h.buyDate, today)) / h.termDays);
@@ -44,7 +47,8 @@ export function lastTermReal(h: Holding, today: string, settings: Settings, inde
   if (!start || !end) return undefined;
   const net = netAnnualRate(h.grossRate, h.withholding ?? defaultWithholding(h.termDays));
   const growth = 1 + (net / 100) * (h.termDays / 365);
-  return growth / inflationFor(settings, index, start, end).factor - 1;
+  const inflation = inflationFor(settings, index, start, end);
+  return inflation.complete ? growth / inflation.factor - 1 : undefined;
 }
 
 /** Options from best to worst real return: what a free user sees, without numbers. */

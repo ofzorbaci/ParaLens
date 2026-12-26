@@ -153,7 +153,8 @@ describe('purchasing power series', () => {
     expect(s.points[0]).toEqual({ month: '2025-10', nominal: 100_000, real: 100_000 });
     const last = s.points.at(-1)!;
     expect(last.nominal).toBeCloseTo(100_000, 5);
-    expect(last.real).toBeCloseTo(100_000 / 1.3, -1);
+    // From the first point (31 October) to 1 October a year on: 335 days of inflation.
+    expect(last.real).toBeCloseTo(100_000 / Math.pow(1.3, 335 / 365), 5);
     expect(s.estimated).toBe(false);
   });
 
