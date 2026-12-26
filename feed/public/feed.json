@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T17:01:30.261Z",
+ "generatedAt": "2026-12-26T19:32:54.989Z",
  "cpi": {
   "rows": [
    {
@@ -3701,12 +3701,12 @@
   },
   "crypto": {
    "BTC": {
-    "price": 49412.05,
+    "price": 49468.98,
     "date": "2026-12-26",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1578.34,
+    "price": 1580.31,
     "date": "2026-12-26",
     "name": "Ethereum"
    },
@@ -3721,47 +3721,47 @@
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 466.6,
+    "price": 467,
     "date": "2026-12-26",
     "name": "BNB"
    },
    "SOL": {
-    "price": 60.21,
+    "price": 60.25,
     "date": "2026-12-26",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.8045,
+    "price": 0.8068,
     "date": "2026-12-26",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.04933,
+    "price": 0.04921,
     "date": "2026-12-26",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1274,
+    "price": 0.1279,
     "date": "2026-12-26",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.2864,
+    "price": 0.2861,
     "date": "2026-12-26",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 5.712,
+    "price": 5.756,
     "date": "2026-12-26",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 7.807,
+    "price": 7.846,
     "date": "2026-12-26",
     "name": "Chainlink"
    },
    "DOT": {
-    "price": 0.543,
+    "price": 0.541,
     "date": "2026-12-26",
     "name": "Polkadot"
    },
@@ -3771,47 +3771,47 @@
     "name": "Toncoin"
    },
    "LTC": {
-    "price": 41.88,
+    "price": 42.05,
     "date": "2026-12-26",
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000315,
+    "price": 0.00000319,
     "date": "2026-12-26",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 185.7,
+    "price": 185.8,
     "date": "2026-12-26",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 0.942,
+    "price": 0.944,
     "date": "2026-12-26",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 2.219,
+    "price": 2.231,
     "date": "2026-12-26",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1155,
+    "price": 0.116,
     "date": "2026-12-26",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3437,
+    "price": 0.3453,
     "date": "2026-12-26",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.106,
+    "price": 0.1054,
     "date": "2026-12-26",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000389,
+    "price": 0.00000388,
     "date": "2026-12-26",
     "name": "Pepe"
    }
