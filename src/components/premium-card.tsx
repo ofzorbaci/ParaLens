@@ -8,6 +8,7 @@ import { Button, Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatLongDate } from '@/lib/format';
+import { CAN_SIMULATE_PREMIUM } from '@/lib/premium-preview';
 import { manageSubscriptionsUrl, purchasesAvailable } from '@/lib/purchases';
 import { restorePurchases, setDevPremium, useStore } from '@/state/store';
 
@@ -67,7 +68,7 @@ export function PremiumCard() {
           {status}
         </ThemedText>
       )}
-      {__DEV__ && (
+      {CAN_SIMULATE_PREMIUM && (
         <View style={styles.row}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
             Geliştirici: Premium’u simüle et (mağaza sürümünde görünmez)

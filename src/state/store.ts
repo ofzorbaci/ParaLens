@@ -34,6 +34,7 @@ import { formatLongDate, setAmountsMasked, todayISO } from '@/lib/format';
 import { shouldAskForReview } from '@/lib/review';
 import { requestReview } from '@/lib/store-review';
 import { refreshPriceBook, toLivePrices, type PriceBook } from '@/lib/prices';
+import { CAN_SIMULATE_PREMIUM } from '@/lib/premium-preview';
 import { buy, initPurchases, restore, type Plan } from '@/lib/purchases';
 import { analyzeHolding, analyzePortfolio } from '@/lib/returns';
 import { premiumOpen } from '@/lib/taste';
@@ -67,7 +68,7 @@ const listeners = new Set<() => void>();
 function set(patch: Partial<State>) {
   const next = { ...state, ...patch };
   if (patch.storePremium || patch.devPremium !== undefined) {
-    next.premium = __DEV__ && next.devPremium ? { ...NO_PREMIUM, active: true, source: 'dev' } : next.storePremium;
+    next.premium = CAN_SIMULATE_PREMIUM && next.devPremium ? { ...NO_PREMIUM, active: true, source: 'dev' } : next.storePremium;
   }
   next.calcSettings = premiumOpen(next.premium.active, next.meta.firstOpenAt) ? next.settings : { ...next.settings, inflationSource: 'tuik' };
   setAmountsMasked(next.settings.hideAmounts ?? false);
@@ -125,7 +126,7 @@ export function loadStore(): Promise<void> {
       readJSON<Feed>(KEYS.feed),
       readJSON<{ rows: CpiRow[] }>(KEYS.cpi),
       readJSON<PriceBook>(KEYS.prices),
-      __DEV__ ? readJSON<boolean>(KEYS.devPremium) : Promise.resolve(undefined),
+      CAN_SIMULATE_PREMIUM ? readJSON<boolean>(KEYS.devPremium) : Promise.resolve(undefined),
       readJSON<Meta>(KEYS.meta),
       readSnapshot(),
     ]);
@@ -313,7 +314,7 @@ export async function restorePurchases(): Promise<boolean> {
 
 /** Development builds only: switch Premium on to test locked screens without a purchase. */
 export function setDevPremium(on: boolean) {
-  if (!__DEV__) return;
+  if (!CAN_SIMULATE_PREMIUM) return;
   set({ devPremium: on });
   persist(KEYS.devPremium, on);
   if (!premiumOpen(state.premium.active, state.meta.firstOpenAt) && state.settings.notifyRate) void setReminders('rate', false);

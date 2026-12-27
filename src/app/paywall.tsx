@@ -11,6 +11,7 @@ import { Button, Icon, Radius, Screen } from '@/components/ui';
 import { BrandFonts, Spacing } from '@/constants/theme';
 import { FOUNDER_YEARLY_UNTIL, LIFETIME_SEATS, OFFERED_FEATURES, YEARLY_AFTER_FOUNDER, premiumShowcase, yearlySavings, type PremiumFeature } from '@/lib/entitlements';
 import { formatLongDate, groupThousands } from '@/lib/format';
+import { CAN_SIMULATE_PREMIUM } from '@/lib/premium-preview';
 import { loadPlans, manageSubscriptionsUrl, purchasesAvailable, type Plan } from '@/lib/purchases';
 import { purchasePlan, restorePurchases, setDevPremium, useStore } from '@/state/store';
 
@@ -163,7 +164,7 @@ export default function PaywallScreen() {
               ? 'Seçenekler yüklenemedi; bağlantını kontrol et.'
               : `Abonelik, uygulamanın ${STORE} sürümünde açılacak.`}
           </ThemedText>
-          {__DEV__ && (
+          {CAN_SIMULATE_PREMIUM && (
             <Button title="Geliştirici: Premium'u simüle et" kind="secondary" onPress={() => { setDevPremium(true); close(); }} />
           )}
         </View>
