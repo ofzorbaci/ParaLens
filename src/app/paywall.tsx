@@ -58,7 +58,7 @@ export default function PaywallScreen() {
   const [showLifetime, setShowLifetime] = useState(wanted === 'lifetime');
 
   useEffect(() => {
-    loadPlans()
+    loadPlans(true)
       .then((p) => {
         const sorted = [...p].sort((a, b) => ORDER[a.period] - ORDER[b.period]);
         setPlans(sorted);

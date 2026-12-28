@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ShareInflationCard } from '@/components/budget/share-inflation-card';
@@ -10,7 +9,6 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { daysUntilOwnInflation, personalInflation } from '@/lib/budget/personal-inflation';
 import { formatMonth, formatRate, todayISO } from '@/lib/format';
-import { markUsage } from '@/lib/purchases';
 import { useBudget } from '@/state/budget';
 import { updateSettings, useStore } from '@/state/store';
 
@@ -28,12 +26,6 @@ export function PersonalInflationCard() {
   const customRate = useStore((s) => s.settings.customAnnualRate);
   const today = todayISO();
   const p = personalInflation({ txs, accounts, rates, today, groups, basket, officialYoy });
-  const shown = p.source !== 'none';
-
-  // For the 60-day check: do users who see their own inflation pay more often?
-  useEffect(() => {
-    if (shown) markUsage('kisisel_enflasyon', 'acti');
-  }, [shown]);
 
   if (p.source === 'none') {
     const days = daysUntilOwnInflation(txs, today);

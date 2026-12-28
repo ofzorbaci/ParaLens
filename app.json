@@ -118,7 +118,8 @@
       "policy": "sdkVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/21774bf0-64dc-4b5b-993c-9be881686231"
+      "url": "https://u.expo.dev/21774bf0-64dc-4b5b-993c-9be881686231",
+      "checkAutomatically": "NEVER"
     }
   }
 }

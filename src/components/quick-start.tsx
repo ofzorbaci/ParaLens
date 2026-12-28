@@ -1,6 +1,8 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Appear } from '@/components/appear';
 import { ImportButtons } from '@/components/import-buttons';
@@ -16,6 +18,8 @@ import type { Holding } from '@/lib/types';
 import { scheduleBudgetNudge } from '@/lib/notify';
 import { newId } from '@/lib/ids';
 import { addHoldings, saveHolding, updateSettings, useStore } from '@/state/store';
+
+const privacyUrl = (Constants.expoConfig?.extra?.legal as { privacyUrl?: string } | undefined)?.privacyUrl;
 
 /**
  * The first screen a new user sees: one deposit in three fields and the answer right away,
@@ -61,6 +65,18 @@ export function QuickStart() {
 
   return (
     <>
+      {/* KVKK notice, not consent: nothing here is processed on consent, so there is no checkbox. */}
+      {!!privacyUrl && (
+        <Pressable accessibilityRole="link" hitSlop={10} onPress={() => WebBrowser.openBrowserAsync(privacyUrl)}>
+          <ThemedText type="small" themeColor="textSecondary">
+            Varlıkların ve harcamaların telefonunda kalır.{' '}
+            <ThemedText type="small" style={{ color: theme.accent }}>
+              KVKK aydınlatma metni ›
+            </ThemedText>
+          </ThemedText>
+        </Pressable>
+      )}
+
       {/* The lens that sells: the household budget's own inflation comes first, savings second. */}
       <Card>
         <ThemedText style={styles.title}>Hangi harcaman enflasyonunu yükseltiyor?</ThemedText>

@@ -6,19 +6,23 @@ import { Card, Icon, IconButton, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Everything the app asks the internet, and why. Nothing on this list carries the user's data. */
+/**
+ * Everything the app asks the internet, why, and what goes out. The month of a purchase is the
+ * only thing the user typed that leaves the phone, and only for funds, US assets and coins: never
+ * with an amount, an asset name or an identifier.
+ * Keep in step with feed/public/gizlilik.html and docs/gizlilik-ag-trafigi.md.
+ */
 const CALLS: { host: string; what: string; sends: string }[] = [
-  { host: 'ofzorbaci.github.io', what: 'TÜFE, faiz, stopaj verisi ve TEFAS fon fiyatları (ParaLens veri akışı)', sends: 'Hiçbir şey; herkese aynı dosya' },
+  { host: 'ofzorbaci.github.io', what: 'TÜFE, faiz, stopaj verisi ve TEFAS fon fiyatları (ParaLens veri akışı)', sends: 'Yalnızca gereken ay (geçmiş fiyat için alış ayı); hangi fon ya da hisse olduğu gitmez' },
   { host: 'www.tcmb.gov.tr', what: 'Yeni TÜFE açıklandı mı ve günün kuru (yedek)', sends: 'Hiçbir şey' },
-  { host: 'api.frankfurter.dev', what: 'Dolar, euro, sterlin kuru (Avrupa Merkez Bankası)', sends: 'Yalnızca para birimi ve tarih (geçmiş kur için alış tarihi); tutar yok' },
+  { host: 'api.frankfurter.dev', what: 'Dolar, euro, sterlin kuru (Avrupa Merkez Bankası)', sends: 'Hiçbir şey; herkese aynı istek, alış tarihin gitmez' },
   { host: 'cdn.jsdelivr.net · currency-api.pages.dev', what: 'Yedek kur, ana kaynak yanıt vermezse', sends: 'Hiçbir şey' },
   { host: 'api.gold-api.com · api.goldprice.dev', what: 'Altının ons fiyatı (ikincisi yedek)', sends: 'Hiçbir şey' },
-  { host: 'u.expo.dev', what: 'Uygulama güncellemesi var mı', sends: 'Uygulama sürümü, telefonun türü (iOS/Android) ve rastgele bir kurulum kimliği' },
-  { host: 'RevenueCat · App Store · Google Play', what: 'Aboneliğin geçerli mi', sends: 'Rastgele bir kullanıcı kimliği, abonelik durumu ve kişisel enflasyonu açıp açmadığın (evet/hayır)' },
+  { host: 'RevenueCat · App Store · Google Play', what: 'Aboneliğin geçerli mi', sends: 'Yalnızca Premium ekranını açar ya da geri yüklersen: rastgele bir kullanıcı kimliği, abonelik durumu, cihaz ve uygulama sürümü, ülke' },
 ];
 
 const NEVER = [
-  'Varlıkların, tutarları ve alış tarihleri',
+  'Varlıkların ve tutarları',
   'Harcamaların, gelirlerin, hesap bakiyelerin',
   'İçe aktardığın ekstre ve Excel dosyaları',
   'Kişisel enflasyonun ve sepet cevapların',
@@ -39,7 +43,7 @@ export default function PrivacyProofScreen() {
       <View style={[styles.box, { backgroundColor: theme.info }]}>
         <Icon name={{ ios: 'iphone', android: 'smartphone', web: 'smartphone' }} size={22} color={theme.infoText} />
         <ThemedText style={[styles.flex, styles.lead, { color: theme.infoText }]}>
-          Hesap açtırmıyoruz ve sunucumuz yok. Girdiğin her şey bu telefonda, uygulamanın kendi klasöründe duruyor.
+          Hesap açtırmıyoruz ve sunucumuz yok. Kayıtların bu telefonda, uygulamanın kendi klasöründe duruyor.
         </ThemedText>
       </View>
 

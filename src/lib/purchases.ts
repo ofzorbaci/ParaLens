@@ -5,6 +5,7 @@
 // Keys live in app.json → expo.extra.revenuecat. They are public SDK keys (appl_…, goog_…,
 // test_…); the secret sk_… key must never be put in the app or the repository.
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
@@ -38,9 +39,34 @@ export type Plan = {
 };
 
 let configured = false;
+let onStatus: ((status: PremiumStatus) => void) | undefined;
+
+/**
+ * Set once someone has bought or restored. Until then the app starts without RevenueCat, so people
+ * who never open the paywall send it nothing. "Tüm verileri sil" keeps it, like the subscription.
+ */
+const CUSTOMER_KEY = 'gg.storeCustomer.v1';
+
+function rememberCustomer() {
+  AsyncStorage.setItem(CUSTOMER_KEY, 'true').catch(() => {});
+}
 
 /** True when real purchases can be made on this device. */
 export function purchasesAvailable(): boolean {
+  return !!apiKey;
+}
+
+/** Starts the SDK the first time it is needed; false when this build has no store key. */
+function connect(): boolean {
+  if (configured) return true;
+  if (!apiKey) return false;
+  try {
+    Purchases.configure({ apiKey });
+    configured = true;
+    Purchases.addCustomerInfoUpdateListener((info) => onStatus?.(toStatus(info)));
+  } catch {
+    configured = false;
+  }
   return configured;
 }
 
@@ -61,23 +87,23 @@ function toPlan(pkg: PurchasesPackage, period: Plan['period']): Plan {
   };
 }
 
-/** Configures the SDK once and reports entitlement changes (renewals, expiries, refunds). */
+/** At launch: checks the subscription of someone who has bought; does nothing for everyone else. */
 export async function initPurchases(onChange: (status: PremiumStatus) => void): Promise<PremiumStatus | undefined> {
-  if (configured || !apiKey) return undefined;
+  onStatus = onChange;
   try {
-    Purchases.configure({ apiKey });
-    configured = true;
-    Purchases.addCustomerInfoUpdateListener((info) => onChange(toStatus(info)));
+    if (!(await AsyncStorage.getItem(CUSTOMER_KEY)) || !connect()) return undefined;
     return toStatus(await Purchases.getCustomerInfo());
   } catch {
-    configured = false;
     return undefined;
   }
 }
 
-/** Yearly, monthly and (if offered) lifetime plans from the current RevenueCat offering, yearly first. */
-export async function loadPlans(): Promise<Plan[]> {
-  if (!configured) return [];
+/**
+ * Yearly, monthly and (if offered) lifetime plans from the current RevenueCat offering, yearly first.
+ * Only the paywall passes `connectFirst`; cards elsewhere show prices only once it has been opened.
+ */
+export async function loadPlans(connectFirst = false): Promise<Plan[]> {
+  if (!(connectFirst ? connect() : configured)) return [];
   const offering = (await Purchases.getOfferings()).current;
   if (!offering) return [];
   // Yearly, monthly, then the one-time "Kurucu Üye" plan — whatever the packages are called.
@@ -90,34 +116,26 @@ export async function loadPlans(): Promise<Plan[]> {
     .map((x) => toPlan(x.pkg, x.period));
 }
 
-/**
- * One non-personal flag on the RevenueCat customer, e.g. whether the user ever opened their personal
- * inflation, so paying rates can be compared between the two groups. No amounts, no identifiers.
- */
-export function markUsage(key: 'kisisel_enflasyon', value: string) {
-  if (!configured) return;
-  try {
-    void Purchases.setAttributes({ [key]: value }).catch(() => {});
-  } catch {
-    /* measurement must never break the app */
-  }
-}
-
 /** Starts the store purchase sheet; undefined when the user cancels. */
 export async function buy(plan: Plan): Promise<PremiumStatus | undefined> {
   try {
     const { customerInfo } = await Purchases.purchasePackage(plan.ref as PurchasesPackage);
+    rememberCustomer();
     return toStatus(customerInfo);
   } catch (e) {
     if ((e as { userCancelled?: boolean | null }).userCancelled) return undefined;
+    // A payment waiting for approval may still go through; look for it at the next launch.
+    rememberCustomer();
     throw new Error('Satın alma tamamlanamadı. Ödeme alınmadı; tekrar deneyebilirsin.');
   }
 }
 
 /** Restores a subscription bought on another device or before a reinstall. */
 export async function restore(): Promise<PremiumStatus> {
-  if (!configured) return NO_PREMIUM;
-  return toStatus(await Purchases.restorePurchases());
+  if (!connect()) return NO_PREMIUM;
+  const status = toStatus(await Purchases.restorePurchases());
+  if (status.active) rememberCustomer();
+  return status;
 }
 
 export async function refreshStatus(): Promise<PremiumStatus | undefined> {

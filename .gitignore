@@ -52,3 +52,6 @@ data-pipeline/__pycache__/
 data-pipeline/*.log
 data-pipeline/fund-data/
 data-pipeline/windows-sync.log
+
+# drafts for the owner (e-mails, lawyer questions); the repository is public
+docs/taslak/
