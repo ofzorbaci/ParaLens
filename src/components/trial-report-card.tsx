@@ -86,7 +86,7 @@ export function TrialReportCard() {
   return (
     <Card style={{ borderColor: theme.accent }}>
       <ThemedText style={styles.title}>14 günlük karnen</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {left > 0 ? 'Ücretsiz dönemin yarın bitiyor. ' : 'Ücretsiz dönemin bitti. '}Senin rakamlarınla:
       </ThemedText>
       {total && (
@@ -113,7 +113,7 @@ export function TrialReportCard() {
           good={fundGap >= 0}
         />
       )}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Premium’la bunları her ay görmeye devam et.
       </ThemedText>
       {/* Yearly Kurucu and the one-time lifetime price side by side: many do not want a subscription. */}

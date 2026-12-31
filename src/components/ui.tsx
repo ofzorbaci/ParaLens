@@ -50,7 +50,7 @@ export function ScreenHeader({
     <View style={styles.header}>
       <View style={styles.flex}>
         {eyebrow ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {eyebrow}
           </ThemedText>
         ) : null}
@@ -91,26 +91,9 @@ export function useReturnColor() {
 export function Pct({ ratio, size = 16, signed = true }: { ratio: number | undefined; size?: number; signed?: boolean }) {
   const color = useReturnColor()(ratio);
   return (
-    <ThemedText style={{ color, fontSize: size, lineHeight: size * 1.25, fontWeight: 700 }}>
+    <ThemedText style={{ color, fontSize: size, lineHeight: size * 1.25, fontWeight: 800 }}>
       {ratio === undefined ? '—' : formatPct(ratio, signed)}
     </ThemedText>
-  );
-}
-
-/** The grey three-column box inside asset cards. */
-export function StatStrip({ stats, negative }: { stats: { label: string; value: ReactNode }[]; negative?: boolean }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.strip, { backgroundColor: negative ? theme.negativeSoft : theme.backgroundSelected }]}>
-      {stats.map((s) => (
-        <View key={s.label} style={styles.flex}>
-          <ThemedText type="small" themeColor="textSecondary">
-            {s.label}
-          </ThemedText>
-          {typeof s.value === 'string' ? <ThemedText type="smallBold" style={styles.stat}>{s.value}</ThemedText> : s.value}
-        </View>
-      ))}
-    </View>
   );
 }
 
@@ -254,7 +237,7 @@ export function Field({
           {error}
         </ThemedText>
       ) : hint ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {hint}
         </ThemedText>
       ) : null}
@@ -313,7 +296,7 @@ export function InfoBanner({ title, body }: { title: string; body: string }) {
 
 export function Disclaimer({ text = 'Bilgi amaçlıdır · Yatırım tavsiyesi değildir' }: { text?: string }) {
   return (
-    <ThemedText type="small" themeColor="textSecondary" style={styles.disclaimer}>
+    <ThemedText type="caption" themeColor="textSecondary" style={styles.disclaimer}>
       {text}
     </ThemedText>
   );
@@ -324,11 +307,9 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: Spacing.three, paddingTop: Spacing.four },
   inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: Spacing.three },
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, marginBottom: Spacing.one },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: 800 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: 800, letterSpacing: -0.5 },
   card: { borderRadius: Radius.card, borderWidth: 1, padding: 20, gap: Spacing.two },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
-  strip: { flexDirection: 'row', borderRadius: Radius.inner, padding: Spacing.three, gap: Spacing.two },
-  stat: { fontSize: 16, lineHeight: 22 },
   iconButton: {
     width: 48,
     height: 48,

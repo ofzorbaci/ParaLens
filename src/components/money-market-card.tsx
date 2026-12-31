@@ -60,7 +60,7 @@ export function MoneyMarketCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Bu hafta: fonun mu, mevduat mı?</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Son 1 ay, stopaj öncesi · mevduat: TCMB ortalaması.
       </ThemedText>
       {rows.map((r) => (
@@ -82,12 +82,12 @@ export function MoneyMarketCard() {
               ? `Fon önde: bu tutarda ayda yaklaşık ${formatTL(r.lira)} fazla.`
               : `Mevduat önde: bu tutarda ayda yaklaşık ${formatTL(-r.lira)} fazla.`}
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Fon fiyatı {formatDate(r.date)}
           </ThemedText>
         </View>
       ))}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Geçmiş getiri, geleceği göstermez · Yatırım tavsiyesi değildir.
       </ThemedText>
     </Card>

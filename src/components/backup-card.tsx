@@ -57,10 +57,10 @@ export function BackupCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Yedekleme</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Verilerin otomatik yedeklenir ve telefonunun iCloud/Google yedeğine dahildir. Telefon değiştirirken şifreli yedek de alabilirsin.
       </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {lastEncrypted ? `Son şifreli yedek: ${formatStamp(lastEncrypted)}` : 'Henüz şifreli yedek almadın.'}
       </ThemedText>
       {autoBackupAt && (

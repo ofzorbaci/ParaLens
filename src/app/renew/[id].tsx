@@ -64,7 +64,7 @@ export default function RenewScreen() {
         <IconButton name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Geri" onPress={close} />
         <View style={styles.flex}>
           <ThemedText style={styles.title}>Yenilesem mi?</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {h.name}
             {maturity ? ` · vade ${formatLongDate(maturity)}${daysLeft !== undefined && daysLeft <= 7 ? ` (${daysLeft === 0 ? 'bugün' : `${daysLeft} gün sonra`})` : ''}` : ''}
             {paid?.reason ? ` · ${paid.reason} olduğu için ödeme ${formatLongDate(paid.date)}` : ''}
@@ -72,7 +72,7 @@ export default function RenewScreen() {
         </View>
       </View>
 
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Aynı parayı başka yerde tutsaydın, hangisi alım gücünü daha iyi korurdu?
       </ThemedText>
 
@@ -95,21 +95,21 @@ export default function RenewScreen() {
 
       {result && premium && lira && (
         <Card>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {formatMonth(result.from.slice(0, 7))} sonundan {formatMonth(result.to.slice(0, 7))} sonuna · enflasyon {formatPct(result.inflation, false)}
           </ThemedText>
           {result.options.map((o) => (
             <View key={o.key} style={styles.option}>
               <View style={styles.flex}>
                 <ThemedText style={styles.optionLabel}>{o.label}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="caption" themeColor="textSecondary">
                   TL olarak {formatPct(o.nominal)} · bugünün lirasıyla {signedTL(lira.get(o.key)!)}
                 </ThemedText>
               </View>
               <Pct ratio={o.real} size={22} />
             </View>
           ))}
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Sağdaki rakam reel getiri.
             {!result.options.some((o) => o.key === 'gold') ? ' Bu dönem için altın verisi yok.' : ''}
           </ThemedText>
@@ -118,7 +118,7 @@ export default function RenewScreen() {
 
       {result && !premium && (
         <Card>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {formatMonth(result.to.slice(0, 7))} ayında alım gücünü en iyi koruyan:
           </ThemedText>
           {renewRanking(result).map((o, i) => (
@@ -150,7 +150,7 @@ export default function RenewScreen() {
           <View style={styles.option}>
             <View style={styles.flex}>
               <ThemedText type="smallBold">Vade gününde hatırlat</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 Mevduatların dolmadan 2 gün önce haber verelim.
               </ThemedText>
             </View>

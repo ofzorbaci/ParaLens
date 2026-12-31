@@ -58,7 +58,7 @@ export default function AccountScreen() {
             Güncel bakiye
           </ThemedText>
           <ThemedText style={styles.balance}>{money(accountBalance(existing, txs), existing.currency)}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {used} işlem
           </ThemedText>
         </Card>
@@ -115,5 +115,5 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   title: { fontSize: 26, lineHeight: 32, fontWeight: 800, flex: 1 },
-  balance: { fontSize: 28, lineHeight: 34, fontWeight: 800 },
+  balance: { fontSize: 28, lineHeight: 34, fontWeight: 700 },
 });

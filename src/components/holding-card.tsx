@@ -2,14 +2,15 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { openPaywall, useUnlocked } from '@/components/premium-gate';
+import { RaceBar } from '@/components/return-bars';
 import { HoldingSource } from '@/components/source-line';
 import { ThemedText } from '@/components/themed-text';
-import { Card, Pct, StatStrip } from '@/components/ui';
+import { Card, Pct } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { defaultWithholding, depositGrowth, depositValue } from '@/lib/deposit';
-import { formatDate, formatPct, formatRate, formatTL, formatQty, todayISO } from '@/lib/format';
+import { formatDate, formatRate, formatTL, formatQty, todayISO } from '@/lib/format';
 import { usdReal } from '@/lib/usd-real';
 import { priceAgeDays } from '@/lib/lookup';
 import { feedQuote } from '@/lib/securities';
@@ -61,18 +62,6 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
   const dollarBased = h.kind === 'usd' || h.kind === 'eur' || h.kind === 'gbp' || h.kind === 'gold' || isUsdPriced(h.kind);
   const usdOpen = useUnlocked('usdReal');
   const usd = dollarBased && usdOpen ? usdReal(h, a, prices, feed) : undefined;
-  const stats =
-    h.kind === 'deposit' && h.grossRate !== undefined
-      ? [
-          { label: 'Brüt faiz', value: formatRate(h.grossRate) },
-          { label: 'Net getiri', value: a.nominal === undefined ? '—' : formatPct(a.nominal, false) },
-          { label: 'Reel', value: <Pct ratio={a.real} /> },
-        ]
-      : [
-          { label: 'TL getiri', value: a.nominal === undefined ? '—' : formatPct(a.nominal, false) },
-          { label: 'TÜFE', value: formatPct(a.inflation.factor - 1, false) },
-          { label: 'Reel', value: <Pct ratio={a.real} /> },
-        ];
 
   return (
     <Link href={{ pathname: '/holding/[id]', params: { id: h.id } }} asChild>
@@ -89,7 +78,13 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
             </View>
             <Pct ratio={a.real} size={26} />
           </View>
-          <StatStrip stats={stats} negative={losing} />
+          {a.nominal !== undefined && (
+            <RaceBar
+              nominal={a.nominal}
+              inflation={a.inflation.factor - 1}
+              label={h.kind === 'deposit' && h.grossRate !== undefined ? 'Net getiri' : 'TL getiri'}
+            />
+          )}
           {losing && (
             <ThemedText type="small" style={{ color: theme.negative }}>
               {a.nominal !== undefined && a.nominal > 0 ? 'Kâr görünüyor ama alım gücün azaldı.' : 'Alım gücün azaldı.'}
@@ -102,7 +97,7 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
           )}
           <HoldingSource holding={h} />
           {age !== undefined && h.priceUpdatedAt && (
-            <ThemedText type="small" style={age >= STALE_DAYS ? { color: theme.negative } : undefined} themeColor="textSecondary">
+            <ThemedText type="caption" style={age >= STALE_DAYS ? { color: theme.negative } : undefined} themeColor="textSecondary">
               Fiyat: {enteredLabel(h, new Date())}
               {age >= STALE_DAYS ? ', güncellemek için dokun' : ''}
             </ThemedText>
@@ -111,7 +106,7 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
             (usdOpen ? (
               usd !== undefined && (
                 <View style={styles.usdRow}>
-                  <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+                  <ThemedText type="caption" themeColor="textSecondary" style={styles.flex}>
                     Dolar bazında reel (ABD enflasyonuyla)
                   </ThemedText>
                   <Pct ratio={usd} size={15} />
@@ -125,8 +120,8 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
               </Pressable>
             ))}
           {h.kind === 'deposit' && h.grossRate !== undefined && (
-            <ThemedText type="small" themeColor="textSecondary">
-              {h.termDays} gün vade · %{String(h.withholding ?? defaultWithholding(h.termDays ?? 32, h.depositCurrency)).replace('.', ',')} stopaj
+            <ThemedText type="caption" themeColor="textSecondary">
+              {h.termDays} gün vade · brüt {formatRate(h.grossRate)} · %{String(h.withholding ?? defaultWithholding(h.termDays ?? 32, h.depositCurrency)).replace('.', ',')} stopaj
             </ThemedText>
           )}
           {/* The card shows what the bank shows; the coming interest is the value at the next maturity. */}

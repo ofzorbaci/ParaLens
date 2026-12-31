@@ -26,7 +26,7 @@ export function PowerSection() {
   return (
     <>
       <ThemedText style={styles.section}>Alım gücün</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {yearBack ? 'Son 12 ay' : 'İlk yatırımdan bu yana'}
       </ThemedText>
       {series ? (
@@ -67,21 +67,28 @@ function PowerCard({ series }: { series: NonNullable<ReturnType<typeof usePowerS
   const focused = useIsFocused();
   return (
     <Card>
+      {series.points.length < 2 && (
       <ThemedText style={styles.sentence}>
         Hesabında <ThemedText style={[styles.sentence, styles.bold]}>{formatTL(last.nominal)}</ThemedText> görünüyor.{' '}
         {formatMonth(series.start)} fiyatlarıyla bu,{' '}
         <ThemedText style={[styles.sentence, styles.bold, { color: theme.accent }]}>{formatTL(last.real)}</ThemedText>{' '}
         ediyor.
       </ThemedText>
+      )}
       {series.points.length > 1 ? (
-        <PowerChart points={series.points} visible={focused} />
+        <>
+          <PowerChart points={series.points} visible={focused} />
+          <ThemedText type="caption" themeColor="textSecondary">
+            Gerçek alım gücü {formatMonth(series.start)} fiyatlarıyla.
+          </ThemedText>
+        </>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
           Grafik için en az bir ay geçmesi gerekiyor.
         </ThemedText>
       )}
       {series.estimated && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Hisse ve fonlarda ara aylar alış ile bugünkü fiyat arasında tahmin edilmiştir.
         </ThemedText>
       )}
@@ -110,7 +117,7 @@ function ScenarioCard() {
           <ThemedText style={[styles.badgeText, { color: theme.infoText }]}>PREMIUM</ThemedText>
         </View>
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Enflasyon şu olursa, aynı faizle mevduatın:
       </ThemedText>
       <View style={styles.options}>
@@ -130,7 +137,7 @@ function ScenarioCard() {
                   backgroundColor: on ? theme.info : theme.backgroundElement,
                 },
               ]}>
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} adjustsFontSizeToFit>
+              <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1} adjustsFontSizeToFit>
                 TÜFE {formatRate(o.cpi)}
               </ThemedText>
               <Pct ratio={scenarioReal(terms, o.cpi)} size={22} />
@@ -138,13 +145,13 @@ function ScenarioCard() {
           );
         })}
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {options.find((o) => o.key === selected)!.label}
         {selected === 'now' ? ' (TÜİK)' : ` (TCMB, ${formatMonth(expectations.month)} anketi)`} ·{' '}
         {terms.fromPortfolio ? 'Mevduatların' : 'Örnek mevduat'}: brüt {formatRate(terms.grossRate)}, {terms.termDays} gün
         vade, {formatRate(terms.withholding)} stopaj
       </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bu bir hesaplamadır, öneri değildir. Beta süresince ücretsiz.
       </ThemedText>
     </Card>
@@ -164,7 +171,7 @@ function SalaryCard() {
   return (
     <Card>
       <ThemedText style={styles.cardTitle}>Maaşın ne kadar eridi?</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Son zammından beri maaşın değişmediyse, aynı parayla bugün ne alabildiğini gör.
       </ThemedText>
       <Field label="Aylık net maaş" prefix="₺" keyboardType="decimal-pad" placeholder="50.000" value={salary} onChangeText={setSalary} />
@@ -176,7 +183,7 @@ function SalaryCard() {
           <Row label="Aynı alım gücü için gereken maaş" value={formatTL(result.needed)} strong />
           <Row label="Gereken zam" value={formatPct(result.raiseNeeded)} />
           {!result.inflation.complete && settings.inflationSource === 'tuik' && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               TÜFE {formatMonth(index.last)} verisine kadar hesaplandı.
             </ThemedText>
           )}

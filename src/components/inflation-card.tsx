@@ -34,7 +34,7 @@ export function InflationCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Enflasyon ölçüsü</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Hesaplarda hangi enflasyon kullanılsın?
       </ThemedText>
       <Choice<InflationSource>
@@ -48,7 +48,7 @@ export function InflationCard() {
 
       <View style={styles.mine}>
         <ThemedText type="smallBold">Senin enflasyonun kaç?</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {saved !== undefined
             ? `Sepetine göre ${formatRate(saved)}.`
             : '5 soruyla sana özel oranı hesapla.'}

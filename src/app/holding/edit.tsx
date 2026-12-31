@@ -465,7 +465,7 @@ export default function EditHoldingScreen() {
               />
             )}
             {manualPrice || autoQuote ? null : (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 {isGold && goldType !== 'gram'
                   ? 'Güncel değer saf altından hesaplanır; kuyumcu fiyatından biraz düşük olabilir.'
                   : `Güncel ${isGold ? 'gram altın fiyatı' : 'kur'} otomatik alınır.`}

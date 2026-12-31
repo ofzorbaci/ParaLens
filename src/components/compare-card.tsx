@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Line, Path } from 'react-native-svg';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { compareSummary } from '@/lib/chart-summary';
 
 import { ThemedText } from '@/components/themed-text';
 import { Card, Choice, Pct } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useScrub } from '@/hooks/use-scrub';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { COMPARE_LABELS, COMPARE_PERIODS, compareSeries, type CompareKey, type CompareLine } from '@/lib/compare';
@@ -64,18 +66,23 @@ export function CompareCard() {
   const x = (i: number) => PAD.x + (count === 1 ? innerW : (i / (count - 1)) * innerW);
   const y = (v: number) => PAD.top + (1 - (v - min) / span) * (HEIGHT - PAD.top - PAD.bottom);
   const path = (l: CompareLine) => l.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
+  const { gesture, picked } = useScrub(count, width, PAD.x);
+  // While a finger is on the chart the rows read that month instead of today.
+  const realAt = (l: CompareLine) => (picked === undefined ? l.real : l.points[picked].value / 100 - 1);
   const sorted = [...c.lines].sort((a, b) => b.real - a.real);
   const tm = c.timeMachine;
 
   return (
     <Card>
       <ThemedText style={styles.title}>Kıyas: bugünün lirasıyla</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Hepsi 100’den başlar. 100’ün üstü enflasyonu yendi, altı alım gücü kaybetti.
       </ThemedText>
       <Choice options={COMPARE_PERIODS.map((p) => ({ value: String(p.months), label: p.label }))} value={months} onChange={setMonths} />
 
+      <GestureDetector gesture={gesture}>
       <View
+        collapsable={false}
         onLayout={onLayout}
         style={{ height: HEIGHT }}
         accessible
@@ -104,14 +111,24 @@ export function CompareCard() {
               .map((l) => (
                 <Path key={l.key} d={path(l)} stroke={color.portfolio} strokeWidth={3.5} strokeLinejoin="round" fill="none" />
               ))}
+            {picked !== undefined && (
+              <>
+                <Line x1={x(picked)} x2={x(picked)} y1={4} y2={HEIGHT - 4} stroke={theme.text} strokeWidth={1.5} />
+                {visible.map((l) => (
+                  <Circle key={l.key} cx={x(picked)} cy={y(l.points[picked].value)} r={5} fill={color[l.key]} stroke={theme.backgroundElement} strokeWidth={2} />
+                ))}
+              </>
+            )}
           </Svg>
         )}
       </View>
+      </GestureDetector>
       <View style={styles.axis}>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {shortMonth(c.start)}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        {picked !== undefined && c.lines[0] && <ThemedText type="smallBold">{formatMonth(c.lines[0].points[picked].month)}</ThemedText>}
+        <ThemedText type="caption" themeColor="textSecondary">
           Bugün
         </ThemedText>
       </View>
@@ -129,11 +146,11 @@ export function CompareCard() {
               style={[styles.row, off && styles.off]}>
               <View style={[styles.swatch, { backgroundColor: off ? theme.border : color[l.key] }]} />
               <ThemedText style={[styles.rowLabel, l.key === 'portfolio' && styles.bold]}>{COMPARE_LABELS[l.key]}</ThemedText>
-              <Pct ratio={l.real} size={16} />
+              <Pct ratio={realAt(l)} size={16} />
             </Pressable>
           );
         })}
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Gizlemek için satıra dokun.
         </ThemedText>
       </View>
@@ -153,7 +170,7 @@ export function CompareCard() {
         </View>
       )}
 
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {!c.lines.some((l) => l.key === 'portfolio')
           ? 'Birikimin çizgisi için daha kısa bir dönem seç. '
           : c.excluded > 0

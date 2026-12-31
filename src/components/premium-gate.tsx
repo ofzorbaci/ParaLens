@@ -52,7 +52,7 @@ export function PremiumGate({ feature, pitch, children }: { feature: PremiumFeat
           <ThemedText style={[styles.badgeText, { color: theme.infoText }]}>PREMIUM</ThemedText>
         </View>
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {pitch}
       </ThemedText>
       <Button title="Premium’u keşfet" kind="secondary" onPress={() => openPaywall(feature)} />

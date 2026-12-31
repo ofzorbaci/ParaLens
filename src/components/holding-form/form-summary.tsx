@@ -38,7 +38,7 @@ export function FormSummary({ preview, tlDeposit, netRate, warnings, showWarning
             <Pct ratio={preview.real} size={28} />
           </View>
           {netRate !== undefined && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               Yıllık net faiz {formatRate(netRate)}
             </ThemedText>
           )}
@@ -47,7 +47,7 @@ export function FormSummary({ preview, tlDeposit, netRate, warnings, showWarning
 
       <View style={styles.lock}>
         <Icon name={{ ios: 'lock', android: 'lock', web: 'lock' }} size={16} color={theme.textSecondary} />
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Verilerin yalnızca telefonunda saklanır
         </ThemedText>
       </View>

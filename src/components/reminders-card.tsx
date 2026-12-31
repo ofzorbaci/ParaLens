@@ -34,7 +34,7 @@ export function RemindersCard() {
     <View style={styles.row}>
       <View style={styles.flex}>
         <ThemedText type="smallBold">{title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {detail}
         </ThemedText>
       </View>
@@ -69,7 +69,7 @@ export function RemindersCard() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <ThemedText type="smallBold">Mevduat vadem dolarken</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Vadeden 2 gün önce 10:00’da; dokununca “Yenilesem mi?” açılır.
           </ThemedText>
         </View>
@@ -82,7 +82,7 @@ export function RemindersCard() {
         />
       </View>
       {Platform.OS === 'web' ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Bildirimler yalnızca telefonda çalışır.
         </ThemedText>
       ) : (
@@ -105,7 +105,7 @@ export function RemindersCard() {
           {status}
         </ThemedText>
       )}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bildirimde rakam yazmaz.
       </ThemedText>
     </Card>

@@ -42,7 +42,7 @@ export function GoalsCard() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <ThemedText type="smallBold">Reel getirim eksiye düşerse haber ver</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Durum değişince bir kez bildirim gelir.
           </ThemedText>
         </View>
@@ -57,13 +57,13 @@ export function GoalsCard() {
       <ThemedText type="smallBold">Hedef: bugünün lirasıyla</ThemedText>
       {goal ? (
         <View style={styles.goal}>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {formatDate(goal.setAt)} fiyatlarıyla {formatTL(goal.amount)}; enflasyonla birlikte büyür.
           </ThemedText>
           <Button title="Hedefi kaldır" kind="secondary" compact onPress={() => setGoal(undefined)} />
         </View>
       ) : (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Birikimin bu alım gücüne ulaşınca haber veririz.
         </ThemedText>
       )}

@@ -126,7 +126,7 @@ export function TxRow({ t, accounts }: { t: Transaction; accounts: Map<string, A
         <ThemedText style={styles.rowTitle} numberOfLines={1}>
           {title}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+        <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
           {transfer ? 'Transfer' : c.name} · {from?.name ?? '—'} · {formatDate(t.date)}
         </ThemedText>
       </View>

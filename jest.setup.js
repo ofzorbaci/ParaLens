@@ -1,4 +1,7 @@
 // Screen tests (jest-expo). Native modules the components touch are mocked here.
+require('react-native-gesture-handler/jestSetup');
+// Gesture handler asks for the native UI runtime, which a test does not have.
+jest.mock('react-native-worklets', () => ({ ...jest.requireActual('react-native-worklets'), getUIRuntimeHolder: undefined }));
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),

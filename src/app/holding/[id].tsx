@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useMasked } from '@/hooks/use-masked';
 import { holdingTitle } from '@/components/holding-card';
 import { HoldingSource } from '@/components/source-line';
+import { RaceBar } from '@/components/return-bars';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Disclaimer, Field, IconButton, Pct, Row, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -60,7 +61,7 @@ export default function HoldingDetailScreen() {
       {header(holdingTitle(h))}
 
       <Card style={losing ? { borderColor: theme.negativeBorder } : undefined}>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {KIND_LABELS[h.kind]} · {formatLongDate(h.buyDate)}
         </ThemedText>
         <View style={styles.big}>
@@ -74,12 +75,12 @@ export default function HoldingDetailScreen() {
               : `Bugünün parasıyla ${formatTL(-a.realGain)} alım gücü kaybı.`}
           </ThemedText>
         )}
+        {a.nominal !== undefined && <RaceBar nominal={a.nominal} inflation={a.inflation.factor - 1} label="Nominal getiri" />}
         <View style={[styles.divider, { backgroundColor: theme.border }]} />
         <Row label="Yatırdığın" value={formatTL(a.cost)} />
         <Row label="Bugünkü değeri" value={a.value === undefined ? '—' : formatTL(a.value)} strong />
         {!!a.income && <Row label="Aldığın net temettü" value={formatTL(a.income)} />}
-        <Row label="Nominal getiri" value={a.nominal === undefined ? '—' : formatPct(a.nominal)} />
-        <Row label="Dönem enflasyonu" value={formatPct(a.inflation.factor - 1)} />
+        {a.nominal === undefined && <Row label="Dönem enflasyonu" value={formatPct(a.inflation.factor - 1)} />}
         <Row label="Korunmak için gereken" value={formatTL(a.breakEven)} />
         <Pressable accessibilityRole="link" onPress={() => router.push('/method')}>
           <ThemedText type="small" style={{ color: theme.accent }}>
@@ -87,13 +88,13 @@ export default function HoldingDetailScreen() {
           </ThemedText>
         </Pressable>
         {settings.inflationSource === 'tuik' && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             TÜFE: {formatMonth(a.inflation.fromMonth)} → {formatMonth(a.inflation.toMonth)}
             {a.inflation.complete ? '' : ' (son açıklanan ay)'}
           </ThemedText>
         )}
         {(isLivePriced(h.kind) || !manual) && unitPrice(h, prices) !== undefined && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Güncel{' '}
             {h.kind === 'gold'
               ? h.goldType && h.goldType !== 'gram'
@@ -108,7 +109,7 @@ export default function HoldingDetailScreen() {
         )}
         <HoldingSource holding={h} />
         {h.kind === 'gold' && h.goldType && h.goldType !== 'gram' && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             İçindeki saf altından hesaplanır; kuyumcu fiyatına işçilik eklenir.
           </ThemedText>
         )}
@@ -127,7 +128,7 @@ export default function HoldingDetailScreen() {
         <Card>
           <ThemedText style={styles.cardTitle}>Güncel fiyatı güncelle</ThemedText>
           {(usdKind ? h.currentPriceUsd : h.currentPrice) !== undefined && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               Şu an {usdKind ? formatMoney(h.currentPriceUsd!, '$', true) : formatTL(h.currentPrice!, true)}
               {h.priceUpdatedAt ? ` · ${formatDate(h.priceUpdatedAt.slice(0, 10))} tarihinde girildi` : ''}
             </ThemedText>

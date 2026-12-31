@@ -69,13 +69,13 @@ export default function AnalysisScreen() {
               {formatTL(t.expense)}
             </ThemedText>
             {premium && change(t.expense, before.expense) !== undefined && (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 önceki dönemin aynı günlerine göre {formatPct(change(t.expense, before.expense)!)}
               </ThemedText>
             )}
           </View>
         </View>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {t.count} işlem · net {formatTL(t.income - t.expense)} · transferler sayılmaz
         </ThemedText>
       </Card>
@@ -177,7 +177,7 @@ function Breakdown({ title, rows, empty, accounts }: { title: string; rows: Brea
               <View style={[styles.track, { backgroundColor: theme.border }]}>
                 <View style={[styles.fill, { backgroundColor: accounts ? theme.accent : r.color, width: `${Math.max(2, r.share * 100)}%` }]} />
               </View>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 %{(r.share * 100).toFixed(1).replace('.', ',')} · {r.count} işlem
               </ThemedText>
             </View>
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 32, fontWeight: 800, flex: 1 },
   cardTitle: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
   pair: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  total: { fontSize: 24, lineHeight: 30, fontWeight: 800 },
+  total: { fontSize: 24, lineHeight: 30, fontWeight: 700 },
   week: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, alignItems: 'center', textAlign: 'center', padding: 2 },
   heat: { width: '100%', maxWidth: 52, aspectRatio: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },

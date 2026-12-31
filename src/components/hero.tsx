@@ -1,22 +1,29 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Dial } from '@/components/dial';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Brand, Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPct, formatTL } from '@/lib/format';
+import { gaugeRange } from '@/lib/gauge';
+import { tick } from '@/lib/haptics';
 import type { PortfolioAnalysis } from '@/lib/returns';
 import { STALE_DAYS } from '@/lib/stale';
 
 function verdict(real: number): string {
   if (real >= 0.05) return 'Enflasyonun açık ara önündesin.';
-  if (real >= 0) return 'Enflasyonun önündesin, ama kıl payı.';
+  if (real >= 0) return 'Enflasyonun kıl payı önündesin.';
   if (real > -0.05) return 'Enflasyonun az gerisindesin.';
-  return 'Birikimin enflasyon karşısında eriyor.';
+  return 'Enflasyon birikimini eritiyor.';
 }
 
-/** Navy headline card: real return, the verdict, and the three numbers behind it. */
+/**
+ * Navy headline card, the lens itself: the dial shows the real return against inflation, and the
+ * switch under it shows what the account claims before inflation is taken off.
+ */
 export function HeroCard({
   total,
   inflationLabel,
@@ -34,20 +41,37 @@ export function HeroCard({
 }) {
   const theme = useTheme();
   const gain = total.realGain;
+  const [real, setReal] = useState(true);
+  const look = (toReal: boolean) => {
+    if (toReal === real) return;
+    tick();
+    setReal(toReal);
+  };
   useMasked();
   return (
     <View style={[styles.card, { backgroundColor: theme.hero }]}>
-      <ThemedText style={[styles.label, { color: theme.heroMuted }]}>Birikimin enflasyona karşı</ThemedText>
-      <View style={styles.bigRow}>
-        <ThemedText style={[styles.big, { color: theme.heroText }]}>{formatPct(total.real)}</ThemedText>
-        <ThemedText style={[styles.unit, { color: theme.heroAccent }]}>reel getiri</ThemedText>
-      </View>
-      <ThemedText style={[styles.verdict, { color: theme.heroText }]}>{verdict(total.real)}</ThemedText>
-      {total.nominal > 0 && total.real < 0 ? (
-        <ThemedText type="small" style={{ color: theme.heroMuted }}>
-          Kâr görünüyor ama alım gücün azaldı.
+      <Dial
+        value={real ? total.real : total.nominal}
+        from={total.nominal}
+        range={gaugeRange([total.nominal, total.real])}
+        zeroLabel={real ? inflationLabel : 'Başlangıç'}
+      />
+      <View style={styles.reading} accessibilityLiveRegion="polite">
+        <ThemedText style={[styles.big, { color: theme.heroText }]} maxFontSizeMultiplier={1.3}>{formatPct(real ? total.real : total.nominal)}</ThemedText>
+        <ThemedText style={[styles.verdict, { color: theme.heroText }]}>
+          {real ? verdict(total.real) : 'Enflasyon düşülmeden.'}
         </ThemedText>
-      ) : null}
+        {/* Keeps its place while hidden, so the switch below does not move under the finger. */}
+        {total.nominal > 0 && total.real < 0 ? (
+          <ThemedText type="small" style={{ color: theme.heroMuted, textAlign: 'center', opacity: real ? 1 : 0 }}>
+            Kâr görünüyor ama alım gücün azaldı.
+          </ThemedText>
+        ) : null}
+      </View>
+      <View style={[styles.lens, { backgroundColor: theme.heroTrack }]} accessibilityRole="radiogroup">
+        <LensOption label="Görünen" on={!real} onPress={() => look(false)} />
+        <LensOption label="Gerçek" on={real} onPress={() => look(true)} />
+      </View>
       {own && (
         <Pressable accessibilityRole="button" onPress={onOwnPress} hitSlop={6}>
           <ThemedText type="small" style={{ color: theme.heroMuted }}>
@@ -61,23 +85,35 @@ export function HeroCard({
       )}
       {stale > 0 && (
         <Pressable accessibilityRole="button" onPress={() => router.push('/prices')} hitSlop={6}>
-          <ThemedText type="small" style={{ color: '#FDBA74' }}>
-            ⚠ {stale} varlığın elle girilen fiyatı {STALE_DAYS} günden eski; skor eksik olabilir · Fiyatları güncelle ›
+          <ThemedText type="caption" style={{ color: theme.heroNegative }}>
+            ⚠ {stale} varlığın fiyatı {STALE_DAYS} günden eski · Güncelle ›
           </ThemedText>
         </Pressable>
       )}
-      <View style={[styles.divider, { backgroundColor: theme.heroMuted }]} />
       <View style={styles.stats}>
         <Stat label="Nominal" value={formatPct(total.nominal, false)} />
         <Stat label={inflationLabel} value={formatPct(total.inflation, false)} />
         <Stat label="Alım gücü" value={`${gain >= 0 ? '+' : '−'}${formatTL(Math.abs(gain))}`} />
       </View>
       <Pressable accessibilityRole="link" onPress={() => router.push('/method')} hitSlop={8}>
-        <ThemedText type="small" style={{ color: theme.heroAccent }}>
+        <ThemedText type="caption" style={{ color: theme.heroAccent }}>
           Nasıl hesaplandı? ›
         </ThemedText>
       </Pressable>
     </View>
+  );
+}
+
+function LensOption({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on }}
+      onPress={onPress}
+      style={[styles.option, on && { backgroundColor: theme.heroText }]}>
+      <ThemedText style={[styles.optionText, { color: on ? Brand.navy : theme.heroText }]}>{label}</ThemedText>
+    </Pressable>
   );
 }
 
@@ -97,13 +133,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   card: { borderRadius: 28, padding: 24, gap: Spacing.two },
-  label: { fontSize: 16 },
-  bigRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: Spacing.two },
-  big: { fontSize: 56, lineHeight: 66, fontWeight: 800, letterSpacing: -1 },
-  unit: { fontSize: 17, fontWeight: 600 },
-  verdict: { fontSize: 20, lineHeight: 27, fontWeight: 700 },
-  divider: { height: StyleSheet.hairlineWidth, opacity: 0.4, marginVertical: Spacing.two },
+  // Sits in the opening at the bottom of the dial.
+  reading: { alignItems: 'center', marginTop: -40, gap: Spacing.one },
+  big: { fontSize: 46, lineHeight: 58, fontWeight: 800, letterSpacing: -1 },
+  verdict: { fontSize: 17, lineHeight: 24, fontWeight: 600, textAlign: 'center' },
+  lens: { flexDirection: 'row', borderRadius: 14, padding: 4, marginVertical: Spacing.two },
+  option: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  optionText: { fontSize: 15, lineHeight: 20, fontWeight: 700 },
   stats: { flexDirection: 'row', gap: Spacing.two },
   stat: { flex: 1, gap: 2 },
-  statValue: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
+  statValue: { fontSize: 18, lineHeight: 24, fontWeight: 700 },
 });

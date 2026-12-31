@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   ctaText: { color: C.bg, fontSize: 17, lineHeight: 22, fontWeight: 800 },
   skip: { alignSelf: 'center', paddingVertical: 4 },
   price: { fontSize: 16, lineHeight: 22, fontWeight: 700 },
-  priceBest: { fontSize: 20, lineHeight: 26, fontWeight: 800 },
+  priceBest: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
   fine: { textAlign: 'center', fontSize: 12, lineHeight: 17 },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.four, marginTop: Spacing.two },
 });

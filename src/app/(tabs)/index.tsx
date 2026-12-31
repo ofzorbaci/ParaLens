@@ -11,9 +11,10 @@ import { QuickStart } from '@/components/quick-start';
 import { usePriceAlertWatcher } from '@/components/price-alerts-card';
 import { TrialReportCard } from '@/components/trial-report-card';
 import { openPaywall, PremiumGate, usePremium } from '@/components/premium-gate';
+import { RealBars } from '@/components/return-bars';
 import { SourcesFooter } from '@/components/source-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Choice, Disclaimer, IconButton, InfoBanner, Pct, Screen, ScreenHeader } from '@/components/ui';
+import { Button, Card, Choice, Disclaimer, IconButton, InfoBanner, Screen, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAlternatives, usePortfolio } from '@/hooks/use-portfolio';
 import { useMasked } from '@/hooks/use-masked';
@@ -93,7 +94,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
   return (
     <Screen>
       <ScreenHeader
-        eyebrow={`Başlangıçtan bu yana · ${formatMonth(todayISO().slice(0, 7))}`}
+        eyebrow={formatMonth(todayISO().slice(0, 7))}
         title="ParaLens"
         wordmark
         right={
@@ -133,7 +134,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
       {items.some((i) => i.holding.sample) && (
         <View style={[styles.sample, { backgroundColor: theme.info }]}>
           <ThemedText type="small" style={[styles.flex, { color: theme.infoText }]}>
-            Bunlar örnek verilerdir. Kendi birikimini ekleyince örnekleri silebilirsin.
+            Bunlar örnek veriler.
           </ThemedText>
           <Button title="Örnekleri sil" kind="secondary" compact onPress={removeSamples} />
         </View>
@@ -183,7 +184,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
             Bu yıl vade günlerinde ParaLens sana{' '}
             <ThemedText style={[styles.bold, { color: theme.accent }]}>{formatTL(savings)}</ThemedText> fark gösterdi.
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Her vadede en iyi ve en kötü seçenek arasındaki fark.
           </ThemedText>
         </Card>
@@ -229,17 +230,15 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
               </Pressable>
             </Link>
           </View>
-          {byKind.map((k) => (
-            <View key={k.kind} style={styles.kindRow}>
-              <ThemedText style={styles.kindLabel}>{KIND_LABELS[k.kind]}</ThemedText>
-              <Pct ratio={k.real} size={18} />
-            </View>
-          ))}
+          <RealBars rows={byKind.map((k) => ({ key: k.kind, label: KIND_LABELS[k.kind], real: k.real }))} />
+          <ThemedText type="caption" themeColor="textSecondary">
+            Ortadaki çizgi enflasyon.
+          </ThemedText>
         </Card>
       )}
 
       {total && (total.unpriced > 0 || total.incomplete) && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {total.unpriced > 0 ? `${total.unpriced} varlığın güncel fiyatı olmadığı için hesaba katılmadı. ` : ''}
           {total.incomplete && tuik ? `TÜFE ${formatMonth(lastCpi.month)} verisine kadar hesaplandı.` : ''}
         </ThemedText>
@@ -249,23 +248,21 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
         <PremiumGate feature="alternatives" pitch="Aynı parayı dolarda ya da mevduatta tutsaydın bugün ne olurdu, reel olarak karşılaştır.">
         <Card>
           <ThemedText style={styles.cardTitle}>Başka ne yapabilirdin?</ThemedText>
-          {alternatives.list.map((a) => (
-            <View key={a.key} style={styles.kindRow}>
-              <View style={styles.flex}>
-                <ThemedText style={[styles.kindLabel, a.key === 'portfolio' && styles.bold]}>{a.label}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {formatTL(a.value)}
-                </ThemedText>
-              </View>
-              <Pct ratio={a.real} size={18} />
-            </View>
-          ))}
+          <RealBars
+            rows={alternatives.list.map((a) => ({
+              key: a.key,
+              label: a.label,
+              real: a.real,
+              note: formatTL(a.value),
+              strong: a.key === 'portfolio',
+            }))}
+          />
           {alternatives.loading && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               Dolar karşılaştırması yükleniyor…
             </ThemedText>
           )}
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Aynı paralar aynı tarihlerde yatırılsaydı.
           </ThemedText>
         </Card>
@@ -295,13 +292,31 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
         />
       )}
 
-      <InfoBanner
-        title={`${formatMonth(lastCpi.month).split(' ')[0]} enflasyonu açıklandı`}
-        body={`Aylık ${formatRate(lastCpi.mom)}, yıllık ${formatRate(lastCpi.yoy)}. Politika faizi ${formatRate(policy.rate)}. Sonraki açıklama ${RELEASE_FMT.format(nextRelease)}, 10:00.${nextRate ? ` Sonraki faiz kararı ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''}`}
-      />
+      <Card>
+        <ThemedText style={styles.cardTitle}>{formatMonth(lastCpi.month).split(' ')[0]} enflasyonu</ThemedText>
+        <View style={styles.figures}>
+          <Figure label="Yıllık" value={formatRate(lastCpi.yoy)} />
+          <Figure label="Aylık" value={formatRate(lastCpi.mom)} />
+          <Figure label="Politika faizi" value={formatRate(policy.rate)} />
+        </View>
+        <ThemedText type="caption" themeColor="textSecondary">
+          Sonraki TÜFE {RELEASE_FMT.format(nextRelease)}, 10:00{nextRate ? ` · faiz kararı ${RELEASE_FMT.format(nextRate)}, 14:00` : ''}
+        </ThemedText>
+      </Card>
 
       <Disclaimer />
     </Screen>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.flex}>
+      <ThemedText style={styles.figure}>{value}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {label}
+      </ThemedText>
+    </View>
   );
 }
 
@@ -325,8 +340,8 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.one },
   cardTitle: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
   link: { fontSize: 17, fontWeight: 600 },
-  kindRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  kindLabel: { fontSize: 17 },
+  figures: { flexDirection: 'row', gap: Spacing.two },
+  figure: { fontSize: 22, lineHeight: 30, fontWeight: 800, letterSpacing: -0.5 },
   headerButtons: { flexDirection: 'row', gap: Spacing.two },
   sample: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: 16, padding: Spacing.three },
   bold: { fontWeight: 700 },

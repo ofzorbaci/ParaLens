@@ -24,7 +24,7 @@ export function OwnDepositCheck() {
   return (
     <Card>
       <ThemedText style={styles.h}>Kendi mevduatınla doğrula</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bankanın vade sonu ekranındaki “brüt faiz”, “stopaj” ve “net faiz” satırlarıyla karşılaştır; kuruşu kuruşuna
         tutmalı. Tutmuyorsa faiz oranını ya da vadeyi kontrol et.
       </ThemedText>

@@ -16,7 +16,7 @@ export function WorldInflationCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Türkiye dünyada nerede?</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Yıllık tüketici enflasyonu, Dünya Bankası’nın son yayımladığı yıl
       </ThemedText>
       {items.map((i) => {
@@ -41,7 +41,7 @@ export function WorldInflationCard() {
           </View>
         );
       })}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Kaynak: {world.source}, CC BY 4.0 · {[...new Set(world.items.map((i) => i.year))].sort().join(', ')}
       </ThemedText>
     </Card>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useScrub } from '@/hooks/use-scrub';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMonth, formatTL } from '@/lib/format';
@@ -25,7 +27,10 @@ function shortMonth(month: string): string {
 const linePath = (coords: number[][]) =>
   coords.map(([cx, cy], i) => `${i === 0 ? 'M' : 'L'}${cx.toFixed(1)},${cy.toFixed(1)}`).join(' ');
 
-/** Dashed grey: what the account shows. Solid blue: what it buys in start-month prices. */
+/**
+ * Dashed grey: what the account shows. Solid blue: what it buys in start-month prices. The shaded
+ * gap is what rising prices took. Sliding a finger along it reads any month.
+ */
 export function PowerChart({ points, visible = true }: { points: PowerPoint[]; visible?: boolean }) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -43,10 +48,24 @@ export function PowerChart({ points, visible = true }: { points: PowerPoint[]; v
 
   const first = points[0];
   const last = points[points.length - 1];
+  const { gesture, picked } = useScrub(points.length, width, PAD.x);
+  const shown = picked === undefined ? last : points[picked];
+  const gap =
+    linePath(points.map((p, i) => [x(i), y(p.nominal)])) +
+    points
+      .map((p, i) => ` L${x(i).toFixed(1)},${y(p.real).toFixed(1)}`)
+      .reverse()
+      .join('') +
+    ' Z';
 
   return (
     <View>
-      <View onLayout={onLayout} style={{ height: HEIGHT }} accessible accessibilityRole="image" accessibilityLabel={powerSummary(points)}>
+      <View style={styles.legend}>
+        <Legend color={theme.chartMuted} dashed label="Görünen değer" value={formatTL(shown.nominal)} />
+        <Legend color={theme.accent} label="Gerçek alım gücü" value={formatTL(shown.real)} />
+      </View>
+      <GestureDetector gesture={gesture}>
+      <View collapsable={false} onLayout={onLayout} style={{ height: HEIGHT }} accessible accessibilityRole="image" accessibilityLabel={powerSummary(points)}>
         {width > 0 && (
           <Svg width={width} height={HEIGHT}>
             <Line
@@ -57,30 +76,38 @@ export function PowerChart({ points, visible = true }: { points: PowerPoint[]; v
               stroke={theme.border}
               strokeDasharray="3 4"
             />
+            <Path d={gap} fill={theme.chartMuted} opacity={0.14} />
             <Path d={linePath(points.map((p, i) => [x(i), y(p.nominal)]))} stroke={theme.chartMuted} strokeWidth={3} strokeDasharray="8 7" fill="none" />
             <Circle cx={x(points.length - 1)} cy={y(last.nominal)} r={5} fill={theme.chartMuted} />
             <RealLine coords={points.map((p, i) => [x(i), y(p.real)])} color={theme.accent} visible={visible} />
             <Circle cx={x(0)} cy={y(first.nominal)} r={4} fill={theme.accent} />
+            {picked !== undefined && (
+              <>
+                <Line x1={x(picked)} x2={x(picked)} y1={4} y2={HEIGHT - 4} stroke={theme.text} strokeWidth={1.5} />
+                <Circle cx={x(picked)} cy={y(shown.nominal)} r={6} fill={theme.chartMuted} stroke={theme.backgroundElement} strokeWidth={2} />
+                <Circle cx={x(picked)} cy={y(shown.real)} r={7} fill={theme.accent} stroke={theme.backgroundElement} strokeWidth={2} />
+              </>
+            )}
           </Svg>
         )}
         <ThemedText
           type="small"
           themeColor="textSecondary"
-          style={[styles.startLabel, { top: Math.min(HEIGHT - 22, y(first.nominal) + 6) }]}>
+          style={[styles.startLabel, { top: HEIGHT - 20 }]}>
           Başlangıç {formatTL(first.nominal)}
         </ThemedText>
       </View>
+      </GestureDetector>
       <View style={styles.axis}>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {shortMonth(first.month)}
         </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type={picked === undefined ? 'small' : 'smallBold'} themeColor={picked === undefined ? 'textSecondary' : 'text'}>
+          {picked === undefined ? 'Ay ay görmek için kaydır' : formatMonth(shown.month)}
+        </ThemedText>
+        <ThemedText type="caption" themeColor="textSecondary">
           {shortMonth(last.month)}
         </ThemedText>
-      </View>
-      <View style={styles.legend}>
-        <Legend color={theme.chartMuted} dashed label="Görünen değer" />
-        <Legend color={theme.accent} label="Gerçek alım gücü" />
       </View>
     </View>
   );
@@ -121,15 +148,20 @@ function RealLine({ coords, color, visible }: { coords: number[][]; color: strin
   );
 }
 
-function Legend({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {
+function Legend({ color, label, value, dashed }: { color: string; label: string; value: string; dashed?: boolean }) {
   return (
     <View style={styles.legendItem}>
+      <View style={styles.legendLabel}>
       <View style={styles.swatchRow}>
         <View style={[styles.swatch, { backgroundColor: color, width: dashed ? 9 : 22 }]} />
         {dashed ? <View style={[styles.swatch, { backgroundColor: color, width: 9 }]} /> : null}
       </View>
       <ThemedText type="small" themeColor="textSecondary">
         {label}
+      </ThemedText>
+      </View>
+      <ThemedText style={styles.reading} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
       </ThemedText>
     </View>
   );
@@ -138,8 +170,10 @@ function Legend({ color, label, dashed }: { color: string; label: string; dashed
 const styles = StyleSheet.create({
   startLabel: { position: 'absolute', left: PAD.x + 4 },
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.one },
-  legend: { flexDirection: 'row', gap: Spacing.four, marginTop: Spacing.three, flexWrap: 'wrap' },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  legend: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.two },
+  legendItem: { flex: 1, gap: 2 },
+  legendLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  reading: { fontSize: 20, lineHeight: 27, fontWeight: 700, fontVariant: ['tabular-nums'] },
   swatchRow: { flexDirection: 'row', gap: 4 },
   swatch: { height: 4, borderRadius: 2 },
 });

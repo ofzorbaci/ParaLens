@@ -35,7 +35,7 @@ export function NetWorthCard() {
       </View>
       <Row label="Birikimler (tüm portföyler)" value={formatTL(w.savings)} />
       <Row label="Bütçe hesapları" value={formatTL(w.accounts)} />
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bugünün fiyatlarıyla; kart borcu eksi olarak düşülür.
         {w.missing.length ? ` ${w.missing.join(', ')} kur gelene kadar dahil değil.` : ''}
       </ThemedText>
@@ -46,5 +46,5 @@ export function NetWorthCard() {
 const styles = StyleSheet.create({
   title: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
   line: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
-  big: { fontSize: 28, lineHeight: 36, fontWeight: 800 },
+  big: { fontSize: 28, lineHeight: 36, fontWeight: 700 },
 });

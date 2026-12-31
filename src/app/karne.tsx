@@ -5,6 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { Appear } from '@/components/appear';
 import { MonthEndCard } from '@/components/budget/month-end-card';
 import { openPaywall, PremiumGate, usePremium } from '@/components/premium-gate';
+import { Dial } from '@/components/dial';
+import { gaugeRange } from '@/lib/gauge';
+import { RealBars } from '@/components/return-bars';
 import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Button, Card, Disclaimer, IconButton, Screen } from '@/components/ui';
@@ -66,6 +69,7 @@ export default function KarneScreen() {
         </ThemedText>
         {total && grade ? (
           <>
+            <Dial value={total.real} from={total.nominal} range={gaugeRange([total.nominal, total.real])} zeroLabel="TÜFE" />
             <View style={styles.gradeRow}>
               <Appear entrance="grow">
                 <ThemedText style={[styles.grade, { color: theme.heroAccent }]}>{grade.letter}</ThemedText>
@@ -77,14 +81,7 @@ export default function KarneScreen() {
                 </ThemedText>
               </View>
             </View>
-            {byKind.map((k) => (
-              <View key={k.kind} style={[styles.kindRow, { borderColor: 'rgba(255,255,255,0.12)' }]}>
-                <ThemedText style={[styles.kind, { color: theme.heroText }]}>{KIND_LABELS[k.kind]}</ThemedText>
-                <ThemedText style={[styles.kind, styles.bold, { color: k.real >= 0 ? theme.heroAccent : '#FDBA74' }]}>
-                  {formatPct(k.real)}
-                </ThemedText>
-              </View>
-            ))}
+            <RealBars onHero rows={byKind.map((k) => ({ key: k.kind, label: KIND_LABELS[k.kind], real: k.real }))} />
           </>
         ) : (
           <ThemedText style={[styles.verdict, { color: theme.heroText }]}>
@@ -110,7 +107,7 @@ export default function KarneScreen() {
       {total && (
         <Card>
           <ThemedText type="smallBold">Peki dolar ve altın ne yaptı?</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Aynı dönemde dolar, altın ve mevduatla kıyasla.
           </ThemedText>
           <Button
@@ -136,8 +133,5 @@ const styles = StyleSheet.create({
   gradeRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, marginVertical: Spacing.two },
   grade: { fontSize: 64, lineHeight: 72, fontWeight: 800 },
   verdict: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
-  kindRow: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, paddingTop: 8 },
-  kind: { fontSize: 16, lineHeight: 22 },
-  bold: { fontWeight: 700 },
   flex: { flex: 1 },
 });

@@ -21,7 +21,7 @@ export function HoldingSource({ holding }: { holding: Pick<Holding, 'kind' | 'na
   const usd = useStore((s) => s.priceBook.usd);
   if (close) {
     return (
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Fiyat: {close.source} · {closeLabel(close.date, todayISO())}
         {close.currency === 'USD' ? ` · ${formatMoney(close.price, '$', true)}${usd ? `, kur ${quoteLabel(usd)}` : ''}` : ''}
       </ThemedText>
@@ -29,7 +29,7 @@ export function HoldingSource({ holding }: { holding: Pick<Holding, 'kind' | 'na
   }
   if (!q) return null;
   return (
-    <ThemedText type="small" themeColor="textSecondary">
+    <ThemedText type="caption" themeColor="textSecondary">
       Fiyat: {quoteLabel(q)}
     </ThemedText>
   );
@@ -44,7 +44,7 @@ export function SourcesFooter() {
   if (book.usd) parts.push(`Kur: ${quoteLabel(book.usd)}`);
   if (book.gold) parts.push(`Altın: ${quoteLabel(book.gold)}`);
   return (
-    <ThemedText type="small" themeColor="textSecondary">
+    <ThemedText type="caption" themeColor="textSecondary">
       {parts.join(' · ')}. Kurlar günlük referans, altın anlık ons fiyatıdır.
     </ThemedText>
   );

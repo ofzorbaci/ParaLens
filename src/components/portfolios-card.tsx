@@ -30,7 +30,7 @@ export function PortfoliosCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Portföyler</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Senin, eşinin ya da çocuğunun birikimini ayrı tut. Özet ve grafikler seçili portföyü gösterir; alarm ve hedef
         hepsinin toplamına bakar.
       </ThemedText>
@@ -41,7 +41,7 @@ export function PortfoliosCard() {
               {p.name}
               {p.id === active ? ' · görüntüleniyor' : ''}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               {count(p.id)} varlık
             </ThemedText>
           </View>

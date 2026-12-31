@@ -31,6 +31,8 @@ export const Colors = {
     heroText: '#FFFFFF',
     heroMuted: '#A8B3C7',
     heroAccent: '#8EAEFF',
+    heroNegative: '#FDBA74',
+    heroTrack: '#29466F',
     chip: '#0B1F3A',
     onChip: '#FFFFFF',
     chartMuted: '#8A93A6',
@@ -53,10 +55,12 @@ export const Colors = {
     info: '#16223A',
     infoText: '#B9CBFF',
     border: '#23304A',
-    hero: '#1A2843',
+    hero: '#111E36',
     heroText: '#FFFFFF',
     heroMuted: '#A8B3C7',
     heroAccent: '#9DB8FF',
+    heroNegative: '#FDBA74',
+    heroTrack: '#2C4570',
     chip: '#E6EBF4',
     onChip: '#0A101C',
     chartMuted: '#7D879B',
@@ -93,20 +97,22 @@ export const Fonts = Platform.select({
   },
 });
 
-/** Brand type: Inter for all app text, Sora (bold) only for the ParaLens wordmark. */
+/**
+ * Brand type: Inter for app text; Sora, the logo's typeface, for the wordmark, screen titles and
+ * headline percentages (anything at weight 800). Sora has no ₺, so lira amounts stop at 700.
+ */
 export const BrandFonts = {
   400: 'Inter_400Regular',
   500: 'Inter_500Medium',
   600: 'Inter_600SemiBold',
   700: 'Inter_700Bold',
-  800: 'Inter_800ExtraBold',
   wordmark: 'Sora_700Bold',
 } as const;
 
-/** Each Inter weight is its own font file, so the family is picked from the weight. */
-export function interFor(weight: string | number | undefined): string {
+/** Each weight is its own font file, so the family is picked from the weight. */
+export function fontFor(weight: string | number | undefined): string {
   const w = Number(weight === 'bold' ? 700 : weight === 'normal' || weight === undefined ? 400 : weight);
-  if (w >= 800) return BrandFonts[800];
+  if (w >= 800) return BrandFonts.wordmark;
   if (w >= 700) return BrandFonts[700];
   if (w >= 600) return BrandFonts[600];
   if (w >= 500) return BrandFonts[500];

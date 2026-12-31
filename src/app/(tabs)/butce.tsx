@@ -90,9 +90,19 @@ export default function BudgetScreen() {
                 <ThemedText type="small" style={{ color: theme.heroMuted }}>
                   Bu ay gider
                 </ThemedText>
-                <ThemedText style={[styles.heroValue, { color: '#FDBA74' }]}>−{formatTL(month.expense)}</ThemedText>
+                <ThemedText style={[styles.heroValue, { color: theme.heroNegative }]}>−{formatTL(month.expense)}</ThemedText>
               </View>
             </View>
+            {month.income > 0 && (
+              <>
+                <View style={[styles.flow, { backgroundColor: theme.heroAccent }]}>
+                  <View style={[styles.flowFill, { backgroundColor: theme.heroNegative, width: `${Math.min(1, month.expense / month.income) * 100}%` }]} />
+                </View>
+                <ThemedText type="small" style={{ color: theme.heroMuted }}>
+                  Gelirinden harcanan: %{Math.round((month.expense / month.income) * 100)}
+                </ThemedText>
+              </>
+            )}
           </View>
 
           <PersonalInflationCard />
@@ -115,7 +125,7 @@ export default function BudgetScreen() {
                     <ThemedText style={styles.rowTitle} numberOfLines={1}>
                       {p.name}
                     </ThemedText>
-                    <ThemedText type="small" style={{ color: date < today ? theme.negative : theme.textSecondary }}>
+                    <ThemedText type="caption" style={{ color: date < today ? theme.negative : theme.textSecondary }}>
                       {date < today ? `Gecikti · ${formatDate(date)}` : date === today ? 'Bugün' : formatDate(date)} · {money(p.amount, p.currency)}
                     </ThemedText>
                   </View>
@@ -282,7 +292,7 @@ function Accounts({ accounts, balances }: { accounts: Account[]; balances: (a: A
       </View>
       {ACCOUNT_TYPES.filter((t) => accounts.some((a) => a.type === t.id)).map((t) => (
         <View key={t.id} style={styles.group}>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {t.label}
           </ThemedText>
           {accounts
@@ -306,7 +316,7 @@ function Accounts({ accounts, balances }: { accounts: Account[]; balances: (a: A
         </View>
       ))}
       {accounts.some((a) => a.currency !== 'TRY') && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Döviz hesapları toplam bakiyeye güncel kurla çevrilir.
         </ThemedText>
       )}
@@ -317,13 +327,15 @@ function Accounts({ accounts, balances }: { accounts: Account[]; balances: (a: A
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { borderRadius: 24, padding: Spacing.four, gap: Spacing.one },
-  big: { fontSize: 34, lineHeight: 42, fontWeight: 800 },
+  big: { fontSize: 34, lineHeight: 42, fontWeight: 700, fontVariant: ['tabular-nums'] },
+  flow: { height: 8, borderRadius: 4, overflow: 'hidden', marginTop: Spacing.two },
+  flowFill: { height: 8, borderRadius: 4 },
   heroRow: { flexDirection: 'row', gap: Spacing.three, marginTop: Spacing.two },
   heroValue: { fontSize: 18, fontWeight: 700 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
   cardTitle: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
   link: { fontSize: 15, fontWeight: 600 },
-  week: { fontSize: 26, lineHeight: 32, fontWeight: 800 },
+  week: { fontSize: 26, lineHeight: 32, fontWeight: 700 },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
   dueRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingVertical: 6 },

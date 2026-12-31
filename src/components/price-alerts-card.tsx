@@ -52,7 +52,7 @@ export function PriceAlertsCard() {
   return (
     <Card>
       <ThemedText style={styles.title}>Döviz ve altın alarmı</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Fiyat gelince bir kez haber verelim. Fiyatlar uygulama açıkken güncellenir.
       </ThemedText>
       <Choice options={ALERT_ASSETS} value={asset} onChange={setAsset} />

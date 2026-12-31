@@ -89,12 +89,12 @@ export function RenewForwardCard({ h }: { h: Holding }) {
   return (
     <Card>
       <ThemedText style={styles.cardTitle}>Bankaları karşılaştır</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bankaların teklif ettiği faizleri yaz; 12 ayda bugünün lirasıyla ne kazandıracağını gör.
       </ThemedText>
 
       {filledFrom && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {formatDate(filledFrom)} tarihli tekliflerin dolduruldu.
         </ThemedText>
       )}
@@ -161,13 +161,13 @@ export function RenewForwardCard({ h }: { h: Holding }) {
           lira={lira(forwardReal(average, term, withholding, cpi))}
         />
       ) : (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Ortalama mevduat faizi verisi bekleniyor.
         </ThemedText>
       )}
       {h.grossRate !== undefined && <Line label={`Şu anki faizinle (${formatRate(h.grossRate)})`} ratio={current!} lira={lira(current!)} />}
       {previous !== undefined && <Line label="Geçen vadede gerçekleşen" ratio={previous} />}
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Beklenen enflasyon {formatRate(cpi)} (TCMB anketi, {formatMonth(expectations.month)}) · {term} gün, {formatRate(withholding)} stopaj. Beklenti hesabıdır; yatırım tavsiyesi değildir.
       </ThemedText>
     </Card>
@@ -180,7 +180,7 @@ function Line({ label, detail, ratio, lira, strong }: { label: string; detail?: 
       <View style={styles.flex}>
         <ThemedText style={[styles.lineLabel, strong && styles.strong]}>{label}</ThemedText>
         {detail && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {detail}
           </ThemedText>
         )}
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   rate: { flex: 2 },
   ranking: { borderTopWidth: 1, paddingTop: Spacing.two },
   gain: { borderRadius: 14, padding: Spacing.three, gap: 2 },
-  gainAmount: { fontSize: 30, lineHeight: 38, fontWeight: 800 },
+  gainAmount: { fontSize: 30, lineHeight: 38, fontWeight: 700 },
   option: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: 6 },
   lineLabel: { fontSize: 16, lineHeight: 22 },
   strong: { fontWeight: 700 },

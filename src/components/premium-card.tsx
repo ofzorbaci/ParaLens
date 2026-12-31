@@ -47,7 +47,7 @@ export function PremiumCard() {
   return (
     <Card style={premium.active ? { borderColor: theme.accent } : undefined}>
       <ThemedText style={styles.title}>ParaLens Premium</ThemedText>
-      <ThemedText type="small" style={{ color: premium.active ? theme.accent : theme.textSecondary }}>
+      <ThemedText type="caption" style={{ color: premium.active ? theme.accent : theme.textSecondary }}>
         {line}
       </ThemedText>
       {!premium.active && (
@@ -70,7 +70,7 @@ export function PremiumCard() {
       )}
       {CAN_SIMULATE_PREMIUM && (
         <View style={styles.row}>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.flex}>
             Geliştirici: Premium’u simüle et (mağaza sürümünde görünmez)
           </ThemedText>
           <Switch value={devPremium} onValueChange={setDevPremium} trackColor={{ true: theme.accent, false: theme.border }} />

@@ -30,7 +30,7 @@ export default function ToolsScreen() {
           <Button title="TÜFE karnem" onPress={() => router.push('/karne')} />
           <Button title="Hızlı reel getiri hesabı" kind="secondary" onPress={() => router.push('/tools/calculator')} />
         </View>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Her ay TÜFE açıklanınca güncellenir.
         </ThemedText>
       </Card>

@@ -115,7 +115,7 @@ export default function StatementScreen() {
             }}
           />
         ) : (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Hareketler “Nakit” hesabına yazılır.
           </ThemedText>
         )}
@@ -136,7 +136,7 @@ export default function StatementScreen() {
 
       <Card>
         <ThemedText type="smallBold">2. Bankandan indirdiğin dosyayı seç</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Bankanın uygulamasından hesap hareketlerini ya da kart ekstresini PDF, Excel veya CSV indir. Kaydetmeden önce hepsini görürsün.
         </ThemedText>
         <Button title={file ? 'Başka dosya seç' : 'PDF, Excel ya da CSV seç'} onPress={() => void pick()} disabled={busy} />
@@ -151,7 +151,7 @@ export default function StatementScreen() {
       {rows && rows.length > 0 && (
         <Card>
           <ThemedText type="smallBold">3. Kontrol et</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {file?.name} · {fresh.length} yeni hareket{rows.length > fresh.length ? `, ${rows.length - fresh.length} tanesi zaten kayıtlı, atlanacak` : ''}.
           </ThemedText>
           {fresh.slice(0, 40).map((r) => {
@@ -163,7 +163,7 @@ export default function StatementScreen() {
                   <ThemedText numberOfLines={1} style={styles.rowTitle}>
                     {r.description || c.name}
                   </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText type="caption" themeColor="textSecondary">
                     {formatDate(r.date)} · {c.name}
                   </ThemedText>
                 </View>
@@ -175,7 +175,7 @@ export default function StatementScreen() {
             );
           })}
           {fresh.length > 40 && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               ve {fresh.length - 40} hareket daha
             </ThemedText>
           )}

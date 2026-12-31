@@ -36,7 +36,7 @@ export function SecurityCard() {
     <View style={styles.row}>
       <View style={styles.flex}>
         <ThemedText type="smallBold">{title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {detail}
         </ThemedText>
       </View>

@@ -58,13 +58,13 @@ export default function PricesScreen() {
         <IconButton name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Geri" onPress={close} />
         <ThemedText style={styles.title}>Fiyatları güncelle</ThemedText>
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Bu varlıkların fiyatı otomatik gelmiyor. “Fiyata bak” ile bak, buraya yaz, hepsini birlikte kaydet.
       </ThemedText>
 
       {list.length === 0 && (
         <Card>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Elle fiyat girilen bir varlığın yok; hepsinin fiyatı otomatik geliyor.
           </ThemedText>
         </Card>
@@ -83,7 +83,7 @@ export default function PricesScreen() {
                 <ThemedText type="smallBold" numberOfLines={1}>
                   {holdingTitle(h)}
                 </ThemedText>
-                <ThemedText type="small" style={stale ? { color: theme.negative } : undefined} themeColor="textSecondary">
+                <ThemedText type="caption" style={stale ? { color: theme.negative } : undefined} themeColor="textSecondary">
                   {KIND_LABELS[h.kind]} ·{' '}
                   {current !== undefined
                     ? `${usd ? formatMoney(current, '$', true) : formatTL(current, true)} · ${label ?? 'tarih yok'}`

@@ -30,13 +30,13 @@ export function MonthEndCard() {
         <>
           <Row label="Senin enflasyonun" value={formatRate(p.rate)} strong />
           <Row label="TÜFE" value={formatRate(p.official)} />
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Bu oranı en çok {p.rows[0].label.toLocaleLowerCase('tr-TR')} yükseltiyor ({p.rows[0].contribution.toFixed(1).replace('.', ',')} puan).
             {p.source === 'questions' ? ' 5 soruluk tahmin.' : ''}
           </ThemedText>
         </>
       ) : (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Bütçe’ye bir ay harcama yaz, burada görelim.
         </ThemedText>
       )}
@@ -44,12 +44,12 @@ export function MonthEndCard() {
         <>
           <Row label={`Maaşın (${formatMonth(salary.latestMonth)})`} value={formatTL(salary.latest)} />
           <Row label={`${formatMonth(salary.baseMonth)} fiyatlarıyla`} value={formatTL(salary.latestInBasePrices)} />
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {formatMonth(salary.baseMonth)} maaşına ({formatTL(salary.base)}) göre alım gücün <Pct ratio={salary.real} size={13} />
           </ThemedText>
         </>
       ) : (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Maaşını “Maaş” geliri olarak yaz; alım gücü burada görünür.
         </ThemedText>
       )}

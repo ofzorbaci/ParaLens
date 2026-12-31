@@ -46,7 +46,7 @@ export default function CalculatorScreen() {
         <IconButton name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} label="Geri" onPress={() => router.back()} />
         <View style={styles.flex}>
           <ThemedText style={styles.title}>Hızlı hesap</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Kaydetmeden tek bir yatırımın reel getirisini gör.
           </ThemedText>
         </View>
@@ -72,7 +72,7 @@ export default function CalculatorScreen() {
             <Pct ratio={result.real} size={28} />
           </View>
           {!result.complete && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               TÜFE {formatMonth(index.last)} verisine kadar hesaplandı.
             </ThemedText>
           )}

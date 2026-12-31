@@ -99,7 +99,7 @@ export default function ImportScreen() {
 
       <Card>
         <ThemedText type="smallBold">Dosyanı seç</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Kendi Excel tablon, aracı kurumunun Excel/CSV dosyası ya da PDF ekstresi olabilir. Satışlar alışlardan düşülür, temettüler atlanır.
         </ThemedText>
         <Button title="Excel, CSV ya da PDF seç" onPress={pick} disabled={busy} />
@@ -119,17 +119,17 @@ export default function ImportScreen() {
       {rows && rows.length > 0 && (
         <Card>
           <ThemedText type="smallBold">Kontrol et</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             {file} · {valid.length} yeni varlık{invalid.length ? `, ${invalid.length} satır okunamadı` : ''}. Onaylamadan
             hiçbir kayıt yazılmaz.
           </ThemedText>
           {(checked?.replace.length ?? 0) > 0 && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               Uygulamadaki {checked!.replace.length} ayrı satır tek satırda birleşecek.
             </ThemedText>
           )}
           {already > 0 && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               {already} varlık zaten ekli; tekrar eklenmeyecek.
             </ThemedText>
           )}
@@ -141,7 +141,7 @@ export default function ImportScreen() {
                 <ThemedText type="smallBold">
                   {h.name} · {KIND_LABELS[h.kind]}
                 </ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="caption" themeColor="textSecondary">
                   {formatDate(h.buyDate)} · {h.kind === 'deposit' ? formatTL(h.unitCost) : `${h.quantity} × ${formatTL(h.unitCost, true)}`}
                   {h.grossRate !== undefined ? ` · brüt %${h.grossRate}` : ''}
                 </ThemedText>
@@ -154,7 +154,7 @@ export default function ImportScreen() {
             );
           })}
           {routine > 0 && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="caption" themeColor="textSecondary">
               {routine} satış ve alış eşleştirildi.
             </ThemedText>
           )}
@@ -185,7 +185,7 @@ export default function ImportScreen() {
       )}
 
       <Card>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Tablon yoksa: şablonu indir, her varlığı bir satıra yaz, sonra yukarıdan seç.
         </ThemedText>
         <Button title="Excel şablonunu indir" kind="secondary" onPress={() => shareWorkbook(templateWorkbook(), 'paralens-sablon.xlsx')} />

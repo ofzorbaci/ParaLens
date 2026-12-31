@@ -17,7 +17,7 @@ export function DataCard() {
   return (
     <Card>
       <ThemedText type="smallBold">Verilerim</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Verin senin: Excel’e aktar ya da Excel’den ekle.
       </ThemedText>
       <Button
@@ -31,7 +31,7 @@ export function DataCard() {
         Veriler yalnızca bu telefonda. Silersen kalıcı olarak gider; şifreli yedek dosyaların ve aboneliğin kalır.
       </ThemedText>
       {done ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Tüm verilerin silindi.
         </ThemedText>
       ) : (

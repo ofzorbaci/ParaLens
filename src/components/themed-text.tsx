@@ -1,18 +1,18 @@
 import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { Fonts, interFor, ThemeColor } from '@/constants/theme';
+import { Fonts, fontFor, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: 'default' | 'title' | 'small' | 'smallBold' | 'caption' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
   themeColor?: ThemeColor;
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
   const flat: TextStyle = StyleSheet.flatten([styles[type], style]) ?? {};
-  // Inter ships one file per weight; naming the file keeps Android from faking bold.
-  const font = flat.fontFamily ? null : { fontFamily: interFor(flat.fontWeight), fontWeight: 'normal' as const };
+  // The fonts ship one file per weight; naming the file keeps Android from faking bold.
+  const font = flat.fontFamily ? null : { fontFamily: fontFor(flat.fontWeight), fontWeight: 'normal' as const };
 
   return <Text style={[{ color: theme[themeColor ?? 'text'] }, flat, font]} {...rest} />;
 }
@@ -21,6 +21,12 @@ const styles = StyleSheet.create({
   small: {
     fontSize: 14,
     lineHeight: 20,
+    fontWeight: 500,
+  },
+  /** Sources, dates and notes: there when looked for, quiet otherwise. */
+  caption: {
+    fontSize: 12,
+    lineHeight: 17,
     fontWeight: 500,
   },
   smallBold: {

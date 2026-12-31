@@ -3,7 +3,6 @@ import {
   Inter_500Medium,
   Inter_600SemiBold,
   Inter_700Bold,
-  Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { Sora_700Bold } from '@expo-google-fonts/sora';
 import { useFonts } from 'expo-font';
@@ -11,6 +10,7 @@ import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-rout
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { Linking, useColorScheme, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppLock } from '@/components/app-lock';
 import { ThemedText } from '@/components/themed-text';
@@ -47,7 +47,6 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    Inter_800ExtraBold,
     Sora_700Bold,
   });
   const [dataLoaded, setDataLoaded] = useState(false);
@@ -67,6 +66,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AppLock>
       <Stack>
@@ -92,5 +92,6 @@ export default function RootLayout() {
       </Stack>
       </AppLock>
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

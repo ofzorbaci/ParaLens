@@ -98,7 +98,7 @@ export default function PaymentsScreen() {
                 Üyeliklerin ayda
               </ThemedText>
               <ThemedText style={styles.big}>{formatTL(subsMonthly)}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 Yılda {formatTL(subsMonthly * 12)} · {subs.length} üyelik
               </ThemedText>
             </Card>
@@ -117,7 +117,7 @@ export default function PaymentsScreen() {
           <View style={styles.row}>
             <View style={styles.flex}>
               <ThemedText type="smallBold">Ödeme gününde hatırlat{premium ? '' : ' · Premium'}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="caption" themeColor="textSecondary">
                 Her planlı ödemenin günü sabah 10:00’da bildirim.
               </ThemedText>
             </View>
@@ -133,7 +133,7 @@ function Empty({ title, body, action, onPress }: { title: string; body: string; 
   return (
     <Card>
       <ThemedText style={styles.cardTitle}>{title}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         {body}
       </ThemedText>
       <Button title={action} onPress={onPress} />
@@ -159,7 +159,7 @@ function PlannedRow({ p, today }: { p: Planned; today: string }) {
           <ThemedText style={styles.rowTitle} numberOfLines={1}>
             {p.name}
           </ThemedText>
-          <ThemedText type="small" style={{ color: late ? theme.negative : theme.textSecondary }}>
+          <ThemedText type="caption" style={{ color: late ? theme.negative : theme.textSecondary }}>
             {late ? 'Gecikti · ' : p.dueDate === today ? 'Bugün · ' : ''}
             {formatDate(p.dueDate)} · {REPEAT_LABEL[p.repeat]}
           </ThemedText>
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   title: { fontSize: 26, lineHeight: 32, fontWeight: 800, flex: 1 },
   cardTitle: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
-  big: { fontSize: 30, lineHeight: 36, fontWeight: 800 },
+  big: { fontSize: 30, lineHeight: 36, fontWeight: 700 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   rowTitle: { fontSize: 16, fontWeight: 600 },
   planned: { gap: Spacing.two, paddingVertical: Spacing.two },

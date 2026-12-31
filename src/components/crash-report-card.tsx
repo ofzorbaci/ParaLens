@@ -23,7 +23,7 @@ export function CrashReportCard() {
   return (
     <Card>
       <ThemedText type="smallBold">ParaLens geçen sefer bir hatayla karşılaştı</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Hata raporunu e-postayla gönderirsen düzeltmemize yardım edersin. Raporda tutar ya da varlık bilgisi yok; göndermeden
         önce e-postada ne yazdığını görebilirsin.
       </ThemedText>

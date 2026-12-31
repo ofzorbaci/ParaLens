@@ -47,7 +47,7 @@ export default function ProfileScreen() {
 
       <PremiumCard />
 
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="caption" themeColor="textSecondary">
         Ölçü, alarm ve hatırlatmalar Araçlar sekmesinde.
       </ThemedText>
 
@@ -57,7 +57,7 @@ export default function ProfileScreen() {
 
       <Card>
         <ThemedText style={styles.cardTitle}>Destek</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Yanlış bir rakam mı gördün? Bize yaz; tutarların eklenmez.
         </ThemedText>
         <Button
@@ -105,7 +105,7 @@ export default function ProfileScreen() {
             <View key={key}>
               <Row label={label} value={q ? formatTL(q.value, true) : '—'} />
               {q && (
-                <ThemedText type="small" themeColor="textSecondary" style={styles.source}>
+                <ThemedText type="caption" themeColor="textSecondary" style={styles.source}>
                   {quoteLabel(q)}
                   {q.asOf ? ` · ${formatDate(q.asOf)} kuru` : ''}
                 </ThemedText>
@@ -114,7 +114,7 @@ export default function ProfileScreen() {
           );
         })}
         {priceError && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="caption" themeColor="textSecondary">
             Bazı fiyatlar alınamadı: {priceError}
           </ThemedText>
         )}
@@ -139,14 +139,14 @@ export default function ProfileScreen() {
                 : `${t.maxDays} güne kadar`;
           return <Row key={label} label={label} value={formatRate(t.rate)} />;
         })}
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {formatDate(feed.withholding.validUntil)} tarihine kadar geçerli.
         </ThemedText>
       </Card>
 
       <Card>
         <ThemedText style={styles.cardTitle}>Nasıl hesaplıyoruz?</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Her rakamın formülü, kaynağı ve veri tarihi tek ekranda.
         </ThemedText>
         <Button title="Hesap yöntemini gör" kind="secondary" onPress={() => router.push('/method')} />
@@ -154,7 +154,7 @@ export default function ProfileScreen() {
 
       <Card>
         <ThemedText style={styles.cardTitle}>ParaLens’i kim yaptı?</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           ParaLens’i Serbest Piyasa Analiz’den Ömer Faruk Zorbacı yaptı. Soru ve önerilerin için “Hata bildir”.
         </ThemedText>
         <Button
@@ -167,7 +167,7 @@ export default function ProfileScreen() {
 
       <Card>
         <ThemedText style={styles.cardTitle}>Gizlilik</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           Verilerin yalnızca bu telefonda; hesap yok.
         </ThemedText>
         <Button title="Verin nerede? Kanıtını gör" kind="secondary" onPress={() => router.push('/privacy-proof')} />
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
 
       <Card>
         <ThemedText style={styles.cardTitle}>Yasal</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           ParaLens bir hesaplama aracıdır; yatırım tavsiyesi vermez. Geçmiş, geleceği garanti etmez.
         </ThemedText>
         {!!legal.termsUrl && (
