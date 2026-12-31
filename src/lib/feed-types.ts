@@ -32,7 +32,12 @@ export type Feed = {
     next12m: { market: number; realSector: number; household: number };
     source: string;
   };
-  withholding: { tiers: WithholdingTier[]; validUntil: string; source: string };
+  /**
+   * Deposit withholding rates. The decision that set them has no end date, so `checkedAt` is the day
+   * they were last read against the Resmî Gazete (absent in older saved feeds) and `validUntil` only
+   * says when the feed job asks for the next check.
+   */
+  withholding: { tiers: WithholdingTier[]; checkedAt?: string; validUntil: string; source: string };
   /** month-end USD/TRY (ECB) and monthly average gold, USD per troy ounce (World Bank), oldest first */
   markets?: {
     usdTry: { month: string; value: number }[];

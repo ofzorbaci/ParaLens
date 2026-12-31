@@ -42,10 +42,13 @@ export function checkExpectations(e: Feed['expectations'], today: string): void 
   }
 }
 
-/** Reminder for the one thing no source publishes in machine-readable form. */
+/**
+ * Reminder for the one thing no source publishes in machine-readable form. The rates themselves have
+ * no end date; `validUntil` is the day by which they must be read against the Resmî Gazete again.
+ */
 export function withholdingWarning(validUntil: string, today: string): string | undefined {
   const days = Math.round((Date.parse(validUntil) - Date.parse(today)) / 86_400_000);
-  if (days < 0) return `Stopaj oranlarının geçerlilik süresi ${validUntil} tarihinde doldu; feed/withholding.json güncellenmeli`;
-  if (days <= 30) return `Stopaj oranlarının süresi ${days} gün sonra (${validUntil}) doluyor; yeni Cumhurbaşkanı Kararı kontrol edilmeli`;
+  if (days < 0) return `Stopaj oranlarının kontrol süresi ${validUntil} tarihinde doldu; Resmî Gazete’ye bakıp feed/withholding.json güncellenmeli`;
+  if (days <= 30) return `Stopaj oranlarının kontrol süresi ${days} gün sonra (${validUntil}) doluyor; yeni Cumhurbaşkanı Kararı var mı bakılmalı`;
   return undefined;
 }

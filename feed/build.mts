@@ -315,7 +315,7 @@ const offer = offerFile && { lifetimeSeatsLeft: typeof offerFile.lifetimeSeatsLe
 
 const withholding = JSON.parse(readFileSync(WITHHOLDING, 'utf8')) as Feed['withholding'];
 const warning = withholdingWarning(withholding.validUntil, today);
-// The 30 days before the rates' end date are a reminder: a warning on the run, no failure and no
+// The 30 days before the rates' next check are a reminder: a warning on the run, no failure and no
 // e-mail on every run. Once the date has passed without an update the job fails as a source error.
 if (warning && withholding.validUntil < today) errors.push(`Stopaj: ${warning}`);
 else if (warning) console.log(`::warning title=Stopaj::${warning}`);

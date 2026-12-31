@@ -87,7 +87,8 @@ export default function MethodScreen() {
           />
         ))}
         <ThemedText type="small" themeColor="textSecondary">
-          {formatDate(feed.withholding.validUntil)} tarihine kadar geçerli · {feed.withholding.source}
+          {feed.withholding.checkedAt ? `${formatDate(feed.withholding.checkedAt)} itibarıyla yürürlükte · ` : ''}
+          {feed.withholding.source}
         </ThemedText>
       </Card>
 

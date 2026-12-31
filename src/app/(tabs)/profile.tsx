@@ -139,9 +139,11 @@ export default function ProfileScreen() {
                 : `${t.maxDays} güne kadar`;
           return <Row key={label} label={label} value={formatRate(t.rate)} />;
         })}
-        <ThemedText type="caption" themeColor="textSecondary">
-          {formatDate(feed.withholding.validUntil)} tarihine kadar geçerli.
-        </ThemedText>
+        {feed.withholding.checkedAt && (
+          <ThemedText type="caption" themeColor="textSecondary">
+            {formatDate(feed.withholding.checkedAt)} itibarıyla yürürlükte.
+          </ThemedText>
+        )}
       </Card>
 
       <Card>
