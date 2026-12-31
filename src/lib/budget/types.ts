@@ -63,6 +63,10 @@ export type Planned = {
 export type BudgetPrefs = {
   /** weekly spending limit, minor TRY */
   weeklyLimit?: number;
+  /** what the user plans to spend in a month, minor TRY; without it the month's income counts */
+  monthlyBudget?: number;
+  /** monthly limit per expense category id, minor TRY */
+  categoryLimits?: Record<string, number>;
   /** Premium: remind on due dates */
   remindPayments?: boolean;
 };

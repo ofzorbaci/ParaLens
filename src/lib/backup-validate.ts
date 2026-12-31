@@ -3,6 +3,7 @@
 // every launch. Entries that would crash a screen are dropped; bad optional fields are removed.
 
 import type { Account, BudgetData, BudgetPrefs, Planned, Transaction } from './budget/types';
+import { category } from './budget/categories';
 import { isRealDate } from './format';
 import type { Basket } from './basket';
 import { ALERT_ASSETS, type PriceAlert } from './price-alerts';
@@ -119,6 +120,11 @@ export function cleanBudget(raw: unknown): BudgetData | undefined {
   const p = isObj(raw.prefs) ? raw.prefs : {};
   const prefs: BudgetPrefs = {};
   if (isNum(p.weeklyLimit) && p.weeklyLimit > 0) prefs.weeklyLimit = p.weeklyLimit;
+  if (isNum(p.monthlyBudget) && p.monthlyBudget > 0) prefs.monthlyBudget = p.monthlyBudget;
+  if (isObj(p.categoryLimits)) {
+    const limits = Object.entries(p.categoryLimits).filter((e): e is [string, number] => category(e[0]).id === e[0] && isNum(e[1]) && e[1] > 0);
+    if (limits.length > 0) prefs.categoryLimits = Object.fromEntries(limits);
+  }
   if (typeof p.remindPayments === 'boolean') prefs.remindPayments = p.remindPayments;
   return { accounts, transactions, planned, prefs };
 }

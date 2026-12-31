@@ -84,6 +84,7 @@ export default function RootLayout() {
         <Stack.Screen name="budget/account" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="budget/payment" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="budget/payments" options={{ headerShown: false }} />
+        <Stack.Screen name="budget/transactions" options={{ headerShown: false }} />
         <Stack.Screen name="budget/analysis" options={{ headerShown: false }} />
         <Stack.Screen name="budget/statement" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="my-inflation" options={{ headerShown: false, presentation: 'modal' }} />

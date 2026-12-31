@@ -24,7 +24,7 @@ function shortMonth(month: string): string {
   return `${name.slice(0, 3)} ${year}`;
 }
 
-const linePath = (coords: number[][]) =>
+export const linePath = (coords: number[][]) =>
   coords.map(([cx, cy], i) => `${i === 0 ? 'M' : 'L'}${cx.toFixed(1)},${cy.toFixed(1)}`).join(' ');
 
 /**
@@ -148,7 +148,7 @@ function RealLine({ coords, color, visible }: { coords: number[][]; color: strin
   );
 }
 
-function Legend({ color, label, value, dashed }: { color: string; label: string; value: string; dashed?: boolean }) {
+export function Legend({ color, label, value, dashed }: { color: string; label: string; value: string; dashed?: boolean }) {
   return (
     <View style={styles.legendItem}>
       <View style={styles.legendLabel}>

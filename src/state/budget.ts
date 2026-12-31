@@ -137,6 +137,12 @@ export function setBudgetPrefs(patch: Partial<BudgetPrefs>) {
   commit({ prefs: { ...state.prefs, ...patch } });
 }
 
+/** Sets a category's monthly limit; undefined removes it. */
+export function setCategoryLimit(id: string, minor: number | undefined) {
+  const { [id]: _, ...rest } = state.prefs.categoryLimits ?? {};
+  setBudgetPrefs({ categoryLimits: minor ? { ...rest, [id]: minor } : rest });
+}
+
 export function savePlanned(p: Planned) {
   const exists = state.planned.some((x) => x.id === p.id);
   commit({ planned: exists ? state.planned.map((x) => (x.id === p.id ? p : x)) : [...state.planned, p] });

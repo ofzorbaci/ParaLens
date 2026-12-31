@@ -107,8 +107,8 @@ export function AccountPicker({ accounts, value, onChange, exclude }: { accounts
   );
 }
 
-/** One transaction in a list: category icon, name, account and date, signed amount. Tapping edits it. */
-export function TxRow({ t, accounts }: { t: Transaction; accounts: Map<string, Account> }) {
+/** One transaction in a list: category icon, name, account and date (unless `dated` is off), signed amount. Tapping edits it. */
+export function TxRow({ t, accounts, dated = true }: { t: Transaction; accounts: Map<string, Account>; dated?: boolean }) {
   const theme = useTheme();
   const from = accounts.get(t.accountId);
   const to = t.toAccountId ? accounts.get(t.toAccountId) : undefined;
@@ -127,7 +127,9 @@ export function TxRow({ t, accounts }: { t: Transaction; accounts: Map<string, A
           {title}
         </ThemedText>
         <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-          {transfer ? 'Transfer' : c.name} · {from?.name ?? '—'} · {formatDate(t.date)}
+          {transfer ? 'Transfer · ' : t.note ? `${c.name} · ` : ''}
+          {from?.name ?? '—'}
+          {dated ? ` · ${formatDate(t.date)}` : ''}
         </ThemedText>
       </View>
       <ThemedText style={[styles.amount, { color: t.type === 'income' ? theme.positive : transfer ? theme.text : theme.negative }]}>
