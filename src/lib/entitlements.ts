@@ -95,8 +95,20 @@ export type Showcase = { key: 'maturity' | 'wealth' | 'general'; title: string; 
 
 /** Paywall facts that are set in the stores, repeated here only as labels. */
 export const LIFETIME_SEATS = 2000;
-export const FOUNDER_YEARLY_UNTIL = '2027-01-31';
+/** The founder yearly price runs this long from the day the app opens in the stores. */
+export const FOUNDER_DAYS = 30;
 export const YEARLY_AFTER_FOUNDER = '₺399,99';
+
+/**
+ * Whether the yearly plan is still at the founder price, and its last day. Before the launch day is
+ * published in the feed the price is open and the day unknown.
+ */
+export function founderYearly(launchedAt: string | undefined, today: string): { open: boolean; until?: string } {
+  const start = launchedAt ? Date.parse(`${launchedAt}T00:00:00Z`) : Number.NaN;
+  if (Number.isNaN(start)) return { open: true };
+  const until = new Date(start + FOUNDER_DAYS * 86_400_000).toISOString().slice(0, 10);
+  return { open: today <= until, until };
+}
 
 /**
  * One product name, "ParaLens Premium", always. The subtitle and the first features follow

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { basketRate, defaultBasket } from '../basket';
-import { canAddHolding, isLaunched, NO_PREMIUM, OFFERED_FEATURES, PREMIUM_OUTCOMES, premiumShowcase, rankOutcomes, yearlySavings } from '../entitlements';
+import { canAddHolding, founderYearly, isLaunched, NO_PREMIUM, OFFERED_FEATURES, PREMIUM_OUTCOMES, premiumShowcase, rankOutcomes, yearlySavings } from '../entitlements';
 import { premiumOpen, tasteDaysLeft } from '../taste';
 import { shouldAskForReview } from '../review';
 import { freeTrialDays, planPeriod, statusFromCustomerInfo } from '../subscription-map';
@@ -196,6 +196,17 @@ describe('the paywall in three outcomes', () => {
   it('puts what the user tapped first, else what fits their money', () => {
     expect(rankOutcomes(['personalInflation'], 'netWorth')[0].features).toContain('netWorth');
     expect(rankOutcomes(['usdReal', 'personalInflation'])[0].features).toContain('usdReal');
+  });
+});
+
+describe('founder yearly price', () => {
+  it('runs 30 days from the launch day, its last day included', () => {
+    expect(founderYearly('2027-03-01', '2027-03-31')).toEqual({ open: true, until: '2027-03-31' });
+    expect(founderYearly('2027-03-01', '2027-04-01').open).toBe(false);
+  });
+
+  it('stays open without a date before the launch', () => {
+    expect(founderYearly(undefined, '2027-02-15')).toEqual({ open: true });
   });
 });
 

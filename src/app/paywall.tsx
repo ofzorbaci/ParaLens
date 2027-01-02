@@ -9,15 +9,15 @@ import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Button, Icon, Radius, Screen } from '@/components/ui';
 import { BrandFonts, Spacing } from '@/constants/theme';
-import { FOUNDER_YEARLY_UNTIL, LIFETIME_SEATS, OFFERED_FEATURES, YEARLY_AFTER_FOUNDER, premiumShowcase, rankOutcomes, yearlySavings, type PremiumFeature } from '@/lib/entitlements';
-import { formatLongDate, groupThousands } from '@/lib/format';
+import { FOUNDER_DAYS, LIFETIME_SEATS, OFFERED_FEATURES, YEARLY_AFTER_FOUNDER, founderYearly, premiumShowcase, rankOutcomes, yearlySavings, type PremiumFeature } from '@/lib/entitlements';
+import { formatLongDate, groupThousands, todayISO } from '@/lib/format';
 import { CAN_SIMULATE_PREMIUM } from '@/lib/premium-preview';
 import { loadPlans, manageSubscriptionsUrl, purchasesAvailable, type Plan } from '@/lib/purchases';
 import { purchasePlan, restorePurchases, setDevPremium, useStore } from '@/state/store';
 
 const legal = (Constants.expoConfig?.extra?.legal ?? {}) as { termsUrl?: string; privacyUrl?: string };
 const STORE = Platform.OS === 'android' ? 'Google Play' : 'App Store';
-const PLAN_LABEL: Record<Plan['period'], string> = { yearly: 'Yıllık · Kurucu fiyatı', monthly: 'Aylık', lifetime: 'Ömür boyu' };
+const PLAN_LABEL: Record<Plan['period'], string> = { yearly: 'Yıllık', monthly: 'Aylık', lifetime: 'Ömür boyu' };
 const PER: Record<Plan['period'], string> = { yearly: ' / yıl', monthly: ' / ay', lifetime: '' };
 /** The paywall is navy in both themes, like the summary's hero card. */
 const C = {
@@ -47,6 +47,9 @@ export default function PaywallScreen() {
   const holdings = useStore((s) => s.allHoldings);
   // Real seats left from the published feed; never a made-up countdown.
   const seatsLeft = useStore((s) => s.feed.offer?.lifetimeSeatsLeft);
+  const launchedAt = useStore((s) => s.feed.offer?.launchedAt);
+  const founder = founderYearly(launchedAt, todayISO());
+  const planLabel = (p: Plan) => PLAN_LABEL[p.period] + (p.period === 'yearly' && founder.open ? ' · Kurucu fiyatı' : '');
   const showcase = premiumShowcase(holdings);
   const [plans, setPlans] = useState<Plan[]>();
   const [selected, setSelected] = useState<string>();
@@ -178,7 +181,7 @@ export default function PaywallScreen() {
                   key={p.id}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
-                  accessibilityLabel={`${PLAN_LABEL[p.period]}${best ? ', en avantajlı' : ''}, ${p.priceString}${PER[p.period]}`}
+                  accessibilityLabel={`${planLabel(p)}${best ? ', en avantajlı' : ''}, ${p.priceString}${PER[p.period]}`}
                   onPress={() => setSelected(p.id)}
                   style={[
                     styles.plan,
@@ -192,7 +195,7 @@ export default function PaywallScreen() {
                   )}
                   <View style={styles.flex}>
                     <ThemedText type="smallBold" style={{ color: C.text }}>
-                      {PLAN_LABEL[p.period]}
+                      {planLabel(p)}
                     </ThemedText>
                     {saving && (
                       // The billed total stays the most prominent number (App Store rule 3.1.2);
@@ -202,9 +205,9 @@ export default function PaywallScreen() {
                         {saving.savingPct > 0 ? ` · %${saving.savingPct} tasarruf` : ''}
                       </ThemedText>
                     )}
-                    {p.period === 'yearly' && (
+                    {p.period === 'yearly' && founder.open && (
                       <ThemedText type="small" style={{ color: C.muted }}>
-                        {formatLongDate(FOUNDER_YEARLY_UNTIL)} tarihinden sonra {YEARLY_AFTER_FOUNDER} / yıl
+                        {founder.until ? `${formatLongDate(founder.until)} tarihinden sonra` : `Açılıştan ${FOUNDER_DAYS} gün sonra`} {YEARLY_AFTER_FOUNDER} / yıl
                       </ThemedText>
                     )}
                     {p.period === 'lifetime' && (

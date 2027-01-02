@@ -10,6 +10,7 @@ import { usePortfolio } from '@/hooks/use-portfolio';
 import { useTheme } from '@/hooks/use-theme';
 import { defaultWithholding, depositValue, isTlDeposit } from '@/lib/deposit';
 import { salaryPower } from '@/lib/budget/month-end';
+import { founderYearly } from '@/lib/entitlements';
 import { formatMonth, formatPct, formatRate, formatTL, todayISO } from '@/lib/format';
 import { assetCode } from '@/lib/lookup';
 import { fundVsDeposit, isMoneyMarket } from '@/lib/money-market';
@@ -136,7 +137,7 @@ export function TrialReportCard() {
       )}
       {/* Yearly Kurucu and the one-time lifetime price side by side: many do not want a subscription. */}
       <Button
-        title={yearly ? `Yıllık Kurucu · ${yearly.priceString}` : 'Premium’la devam et'}
+        title={yearly ? `${founderYearly(feed.offer?.launchedAt, today).open ? 'Yıllık Kurucu' : 'Yıllık'} · ${yearly.priceString}` : 'Premium’la devam et'}
         onPress={() => openPaywall(undefined, 'yearly')}
       />
       {lifetime && (

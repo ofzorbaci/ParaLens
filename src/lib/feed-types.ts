@@ -85,8 +85,8 @@ export type Feed = {
   worldInflation?: { items: { code: string; name: string; year: string; value: number }[]; source: string };
   /** ENAG's latest yearly rate, kept by hand in feed/enag.json; absent until set */
   enag?: { month: string; yoy: number };
-  /** lifetime seats left, from feed/offer.json; shown only when set */
-  offer?: { lifetimeSeatsLeft: number | null };
+  /** from feed/offer.json: lifetime seats left (shown only when set) and the store launch day, which starts the founder price's 30 days */
+  offer?: { lifetimeSeatsLeft: number | null; launchedAt?: string };
   /** when each failing section first failed (ISO), so only a lasting failure fails the build */
   errorSince?: Record<string, string>;
   /** problems the last build ran into; the affected sections keep their previous values */

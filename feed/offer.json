@@ -1,4 +1,5 @@
 {
-  "_comment": "Ömür boyu planın kalan koltuk sayısı. RevenueCat panelindeki satış sayısına göre elle güncelle (2000 - satılan). null iken uygulama sayı göstermez.",
-  "lifetimeSeatsLeft": null
+  "_comment": "Ömür boyu planın kalan koltuk sayısı. RevenueCat panelindeki satış sayısına göre elle güncelle (2000 - satılan). null iken uygulama sayı göstermez. launchedAt: uygulamanın mağazada açıldığı gün ('YYYY-MM-DD'); kurucu yıllık fiyatı bu günden 30 gün sonra biter. Mağazadaki yıllık fiyatı da o gün elle yükselt.",
+  "lifetimeSeatsLeft": null,
+  "launchedAt": null
 }

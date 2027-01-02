@@ -310,8 +310,11 @@ const enag =
     : undefined;
 
 const OFFER = fileURLToPath(new URL('./offer.json', import.meta.url));
-const offerFile = existsSync(OFFER) ? (JSON.parse(readFileSync(OFFER, 'utf8')) as { lifetimeSeatsLeft?: number | null }) : undefined;
-const offer = offerFile && { lifetimeSeatsLeft: typeof offerFile.lifetimeSeatsLeft === 'number' ? offerFile.lifetimeSeatsLeft : null };
+const offerFile = existsSync(OFFER) ? (JSON.parse(readFileSync(OFFER, 'utf8')) as { lifetimeSeatsLeft?: number | null; launchedAt?: string | null }) : undefined;
+const offer = offerFile && {
+  lifetimeSeatsLeft: typeof offerFile.lifetimeSeatsLeft === 'number' ? offerFile.lifetimeSeatsLeft : null,
+  ...(/^\d{4}-\d{2}-\d{2}$/.test(offerFile.launchedAt ?? '') && { launchedAt: offerFile.launchedAt! }),
+};
 
 const withholding = JSON.parse(readFileSync(WITHHOLDING, 'utf8')) as Feed['withholding'];
 const warning = withholdingWarning(withholding.validUntil, today);
