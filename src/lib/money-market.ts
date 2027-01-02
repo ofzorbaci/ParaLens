@@ -14,6 +14,11 @@ export function isMoneyMarket(f: Pick<FundInfo, 'name'>): boolean {
   return name.includes('PARA PİYASASI') || name.includes('PARA PIYASASI');
 }
 
+/** A difference under one lira would print as "₺0 fazla": it is called even instead. */
+export function isEven(lira: number): boolean {
+  return Math.abs(lira) < 1;
+}
+
 export type FundVsDeposit = {
   /** the fund's price change over the last month, ratio */
   fund: number;

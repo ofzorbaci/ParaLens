@@ -13,7 +13,7 @@ import { salaryPower } from '@/lib/budget/month-end';
 import { founderYearly } from '@/lib/entitlements';
 import { formatMonth, formatPct, formatRate, formatTL, todayISO } from '@/lib/format';
 import { assetCode } from '@/lib/lookup';
-import { fundVsDeposit, isMoneyMarket } from '@/lib/money-market';
+import { fundVsDeposit, isEven, isMoneyMarket } from '@/lib/money-market';
 import { scheduleTrialReport } from '@/lib/notify';
 import { loadPlans, type Plan } from '@/lib/purchases';
 import { averageRateFor, compoundToSimple } from '@/lib/renew-forward';
@@ -124,14 +124,14 @@ export function TrialReportCard() {
       {gap !== undefined && (
         <Line
           label="Mevduatın, TCMB ortalama faizine göre (net)"
-          value={gap >= 0 ? `yılda ≈ ${formatTL(gap)} fazla` : `yılda ≈ ${formatTL(-gap)} eksik`}
+          value={isEven(gap) ? 'başa baş' : gap >= 0 ? `yılda ≈ ${formatTL(gap)} fazla` : `yılda ≈ ${formatTL(-gap)} eksik`}
           good={gap >= 0}
         />
       )}
       {funds.length > 0 && (
         <Line
           label="Para piyasası fonun, mevduata göre"
-          value={fundGap >= 0 ? `ayda +${formatTL(fundGap)} önde` : `ayda ${formatTL(-fundGap)} geride`}
+          value={isEven(fundGap) ? 'başa baş' : fundGap >= 0 ? `ayda +${formatTL(fundGap)} önde` : `ayda ${formatTL(-fundGap)} geride`}
           good={fundGap >= 0}
         />
       )}

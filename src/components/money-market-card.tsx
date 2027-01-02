@@ -8,7 +8,7 @@ import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDate, formatTL } from '@/lib/format';
 import { assetCode } from '@/lib/lookup';
-import { fundVsDeposit, isMoneyMarket } from '@/lib/money-market';
+import { fundVsDeposit, isEven, isMoneyMarket } from '@/lib/money-market';
 import { fundInfo } from '@/lib/securities';
 import { useStore } from '@/state/store';
 
@@ -77,10 +77,12 @@ export function MoneyMarketCard() {
             </ThemedText>
             <Pct ratio={r.deposit} size={16} />
           </View>
-          <ThemedText type="small" style={{ color: r.gap >= 0 ? theme.positive : theme.negative }}>
-            {r.gap >= 0
-              ? `Fon önde: bu tutarda ayda yaklaşık ${formatTL(r.lira)} fazla.`
-              : `Mevduat önde: bu tutarda ayda yaklaşık ${formatTL(-r.lira)} fazla.`}
+          <ThemedText type="small" style={{ color: isEven(r.lira) ? theme.textSecondary : r.gap >= 0 ? theme.positive : theme.negative }}>
+            {isEven(r.lira)
+              ? 'Başa baş: bu tutarda aylık fark ₺1’in altında.'
+              : r.gap >= 0
+                ? `Fon önde: bu tutarda ayda yaklaşık ${formatTL(r.lira)} fazla.`
+                : `Mevduat önde: bu tutarda ayda yaklaşık ${formatTL(-r.lira)} fazla.`}
           </ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
             Fon fiyatı {formatDate(r.date)}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fundVsDeposit, isMoneyMarket } from '../money-market';
+import { fundVsDeposit, isEven, isMoneyMarket } from '../money-market';
 
 const rates = { date: '2026-11-13', source: 'TCMB', byTerm: [{ maxDays: 90, rate: 42.5 }, { maxDays: null, rate: 40 }] };
 
@@ -18,6 +18,13 @@ describe('fonun mu, mevduat mı?', () => {
     expect(r.gap).toBeCloseTo(0.025 - r.deposit, 10);
     expect(r.lira).toBeCloseTo(100_000 * r.gap, 6);
     expect(r.lira).toBeLessThan(0);
+  });
+
+  it('calls a gap under one lira even, in both directions', () => {
+    expect(isEven(0.4)).toBe(true);
+    expect(isEven(-0.9)).toBe(true);
+    expect(isEven(1)).toBe(false);
+    expect(isEven(-5)).toBe(false);
   });
 
   it('says nothing on a missing or broken figure', () => {
