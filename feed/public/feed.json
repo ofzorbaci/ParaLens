@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2027-01-02T14:26:00.660Z",
+ "generatedAt": "2027-01-02T14:49:53.120Z",
  "cpi": {
   "rows": [
    {
@@ -3458,12 +3458,12 @@
   },
   "crypto": {
    "BTC": {
-    "price": 46803.78,
+    "price": 46649.59,
     "date": "2027-01-02",
     "name": "Bitcoin"
    },
    "ETH": {
-    "price": 1512.75,
+    "price": 1502.68,
     "date": "2027-01-02",
     "name": "Ethereum"
    },
@@ -3478,42 +3478,42 @@
     "name": "USD Coin"
    },
    "BNB": {
-    "price": 445.8,
+    "price": 444.7,
     "date": "2027-01-02",
     "name": "BNB"
    },
    "SOL": {
-    "price": 57.2,
+    "price": 56.98,
     "date": "2027-01-02",
     "name": "Solana"
    },
    "XRP": {
-    "price": 0.7165,
+    "price": 0.7152,
     "date": "2027-01-02",
     "name": "XRP"
    },
    "DOGE": {
-    "price": 0.04349,
+    "price": 0.0433,
     "date": "2027-01-02",
     "name": "Dogecoin"
    },
    "ADA": {
-    "price": 0.1184,
+    "price": 0.118,
     "date": "2027-01-02",
     "name": "Cardano"
    },
    "TRX": {
-    "price": 0.2834,
+    "price": 0.2835,
     "date": "2027-01-02",
     "name": "TRON"
    },
    "AVAX": {
-    "price": 5.249,
+    "price": 5.238,
     "date": "2027-01-02",
     "name": "Avalanche"
    },
    "LINK": {
-    "price": 7.016,
+    "price": 6.99,
     "date": "2027-01-02",
     "name": "Chainlink"
    },
@@ -3533,42 +3533,42 @@
     "name": "Litecoin"
    },
    "SHIB": {
-    "price": 0.00000291,
+    "price": 0.0000029,
     "date": "2027-01-02",
     "name": "Shiba Inu"
    },
    "BCH": {
-    "price": 176.6,
+    "price": 176.2,
     "date": "2027-01-02",
     "name": "Bitcoin Cash"
    },
    "ATOM": {
-    "price": 0.903,
+    "price": 0.898,
     "date": "2027-01-02",
     "name": "Cosmos"
    },
    "NEAR": {
-    "price": 2.447,
+    "price": 2.443,
     "date": "2027-01-02",
     "name": "NEAR"
    },
    "XLM": {
-    "price": 0.1023,
+    "price": 0.1016,
     "date": "2027-01-02",
     "name": "Stellar"
    },
    "APT": {
-    "price": 0.3014,
+    "price": 0.2997,
     "date": "2027-01-02",
     "name": "Aptos"
    },
    "ARB": {
-    "price": 0.0875,
+    "price": 0.087,
     "date": "2027-01-02",
     "name": "Arbitrum"
    },
    "PEPE": {
-    "price": 0.00000343,
+    "price": 0.00000342,
     "date": "2027-01-02",
     "name": "Pepe"
    }
