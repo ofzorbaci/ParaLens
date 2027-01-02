@@ -74,6 +74,7 @@ export default function RootLayout() {
         <Stack.Screen name="holding/edit" options={{ headerShown: false }} />
         <Stack.Screen name="holding/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="tools/calculator" options={{ headerShown: false }} />
+        <Stack.Screen name="tools/salary" options={{ headerShown: false }} />
         <Stack.Screen name="paywall" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="renew/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="method" options={{ headerShown: false }} />

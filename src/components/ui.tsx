@@ -106,7 +106,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const PRESS_TRANSITION = { transitionProperty: 'transform', transitionDuration: 120, transitionTimingFunction: EASE_OUT } as const;
 
 /** Buttons shrink slightly while a finger is on them. */
-function usePressScale() {
+export function usePressScale() {
   const [pressed, setPressed] = useState(false);
   const still = useReducedMotion();
   return {

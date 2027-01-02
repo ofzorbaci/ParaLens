@@ -4,12 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { useMasked } from '@/hooks/use-masked';
 import { DateField } from '@/components/date-field';
+import { Dial } from '@/components/dial';
 import { ThemedText } from '@/components/themed-text';
-import { Card, Disclaimer, Field, IconButton, Pct, Row, Screen } from '@/components/ui';
+import { Card, Disclaimer, Field, IconButton, Row, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { inflationFor } from '@/lib/cpi';
 import { formatMonth, formatPct, formatTL, parseAmount, todayISO } from '@/lib/format';
+import { gaugeRange } from '@/lib/gauge';
 import { realReturn } from '@/lib/returns';
 import { useStore } from '@/state/store';
 
@@ -59,24 +61,25 @@ export default function CalculatorScreen() {
       </Card>
 
       {result && (
-        <View style={[styles.preview, { backgroundColor: theme.info }]}>
-          <ThemedText type="smallBold" style={{ color: theme.infoText }}>
-            {result.real >= 0 ? 'Enflasyonun üstünde' : 'Enflasyonun altında'}
+        <View style={[styles.preview, { backgroundColor: theme.hero }]}>
+          <Dial value={result.real} from={result.nominal} range={gaugeRange([result.nominal, result.real])} zeroLabel="TÜFE" />
+          <ThemedText style={[styles.real, { color: result.real >= 0 ? theme.heroAccent : theme.heroNegative }]}>{formatPct(result.real)}</ThemedText>
+          <ThemedText type="smallBold" style={[styles.center, { color: theme.heroText }]}>
+            {result.real >= 0 ? 'Enflasyonu yendi' : 'Enflasyonun altında kaldı'}
           </ThemedText>
-          <Row label="Nominal getiri" value={formatPct(result.nominal, false)} strong />
-          <Row label="Aynı dönem enflasyon" value={formatPct(result.inflation, false)} strong />
-          <Row label="Korunmak için gereken" value={formatTL(result.breakEven)} strong />
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <View style={styles.total}>
-            <ThemedText style={[styles.totalLabel, { color: theme.infoText }]}>Reel getirin</ThemedText>
-            <Pct ratio={result.real} size={28} />
-          </View>
           {!result.complete && (
-            <ThemedText type="caption" themeColor="textSecondary">
+            <ThemedText type="caption" style={[styles.center, { color: theme.heroMuted }]}>
               TÜFE {formatMonth(index.last)} verisine kadar hesaplandı.
             </ThemedText>
           )}
         </View>
+      )}
+      {result && (
+        <Card>
+          <Row label="Görünen getiri" value={formatPct(result.nominal, false)} strong />
+          <Row label="Aynı dönem enflasyon" value={formatPct(result.inflation, false)} strong />
+          <Row label="Korunmak için gereken" value={formatTL(result.breakEven)} strong />
+        </Card>
       )}
 
       <Disclaimer />
@@ -90,7 +93,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 32, fontWeight: 800 },
   form: { gap: Spacing.three },
   preview: { borderRadius: 20, padding: 20, gap: Spacing.two },
-  divider: { height: 1, marginVertical: Spacing.one },
-  total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  totalLabel: { fontSize: 18, fontWeight: 700 },
+  real: { fontSize: 40, lineHeight: 50, fontWeight: 800, textAlign: 'center' },
+  center: { textAlign: 'center' },
 });

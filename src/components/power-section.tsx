@@ -3,22 +3,20 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CompareCard } from '@/components/compare-card';
-import { DateField } from '@/components/date-field';
 import { PowerChart } from '@/components/power-chart';
 import { ThemedText } from '@/components/themed-text';
 import { PremiumGate } from '@/components/premium-gate';
-import { Card, Field, Pct, Radius, Row } from '@/components/ui';
+import { Card, Pct, Radius } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { usePowerSeries } from '@/hooks/use-portfolio';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { isLaunched } from '@/lib/entitlements';
-import { formatMonth, formatPct, formatRate, formatTL, parseAmount, todayISO } from '@/lib/format';
-import { salaryErosion } from '@/lib/salary';
+import { formatMonth, formatRate, formatTL } from '@/lib/format';
 import { depositTerms, scenarioReal } from '@/lib/scenario';
 import { useStore } from '@/state/store';
 
-/** What used to be the Alım gücü tab: the purchasing-power chart, comparisons, scenario and salary. */
+/** What used to be the Alım gücü tab: the purchasing-power chart, comparisons and scenario. */
 export function PowerSection() {
   const series = usePowerSeries();
   const yearBack = series && series.points.length >= 12;
@@ -44,7 +42,6 @@ export function PowerSection() {
           <ScenarioCard />
         </PremiumGate>
       )}
-      <SalaryCard />
     </>
   );
 }
@@ -158,41 +155,6 @@ function ScenarioCard() {
   );
 }
 
-function SalaryCard() {
-  useMasked();
-  const settings = useStore((s) => s.calcSettings);
-  const index = useStore((s) => s.cpi.index);
-  const [salary, setSalary] = useState('');
-  const [raiseDate, setRaiseDate] = useState<string>();
-  const today = todayISO();
-  const amount = parseAmount(salary);
-  const result = amount && raiseDate ? salaryErosion(amount, raiseDate, today, settings, index) : undefined;
-
-  return (
-    <Card>
-      <ThemedText style={styles.cardTitle}>Maaşın ne kadar eridi?</ThemedText>
-      <ThemedText type="caption" themeColor="textSecondary">
-        Son zammından beri maaşın değişmediyse, aynı parayla bugün ne alabildiğini gör.
-      </ThemedText>
-      <Field label="Aylık net maaş" prefix="₺" keyboardType="decimal-pad" placeholder="50.000" value={salary} onChangeText={setSalary} />
-      <DateField label="Son zam tarihi" value={raiseDate} onChange={setRaiseDate} max={today} />
-      {result && (
-        <View style={styles.result}>
-          <Row label="Zam ayı fiyatlarıyla bugünkü değeri" value={formatTL(result.realValue)} strong />
-          <Row label="Her ay kaybettiğin alım gücü" value={formatTL(result.monthlyLoss)} />
-          <Row label="Aynı alım gücü için gereken maaş" value={formatTL(result.needed)} strong />
-          <Row label="Gereken zam" value={formatPct(result.raiseNeeded)} />
-          {!result.inflation.complete && settings.inflationSource === 'tuik' && (
-            <ThemedText type="caption" themeColor="textSecondary">
-              TÜFE {formatMonth(index.last)} verisine kadar hesaplandı.
-            </ThemedText>
-          )}
-        </View>
-      )}
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { fontSize: 22, lineHeight: 28, fontWeight: 800, marginTop: Spacing.two },
   sentence: { fontSize: 18, lineHeight: 27 },
@@ -203,5 +165,4 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12, fontWeight: 800, letterSpacing: 0.5 },
   options: { flexDirection: 'row', gap: 10 },
   option: { flex: 1, borderRadius: Radius.inner, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', gap: 4 },
-  result: { gap: Spacing.two, marginTop: Spacing.two },
 });

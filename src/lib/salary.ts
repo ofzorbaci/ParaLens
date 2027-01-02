@@ -31,3 +31,8 @@ export function salaryErosion(
     raiseNeeded: inflation.factor - 1,
   };
 }
+
+/** Purchasing power after a raise, against the level at the last one; both arguments and the result are ratios. */
+export function raiseReal(raise: number, inflation: number): number {
+  return (1 + raise) / (1 + inflation) - 1;
+}
