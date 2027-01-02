@@ -10,6 +10,29 @@
 <link rel="canonical" href="https://ofzorbaci.github.io/ParaLens/">
 <meta property="og:title" content="Senin enflasyonun kaç? · ParaLens">
 <meta property="og:description" content="5 soruda kişisel enflasyonunu hesapla, TÜİK ile karşılaştır; birikiminin reel getirisini gör.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ofzorbaci.github.io/ParaLens/">
+<meta property="og:site_name" content="ParaLens">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:image" content="https://ofzorbaci.github.io/ParaLens/paylasim.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ParaLens: Senin enflasyonun kaç?">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ParaLens enflasyon hesaplama",
+  "url": "https://ofzorbaci.github.io/ParaLens/",
+  "description": "Kişisel enflasyon testi ve TÜFE'ye göre reel getiri hesabı.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "tr",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+}
+</script>
 <style>
   :root {
     --bg: #F4F6F9; --card: #FFFFFF; --text: #0F1B2D; --muted: #5B6475;
@@ -28,6 +51,8 @@
   main { padding: 20px 0 48px; }
   section { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
   h2 { font-size: 20px; margin: 0 0 4px; }
+  h3 { font-size: 16px; margin: 16px 0 2px; }
+  h3 + p { margin: 0; }
   .muted { color: var(--muted); font-size: 14px; }
   .q { margin: 16px 0 0; }
   .q b { display: block; margin-bottom: 6px; }
@@ -49,7 +74,7 @@
 <body>
 <header>
   <div class="wrap">
-    <img src="paralens-logo-dark-bg.png" alt="ParaLens" width="160" height="45" style="display:block;margin:0 0 18px">
+    <img src="paralens-logo-dark-bg.png" alt="ParaLens" width="160" height="38" style="display:block;margin:0 0 18px">
     <h1>Senin enflasyonun kaç?</h1>
     <p>Kiracıyla ev sahibinin, arabası olanla olmayanın enflasyonu aynı değil. 5 soruda kendi oranını hesapla.</p>
   </div>
@@ -73,6 +98,18 @@
     <label for="value">Bugünkü değeri (₺)</label>
     <input id="value" inputmode="decimal" placeholder="140.000">
     <div id="realOut" class="result" hidden></div>
+  </section>
+
+  <section>
+    <h2>Kısa cevaplar</h2>
+    <h3>Benim enflasyonum neden TÜİK'inkinden farklı?</h3>
+    <p>TÜİK'in oranı ortalama bir hanenin sepetini ölçer. Kiraya ya da gıdaya ortalamadan fazla pay ayırıyorsan senin oranın da farklı çıkar. Test, TÜİK'in her harcama grubu için açıkladığı yıllık artışı senin paylarınla toplar.</p>
+    <h3>Reel getiri nasıl hesaplanır?</h3>
+    <p>(1 + getiri) ÷ (1 + enflasyon) − 1. Örneğin 100.000 TL bir yılda 130.000 TL olduysa ve enflasyon da %30 ise reel getirin sıfırdır: paran büyümüş görünür ama alım gücün aynı kalmıştır.</p>
+    <h3>Maaşım enflasyona karşı eridi mi?</h3>
+    <p>Yukarıdaki reel getiri hesabına eski maaşını, o ayı ve bugünkü maaşını yaz. Sonuç eksiyse maaşın artmış olsa da alım gücün azalmıştır.</p>
+    <h3>Veriler ne zaman yenilenir?</h3>
+    <p>TÜİK enflasyonu her ayın ilk günlerinde açıklar; bu sayfa yeni oranı kendiliğinden kullanır.</p>
   </section>
 
   <section>
