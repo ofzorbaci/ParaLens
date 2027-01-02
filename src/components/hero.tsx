@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Brand, Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { formatPct, formatTL } from '@/lib/format';
+import { formatPct, formatRate, formatTL } from '@/lib/format';
 import { gaugeRange } from '@/lib/gauge';
 import { tick } from '@/lib/haptics';
 import type { PortfolioAnalysis } from '@/lib/returns';
@@ -30,10 +30,13 @@ export function HeroCard({
   own,
   onOwnPress,
   stale = 0,
+  count,
 }: {
   total: PortfolioAnalysis;
   inflationLabel: string;
-  /** the same portfolio against the user's ENAG/personal rate */
+  /** how many holdings the figures cover */
+  count: number;
+  /** the same portfolio against the user's own inflation */
   own?: { rate: number; real: number };
   onOwnPress?: () => void;
   /** hand-entered prices a week old or more */
@@ -47,22 +50,39 @@ export function HeroCard({
     tick();
     setReal(toReal);
   };
+  // Where the user's own inflation sits when TÜFE is the top: right of it when theirs is higher.
+  const mark = own && own.real > -1 ? (1 + total.real) / (1 + own.real) - 1 : undefined;
   useMasked();
   return (
     <View style={[styles.card, { backgroundColor: theme.hero }]}>
       <Dial
         value={real ? total.real : total.nominal}
         from={total.nominal}
-        range={gaugeRange([total.nominal, total.real])}
+        range={gaugeRange([total.nominal, total.real, mark ?? 0])}
         zeroLabel={real ? inflationLabel : 'Başlangıç'}
+        mark={real ? mark : undefined}
       />
       <View style={styles.reading} accessibilityLiveRegion="polite">
         <ThemedText style={[styles.big, { color: theme.heroText }]} maxFontSizeMultiplier={1.3}>{formatPct(real ? total.real : total.nominal)}</ThemedText>
         <ThemedText style={[styles.verdict, { color: theme.heroText }]}>
           {real ? verdict(total.real) : 'Enflasyon düşülmeden.'}
         </ThemedText>
-        {/* Keeps its place while hidden, so the switch below does not move under the finger. */}
-        {total.nominal > 0 && total.real < 0 ? (
+        {/* Both keep their place while hidden, so the switch below does not move under the finger. */}
+        {own ? (
+          <Pressable
+            accessibilityRole={onOwnPress ? 'button' : undefined}
+            disabled={!onOwnPress || !real}
+            onPress={onOwnPress}
+            hitSlop={6}
+            style={[styles.own, { opacity: real ? 1 : 0 }]}>
+            <View style={[styles.ring, { borderColor: theme.heroText }]} />
+            <ThemedText style={[styles.ownText, { color: theme.heroText }]}>
+              Senin enflasyonunun {formatPct(Math.abs(own.real), false)}{' '}
+              {own.real >= 0 ? 'önünde' : 'gerisinde'}
+              {onOwnPress ? '  ›' : ''}
+            </ThemedText>
+          </Pressable>
+        ) : total.nominal > 0 && total.real < 0 ? (
           <ThemedText type="small" style={{ color: theme.heroMuted, textAlign: 'center', opacity: real ? 1 : 0 }}>
             Kâr görünüyor ama alım gücün azaldı.
           </ThemedText>
@@ -72,17 +92,6 @@ export function HeroCard({
         <LensOption label="Görünen" on={!real} onPress={() => look(false)} />
         <LensOption label="Gerçek" on={real} onPress={() => look(true)} />
       </View>
-      {own && (
-        <Pressable accessibilityRole="button" onPress={onOwnPress} hitSlop={6}>
-          <ThemedText type="small" style={{ color: theme.heroMuted }}>
-            {inflationLabel}’ye göre {formatPct(total.real)} · senin oranınla (%{String(own.rate).replace('.', ',')}){' '}
-            <ThemedText type="smallBold" style={{ color: theme.heroText }}>
-              {formatPct(own.real)}
-            </ThemedText>
-            {onOwnPress ? '  ›' : ''}
-          </ThemedText>
-        </Pressable>
-      )}
       {stale > 0 && (
         <Pressable accessibilityRole="button" onPress={() => router.push('/prices')} hitSlop={6}>
           <ThemedText type="caption" style={{ color: theme.heroNegative }}>
@@ -95,11 +104,17 @@ export function HeroCard({
         <Stat label={inflationLabel} value={formatPct(total.inflation, false)} />
         <Stat label="Alım gücü" value={`${gain >= 0 ? '+' : '−'}${formatTL(Math.abs(gain))}`} />
       </View>
-      <Pressable accessibilityRole="link" onPress={() => router.push('/method')} hitSlop={8}>
-        <ThemedText type="caption" style={{ color: theme.heroAccent }}>
-          Nasıl hesaplandı? ›
+      <View style={styles.foot}>
+        <ThemedText type="caption" style={{ color: theme.heroMuted }}>
+          Alışından bugüne · {count} varlık
+          {own ? `\nSenin enflasyonun yılda ${formatRate(own.rate)}` : ''}
         </ThemedText>
-      </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/method')} hitSlop={8}>
+          <ThemedText type="caption" style={{ color: theme.heroAccent }}>
+            Nasıl hesaplandı? ›
+          </ThemedText>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -137,6 +152,10 @@ const styles = StyleSheet.create({
   reading: { alignItems: 'center', marginTop: -40, gap: Spacing.one },
   big: { fontSize: 46, lineHeight: 58, fontWeight: 800, letterSpacing: -1 },
   verdict: { fontSize: 17, lineHeight: 24, fontWeight: 600, textAlign: 'center' },
+  own: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  ring: { width: 14, height: 14, borderRadius: 7, borderWidth: 3 },
+  ownText: { fontSize: 15, lineHeight: 21, fontWeight: 600, flexShrink: 1 },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: Spacing.two },
   lens: { flexDirection: 'row', borderRadius: 14, padding: 4, marginVertical: Spacing.two },
   option: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   optionText: { fontSize: 15, lineHeight: 20, fontWeight: 700 },

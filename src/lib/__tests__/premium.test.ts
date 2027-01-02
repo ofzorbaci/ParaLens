@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { basketRate, defaultBasket } from '../basket';
-import { canAddHolding, isLaunched, NO_PREMIUM, OFFERED_FEATURES, premiumShowcase, yearlySavings } from '../entitlements';
+import { canAddHolding, isLaunched, NO_PREMIUM, OFFERED_FEATURES, PREMIUM_OUTCOMES, premiumShowcase, rankOutcomes, yearlySavings } from '../entitlements';
 import { premiumOpen, tasteDaysLeft } from '../taste';
 import { shouldAskForReview } from '../review';
 import { freeTrialDays, planPeriod, statusFromCustomerInfo } from '../subscription-map';
@@ -188,6 +188,17 @@ describe('one free rule: the first 14 days', () => {
   });
 });
 
+describe('the paywall in three outcomes', () => {
+  it('covers every offered feature once', () => {
+    expect(PREMIUM_OUTCOMES.flatMap((o) => o.features).sort()).toEqual(OFFERED_FEATURES.map((f) => f.id).sort());
+  });
+
+  it('puts what the user tapped first, else what fits their money', () => {
+    expect(rankOutcomes(['personalInflation'], 'netWorth')[0].features).toContain('netWorth');
+    expect(rankOutcomes(['usdReal', 'personalInflation'])[0].features).toContain('usdReal');
+  });
+});
+
 describe('launch scope', () => {
   it('hides scenario, goals, portfolios and budget analyses from the paywall', () => {
     const offered = OFFERED_FEATURES.map((f) => f.id);
@@ -195,7 +206,7 @@ describe('launch scope', () => {
       expect(isLaunched(id)).toBe(false);
       expect(offered).not.toContain(id);
     }
-    expect(offered).toContain('renewForward');
+    expect(offered).not.toContain('renewForward');
     expect(offered).toContain('personalInflation');
   });
 });

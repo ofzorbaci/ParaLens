@@ -1,34 +1,30 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { usePremium } from '@/components/premium-gate';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, Choice, Field } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
-import { basketRate } from '@/lib/basket';
-import { formatRate, parseAmount } from '@/lib/format';
+import { Card, Choice, Field } from '@/components/ui';
+import { parseAmount } from '@/lib/format';
 import type { InflationSource } from '@/lib/types';
 import { updateSettings, useStore } from '@/state/store';
 
 const num = (n: number | undefined) => (n === undefined ? '' : String(Math.round(n * 100) / 100).replace('.', ','));
 
 /**
- * The yardstick. Anyone can enter an ENAG/personal rate or work it out in five questions and see it
- * as one extra line on the summary; applying it to every holding is Premium.
+ * The yardstick. Anyone can enter an ENAG/personal rate and see it as the second mark on the
+ * summary's dial; applying it to every holding is Premium.
  */
 export function InflationCard() {
   const premium = usePremium();
   const settings = useStore((s) => s.settings);
   const [rate, setRate] = useState(settings.customAnnualRate ? num(settings.customAnnualRate) : '');
-  const saved = settings.basket ? basketRate(settings.basket) : undefined;
-  const openMine = () => router.push('/my-inflation');
 
   // "Benim oranım": switch to it when it exists and Premium allows; otherwise work it out first.
   const choose = (source: InflationSource) => {
     if (source === 'tuik') return updateSettings({ inflationSource: 'tuik' });
     if (premium && settings.customAnnualRate > 0) return updateSettings({ inflationSource: 'custom' });
-    openMine();
+    router.push('/my-inflation');
   };
 
   return (
@@ -46,18 +42,8 @@ export function InflationCard() {
         onChange={choose}
       />
 
-      <View style={styles.mine}>
-        <ThemedText type="smallBold">Senin enflasyonun kaç?</ThemedText>
-        <ThemedText type="caption" themeColor="textSecondary">
-          {saved !== undefined
-            ? `Sepetine göre ${formatRate(saved)}.`
-            : '5 soruyla sana özel oranı hesapla.'}
-        </ThemedText>
-        <Button title={saved !== undefined ? 'Enflasyonumu aç' : '5 soruyla hesapla'} onPress={openMine} />
-      </View>
-
       <Field
-        label="ya da oranı kendin yaz (ör. ENAG)"
+        label="Kendi oranın (ör. ENAG)"
         suffix="%"
         keyboardType="decimal-pad"
         placeholder="ör. 60"
@@ -70,8 +56,8 @@ export function InflationCard() {
         }}
         hint={
           premium
-            ? 'Özet’te “TÜFE’ye göre −%3 · senin oranınla −%11” gibi ek bir satır görürsün; “Benim oranım”ı seçersen tüm hesaplar buna göre yapılır.'
-            : 'Özet’te “TÜFE’ye göre −%3 · senin oranınla −%11” gibi ek bir satır görürsün. Tüm hesaplarda kullanmak Premium.'
+            ? 'Özet’teki kadranda ikinci işaret olur.'
+            : 'Özet’teki kadranda ikinci işaret olur. Tüm hesaplarda kullanmak Premium.'
         }
       />
     </Card>
@@ -80,5 +66,4 @@ export function InflationCard() {
 
 const styles = StyleSheet.create({
   title: { fontSize: 19, lineHeight: 26, fontWeight: 700 },
-  mine: { gap: Spacing.two, marginVertical: Spacing.one },
 });

@@ -9,7 +9,7 @@ import { Card, Pct } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
-import { defaultWithholding, depositGrowth, depositValue } from '@/lib/deposit';
+import { accruedGrowth, defaultWithholding, depositGrowth, depositValue } from '@/lib/deposit';
 import { formatDate, formatRate, formatTL, formatQty, todayISO } from '@/lib/format';
 import { usdReal } from '@/lib/usd-real';
 import { priceAgeDays } from '@/lib/lookup';
@@ -55,6 +55,7 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
   useMasked();
   const losing = a.real !== undefined && a.real < 0;
   const maturity = nextMaturity(h, todayISO());
+  const accrued = h.kind === 'deposit' ? accruedGrowth(h, todayISO()) : 0;
   // Funds and stocks the feed prices need no hand-entered price, so no age warning either.
   const age = h.kind !== 'deposit' && !isLivePriced(h.kind) && !feedQuote(h) ? priceAgeDays(h, new Date()) : undefined;
   const prices = useStore((s) => s.prices);
@@ -76,7 +77,12 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
                 {formatTL(a.cost)} → {a.value === undefined ? 'fiyat bekleniyor' : formatTL(a.value)}
               </ThemedText>
             </View>
-            <Pct ratio={a.real} size={26} />
+            <View style={styles.score}>
+              <Pct ratio={a.real} size={26} />
+              <ThemedText type="caption" themeColor="textSecondary">
+                alıştan beri
+              </ThemedText>
+            </View>
           </View>
           {a.nominal !== undefined && (
             <RaceBar
@@ -124,6 +130,12 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
               {h.termDays} gün vade · brüt {formatRate(h.grossRate)} · %{String(h.withholding ?? defaultWithholding(h.termDays ?? 32, h.depositCurrency)).replace('.', ',')} stopaj
             </ThemedText>
           )}
+          {accrued > 0 && (
+            <ThemedText type="small">
+              İşleyen net faiz (tahmini): +
+              {h.depositCurrency ? `${CURRENCY_SYMBOL[h.depositCurrency]}${qty.format(h.quantity * accrued)}` : formatTL(h.unitCost * accrued)}
+            </ThemedText>
+          )}
           {/* The card shows what the bank shows; the coming interest is the value at the next maturity. */}
           {h.kind === 'deposit' && h.grossRate !== undefined && maturity && (
             <ThemedText type="small" style={{ color: theme.accent }}>
@@ -142,6 +154,7 @@ export function HoldingCard({ holding: h, analysis: a }: { holding: Holding; ana
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  score: { alignItems: 'flex-end' },
   name: { fontSize: 20, lineHeight: 27, fontWeight: 700 },
   usdRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

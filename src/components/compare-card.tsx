@@ -9,10 +9,9 @@ import { ThemedText } from '@/components/themed-text';
 import { Card, Choice, Pct } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useScrub } from '@/hooks/use-scrub';
-import { useMasked } from '@/hooks/use-masked';
 import { useTheme } from '@/hooks/use-theme';
 import { COMPARE_LABELS, COMPARE_PERIODS, compareSeries, type CompareKey, type CompareLine } from '@/lib/compare';
-import { formatMonth, formatTL, todayISO } from '@/lib/format';
+import { formatMonth, todayISO } from '@/lib/format';
 import { useStore } from '@/state/store';
 
 const HEIGHT = 200;
@@ -26,7 +25,6 @@ function shortMonth(month: string): string {
 /** The portfolio against dollar, gram gold, deposit and cash, in today's purchasing power. */
 export function CompareCard() {
   const theme = useTheme();
-  useMasked();
   const holdings = useStore((s) => s.holdings);
   const prices = useStore((s) => s.prices);
   const feed = useStore((s) => s.feed);
@@ -70,7 +68,7 @@ export function CompareCard() {
   // While a finger is on the chart the rows read that month instead of today.
   const realAt = (l: CompareLine) => (picked === undefined ? l.real : l.points[picked].value / 100 - 1);
   const sorted = [...c.lines].sort((a, b) => b.real - a.real);
-  const tm = c.timeMachine;
+  const owned = holdings.length - c.excluded;
 
   return (
     <Card>
@@ -79,6 +77,12 @@ export function CompareCard() {
         Hepsi 100’den başlar. 100’ün üstü enflasyonu yendi, altı alım gücü kaybetti.
       </ThemedText>
       <Choice options={COMPARE_PERIODS.map((p) => ({ value: String(p.months), label: p.label }))} value={months} onChange={setMonths} />
+      {/* The summary measures since purchase; this card a fixed window. Said here so the two are not mixed up. */}
+      {c.lines.some((l) => l.key === 'portfolio') && (
+        <ThemedText type="caption" themeColor="textSecondary">
+          Son {COMPARE_PERIODS.find((p) => String(p.months) === months)?.label}, dönem başında elindeki {owned} varlık. Özet ise alışından bugüne ölçer.
+        </ThemedText>
+      )}
 
       <GestureDetector gesture={gesture}>
       <View
@@ -155,27 +159,10 @@ export function CompareCard() {
         </ThemedText>
       </View>
 
-      {tm && (
-        <View style={[styles.machine, { backgroundColor: theme.info }]}>
-          <ThemedText type="smallBold" style={{ color: theme.infoText }}>
-            Zaman makinesi
-          </ThemedText>
-          <ThemedText type="small" style={{ color: theme.infoText }}>
-            {formatMonth(tm.month)} sonunda birikimin {formatTL(tm.then)} idi. Bugünün fiyatlarıyla bu{' '}
-            {formatTL(tm.thenToday)} eder. Bugün {formatTL(tm.now)}:{' '}
-            {tm.now >= tm.thenToday
-              ? `alım gücün ${formatTL(tm.now - tm.thenToday)} arttı.`
-              : `alım gücün ${formatTL(tm.thenToday - tm.now)} eridi.`}
-          </ThemedText>
-        </View>
-      )}
-
       <ThemedText type="caption" themeColor="textSecondary">
         {!c.lines.some((l) => l.key === 'portfolio')
           ? 'Birikimin çizgisi için daha kısa bir dönem seç. '
-          : c.excluded > 0
-            ? `Dönem içinde aldığın ${c.excluded} varlık dahil değil. `
-            : ''}
+          : ''}
         Kaynak: ECB, Dünya Bankası, Borsa İstanbul, TCMB.{c.estimated ? ' Ara aylar tahmini.' : ''} Geçmiş, geleceği göstermez.
       </ThemedText>
     </Card>
@@ -191,5 +178,4 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 700 },
   off: { opacity: 0.45 },
   swatch: { width: 14, height: 4, borderRadius: 2 },
-  machine: { borderRadius: 14, padding: Spacing.three, gap: 4 },
 });

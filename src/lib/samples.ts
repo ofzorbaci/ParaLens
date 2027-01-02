@@ -1,3 +1,7 @@
+import { policyRateOn } from './compare';
+import type { Feed } from './feed-types';
+import { goldPureGrams, gramGoldTry } from './gold';
+import { valueAt } from './renew';
 import type { Holding } from './types';
 
 function monthsAgo(today: string, months: number): string {
@@ -6,8 +10,15 @@ function monthsAgo(today: string, months: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** A small, clearly labelled example portfolio so a new user sees a full screen at once. */
-export function samplePortfolio(today: string, id: () => string): Holding[] {
+/**
+ * A small, clearly labelled example portfolio so a new user sees a full screen at once. Its
+ * purchase prices are the feed's real ones for those months, so the example result is true too.
+ */
+export function samplePortfolio(today: string, id: () => string, feed: Pick<Feed, 'markets' | 'policyRate'>): Holding[] {
+  const usdOn = (date: string) => (feed.markets && valueAt(feed.markets.usdTry, date.slice(0, 7))) ?? 40.6;
+  const goldDate = monthsAgo(today, 9);
+  const ounce = (feed.markets && valueAt(feed.markets.goldUsdOz, goldDate.slice(0, 7))) ?? 4700;
+  const round = (n: number) => Math.round(n * 100) / 100;
   return [
     {
       id: id(),
@@ -16,19 +27,19 @@ export function samplePortfolio(today: string, id: () => string): Holding[] {
       buyDate: monthsAgo(today, 12),
       quantity: 1,
       unitCost: 100_000,
-      grossRate: 42,
+      grossRate: policyRateOn(feed.policyRate.history, monthsAgo(today, 12)),
       termDays: 32,
       sample: true,
     },
-    { id: id(), kind: 'usd', name: 'Örnek dolar', buyDate: monthsAgo(today, 18), quantity: 1_000, unitCost: 33, sample: true },
+    { id: id(), kind: 'usd', name: 'Örnek dolar', buyDate: monthsAgo(today, 18), quantity: 1_000, unitCost: round(usdOn(monthsAgo(today, 18))), sample: true },
     {
       id: id(),
       kind: 'gold',
       goldType: 'ceyrek',
       name: 'Örnek çeyrek altın',
-      buyDate: monthsAgo(today, 9),
+      buyDate: goldDate,
       quantity: 4,
-      unitCost: 8_000,
+      unitCost: round(gramGoldTry(ounce, usdOn(goldDate)) * goldPureGrams('ceyrek')),
       sample: true,
     },
   ];

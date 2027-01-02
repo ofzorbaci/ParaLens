@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dollarTermsLira, missedPerYear, showTrialReport, trialReportAt } from '../trial-report';
+import { dollarTermsLira, depositGapPerYear, showTrialReport, trialReportAt } from '../trial-report';
 
 const first = '2026-11-01T09:00:00.000Z';
 const on = (iso: string) => new Date(iso);
@@ -34,14 +34,15 @@ describe('day-14 report card', () => {
   });
 });
 
-describe('what a deposit misses', () => {
-  it('counts a year at the best rate against the own rate, after withholding', () => {
-    // 100.000 at 40% instead of 45%: 5 points × 82,5% net = 4.125 TL a year.
-    expect(missedPerYear([{ value: 100_000, grossRate: 40, withholding: 17.5 }], 45)).toBeCloseTo(4_125, 6);
+describe('deposits against the average rate', () => {
+  const d = (grossRate: number, averageRate = 45) => ({ value: 100_000, grossRate, averageRate, withholding: 17.5 });
+  it('gives the net lira a year, in both directions', () => {
+    // 100.000 at 40% instead of 45%: 5 points × 82,5% net = 4.125 TL a year less.
+    expect(depositGapPerYear([d(40)])).toBeCloseTo(-4_125, 6);
+    expect(depositGapPerYear([d(40), d(50)])).toBeCloseTo(0, 6);
   });
 
-  it('is 0 when the own rate is already the best, or nothing to compare with', () => {
-    expect(missedPerYear([{ value: 100_000, grossRate: 46, withholding: 17.5 }], 45)).toBe(0);
-    expect(missedPerYear([{ value: 100_000, grossRate: 40, withholding: 17.5 }], undefined)).toBe(0);
+  it('is undefined without a deposit', () => {
+    expect(depositGapPerYear([])).toBeUndefined();
   });
 });

@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Wordmark } from '@/components/wordmark';
 import { Button, Icon, Radius, Screen } from '@/components/ui';
 import { BrandFonts, Spacing } from '@/constants/theme';
-import { FOUNDER_YEARLY_UNTIL, LIFETIME_SEATS, OFFERED_FEATURES, YEARLY_AFTER_FOUNDER, premiumShowcase, yearlySavings, type PremiumFeature } from '@/lib/entitlements';
+import { FOUNDER_YEARLY_UNTIL, LIFETIME_SEATS, OFFERED_FEATURES, YEARLY_AFTER_FOUNDER, premiumShowcase, rankOutcomes, yearlySavings, type PremiumFeature } from '@/lib/entitlements';
 import { formatLongDate, groupThousands } from '@/lib/format';
 import { CAN_SIMULATE_PREMIUM } from '@/lib/premium-preview';
 import { loadPlans, manageSubscriptionsUrl, purchasesAvailable, type Plan } from '@/lib/purchases';
@@ -29,7 +29,6 @@ const C = {
   muted: '#A8B3C7',
   accent: '#8EAEFF',
 };
-const SHOWN_FEATURES = 5;
 /** Yearly Kurucu first, monthly next; lifetime is one tap away so the screen shows two choices. */
 const ORDER: Record<Plan['period'], number> = { yearly: 0, monthly: 1, lifetime: 2 };
 
@@ -68,8 +67,7 @@ export default function PaywallScreen() {
   }, [wanted]);
 
   // The feature that brought the user here comes first, then what fits their money.
-  const rank = (id: PremiumFeature) => (id === feature ? -1 : showcase.lead.includes(id) ? showcase.lead.indexOf(id) : 10);
-  const features = [...OFFERED_FEATURES].sort((a, b) => rank(a.id) - rank(b.id));
+  const outcomes = rankOutcomes(showcase.lead, feature);
   const plan = plans?.find((p) => p.id === selected);
   const monthly = plans?.find((p) => p.period === 'monthly');
   const hasSubscription = !!plans?.some((p) => p.period !== 'lifetime');
@@ -109,8 +107,8 @@ export default function PaywallScreen() {
       </View>
 
       <View style={styles.features}>
-        {features.slice(0, allFeatures ? undefined : SHOWN_FEATURES).map((f) => (
-          <View key={f.id} style={styles.feature}>
+        {(allFeatures ? OFFERED_FEATURES : outcomes).map((f) => (
+          <View key={f.title} style={styles.feature}>
             <Icon name={{ ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }} color={C.accent} />
             <View style={styles.flex}>
               <ThemedText type="smallBold" style={{ color: C.text }}>
@@ -122,10 +120,10 @@ export default function PaywallScreen() {
             </View>
           </View>
         ))}
-        {!allFeatures && features.length > SHOWN_FEATURES && (
+        {!allFeatures && (
           <Pressable accessibilityRole="button" onPress={() => setAllFeatures(true)} hitSlop={6}>
             <ThemedText type="small" style={{ color: C.accent }}>
-              Ve {features.length - SHOWN_FEATURES} özellik daha · tümünü gör ›
+              Tüm özellikler ›
             </ThemedText>
           </Pressable>
         )}

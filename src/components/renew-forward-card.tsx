@@ -7,27 +7,11 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { defaultWithholding, depositValue } from '@/lib/deposit';
 import { formatDate, formatMonth, formatRate, formatTL, parseAmount, todayISO } from '@/lib/format';
-import { loadPlans, type Plan } from '@/lib/purchases';
-import { averageRateFor, compoundToSimple, forwardReal, lastTermReal, priceMultiple, rankOffers } from '@/lib/renew-forward';
+import { averageRateFor, compoundToSimple, forwardReal, lastTermReal, rankOffers } from '@/lib/renew-forward';
 import type { Holding } from '@/lib/types';
 import { updateSettings, useStore } from '@/state/store';
 
 const MAX_OFFERS = 4;
-
-/** The yearly plan's store price, when the store sells it in lira; undefined otherwise. */
-function useYearlyPrice(): Plan | undefined {
-  const [plan, setPlan] = useState<Plan>();
-  useEffect(() => {
-    let alive = true;
-    loadPlans()
-      .then((ps) => alive && setPlan(ps.find((p) => p.period === 'yearly' && p.currencyCode === 'TRY')))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return plan;
-}
 
 export function signedTL(v: number): string {
   return `${v >= 0 ? '+' : '−'}${formatTL(Math.abs(v))}`;
@@ -50,7 +34,6 @@ export function RenewForwardCard({ h }: { h: Holding }) {
   );
   // The day of the offers that were filled in when the screen opened, not of what is typed now.
   const [filledFrom] = useState(() => (saved?.length ? saved[0].date : undefined));
-  const yearlyPrice = useYearlyPrice();
   const term = h.termDays ?? 32;
   const withholding = h.withholding ?? defaultWithholding(term);
   const cpi = expectations.next12m.market;
@@ -145,9 +128,6 @@ export function RenewForwardCard({ h }: { h: Holding }) {
           <ThemedText style={[styles.gainAmount, { color: theme.infoText }]}>+{formatTL(yearlyGain)}</ThemedText>
           <ThemedText type="small" style={{ color: theme.infoText }}>
             bugünün lirasıyla yıllık fark
-            {yearlyPrice && priceMultiple(yearlyGain, yearlyPrice.price) >= 1
-              ? ` · yıllık ParaLens Premium ücretinin (${yearlyPrice.priceString}) ${priceMultiple(yearlyGain, yearlyPrice.price)} katı`
-              : ''}
           </ThemedText>
         </View>
       )}

@@ -37,14 +37,13 @@ export function dollarTermsLira(items: { analysis: Pick<HoldingAnalysis, 'value'
   return known.reduce((sum, i) => sum + i.analysis.value! - i.analysis.value! / (1 + i.usdReal!), 0);
 }
 
-export type DepositNow = { value: number; grossRate: number; withholding: number };
+export type DepositNow = { value: number; grossRate: number; withholding: number; /** the average rate for this term, simple yearly % */ averageRate: number };
 
 /**
- * "Yılda ≈ ₺X kaçırıyorsun": what the user's TL deposits would earn more in a year, after
- * withholding, at `bestRate` (the best of the average deposit rate and the offers they typed)
- * instead of their own rate. 0 when they already have the best rate.
+ * Net lira a year the user's TL deposits earn more (positive) or less (negative) than the same
+ * money would at TCMB's average deposit rate, after withholding. Undefined with nothing to compare.
  */
-export function missedPerYear(deposits: DepositNow[], bestRate: number | undefined): number {
-  if (bestRate === undefined) return 0;
-  return deposits.reduce((sum, d) => sum + Math.max(0, ((bestRate - d.grossRate) / 100) * (1 - d.withholding / 100) * d.value), 0);
+export function depositGapPerYear(deposits: DepositNow[]): number | undefined {
+  if (deposits.length === 0) return undefined;
+  return deposits.reduce((sum, d) => sum + ((d.grossRate - d.averageRate) / 100) * (1 - d.withholding / 100) * d.value, 0);
 }

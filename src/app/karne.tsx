@@ -77,7 +77,7 @@ export default function KarneScreen() {
               <View style={styles.flex}>
                 <ThemedText style={[styles.verdict, { color: theme.heroText }]}>{grade.verdict}</ThemedText>
                 <ThemedText style={[styles.small, { color: theme.heroMuted }]}>
-                  Birikimimin reel getirisi {formatPct(total.real)}
+                  Alışından bugüne birikimimin reel getirisi {formatPct(total.real)}
                 </ThemedText>
               </View>
             </View>
@@ -108,7 +108,7 @@ export default function KarneScreen() {
         <Card>
           <ThemedText type="smallBold">Peki dolar ve altın ne yaptı?</ThemedText>
           <ThemedText type="caption" themeColor="textSecondary">
-            Aynı dönemde dolar, altın ve mevduatla kıyasla.
+            Son 1 yılda dolar, altın ve mevduatla kıyasla.
           </ThemedText>
           <Button
             title={premium ? 'Kıyas grafiğini aç' : 'Kıyasla · Premium'}

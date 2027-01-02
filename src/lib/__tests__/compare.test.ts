@@ -94,20 +94,11 @@ describe('compareSeries', () => {
     ]);
     expect(c.excluded).toBe(1);
     expect(c.lines.some((l) => l.key === 'portfolio')).toBe(true);
-    expect(c.timeMachine!.now).toBeCloseTo(124, 6);
-  });
-
-  it('time machine expresses the starting value in today’s prices', () => {
-    const c = run([holding({ unitCost: 100, currentPrice: 100, buyDate: '2024-01-01' })]);
-    const tm = c.timeMachine!;
-    expect(tm.month).toBe('2025-10');
-    expect(tm.thenToday).toBeCloseTo(tm.then * 1.24, 6);
   });
 
   it('has no portfolio line when nothing was owned at the start', () => {
     const c = run([holding({ buyDate: '2026-09-01', currentPrice: 110 })]);
     expect(c.lines.some((l) => l.key === 'portfolio')).toBe(false);
-    expect(c.timeMachine).toBeUndefined();
   });
 
   it('adds euro and the BIST 100 total-return index, deflated like the rest', () => {

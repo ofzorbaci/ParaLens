@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { BasketEditor } from '@/components/basket-editor';
 import { ThemedText } from '@/components/themed-text';
 import { Disclaimer, IconButton, Screen } from '@/components/ui';
-import { WorldInflationCard } from '@/components/world-inflation-card';
 import { Spacing } from '@/constants/theme';
 
 /** "Senin enflasyonun kaç?": five questions straight away, from the Bütçe tab, Araçlar or Özet. */
@@ -20,7 +19,6 @@ export default function MyInflationScreen() {
         5 soruya cevap ver, sana özel enflasyonu hesaplayalım.
       </ThemedText>
       <BasketEditor onSaved={close} />
-      <WorldInflationCard />
       <Disclaimer text="Tahmini bir hesaptır; resmi enflasyon TÜİK’in açıkladığıdır." />
     </Screen>
   );

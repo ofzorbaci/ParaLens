@@ -209,7 +209,6 @@ export default function MethodScreen() {
         <Row label="Yedek kur" value="currency-api" />
         {feed.usQuotes && <Row label="ABD hisse, ETF, kripto" value={`${feed.usQuotes.source} · dolar fiyatı × günlük kur`} />}
         {feed.holidays && <Row label="Resmi tatiller" value={feed.holidays.source} />}
-        {feed.worldInflation && <Row label="Dünya enflasyonu" value={feed.worldInflation.source} />}
         {feed.enag && <Row label="ENAG" value={`ENAG açıklaması · ${formatMonth(feed.enag.month)}`} />}
         <Row label="Veri akışı" value={`son derleme ${formatStamp(feed.generatedAt)}`} />
       </Card>

@@ -17,7 +17,7 @@ import { QUICK_PERIODS, quickStartDate, samplePortfolio } from '@/lib/samples';
 import type { Holding } from '@/lib/types';
 import { scheduleBudgetNudge } from '@/lib/notify';
 import { newId } from '@/lib/ids';
-import { addHoldings, saveHolding, updateSettings, useStore } from '@/state/store';
+import { addHoldings, saveHolding, useStore } from '@/state/store';
 
 const privacyUrl = (Constants.expoConfig?.extra?.legal as { privacyUrl?: string } | undefined)?.privacyUrl;
 
@@ -31,12 +31,11 @@ export function QuickStart() {
   useMasked();
   const index = useStore((s) => s.cpi.index);
   const prices = useStore((s) => s.prices);
+  const feed = useStore((s) => s.feed);
   const [amount, setAmount] = useState('');
   const [gross, setGross] = useState('');
   const [term, setTerm] = useState('32');
   const [months, setMonths] = useState<string>('12');
-  const savedEnag = useStore((s) => s.settings.customAnnualRate);
-  const [enag, setEnag] = useState(savedEnag ? String(savedEnag).replace('.', ',') : '');
   // The result is recalculated on every key; it slides in only the first time it is shown.
   const [resultShown, setResultShown] = useState(false);
   const today = todayISO();
@@ -58,11 +57,6 @@ export function QuickStart() {
         }
       : undefined;
   const result = holding ? analyzeHolding(holding, today, prices, settings, index) : undefined;
-  const enagRate = parseAmount(enag);
-  // The same deposit against ENAG (or the user's own rate): the second yardstick, free.
-  const enagResult =
-    holding && enagRate ? analyzeHolding(holding, today, prices, { ...settings, inflationSource: 'custom', customAnnualRate: enagRate }, index) : undefined;
-
   return (
     <>
       {/* KVKK notice, not consent: nothing here is processed on consent, so there is no checkbox. */}
@@ -90,7 +84,7 @@ export function QuickStart() {
       <Card>
         <ThemedText style={styles.title}>Birikimin enflasyonu yeniyor mu?</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Mevduatını gir, TÜFE’ye ve ENAG’a karşı gerçekte ne kazandığını 30 saniyede gör.
+          Mevduatını gir, TÜFE’ye karşı gerçekte ne kazandığını 30 saniyede gör.
         </ThemedText>
         <Field label="Mevduattaki tutar" prefix="₺" keyboardType="decimal-pad" placeholder="100.000" value={amount} onChangeText={setAmount} />
         <View style={styles.pair}>
@@ -101,15 +95,6 @@ export function QuickStart() {
           Ne zamandır bu hesapta?
         </ThemedText>
         <Choice options={QUICK_PERIODS.map((p) => ({ value: String(p.months), label: p.label }))} value={months} onChange={setMonths} />
-
-        <Field
-          label="ENAG ya da kendi yıllık oranın (isteğe bağlı)"
-          suffix="%"
-          keyboardType="decimal-pad"
-          placeholder="ör. 60"
-          value={enag}
-          onChangeText={setEnag}
-        />
 
         {result?.real !== undefined && result.realGain !== undefined && (
           <Appear
@@ -132,14 +117,6 @@ export function QuickStart() {
                 : `Alım gücün ${formatTL(-result.realGain)} eridi; faiz enflasyonu karşılamadı.`}{' '}
               (TÜFE’ye göre)
             </ThemedText>
-            {enagResult?.real !== undefined && (
-              <ThemedText type="small" style={{ color: theme.infoText }}>
-                ENAG / senin oranınla (%{String(enagRate).replace('.', ',')}):{' '}
-                <ThemedText type="smallBold" style={{ color: theme.infoText }}>
-                  {enagResult.real >= 0 ? '+' : '−'}%{Math.abs(enagResult.real * 100).toFixed(1).replace('.', ',')}
-                </ThemedText>
-              </ThemedText>
-            )}
           </Appear>
         )}
 
@@ -149,7 +126,6 @@ export function QuickStart() {
           onPress={() => {
             if (!holding) return;
             saveHolding(holding);
-            if (enagRate) updateSettings({ customAnnualRate: enagRate });
             void scheduleBudgetNudge();
           }}
         />
@@ -157,7 +133,7 @@ export function QuickStart() {
         <Button
           title="Örnek birikimle dene"
           kind="secondary"
-          onPress={() => addHoldings(samplePortfolio(today, newId))}
+          onPress={() => addHoldings(samplePortfolio(today, newId, feed))}
         />
       </Card>
     </>

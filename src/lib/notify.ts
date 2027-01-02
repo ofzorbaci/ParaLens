@@ -238,7 +238,7 @@ export async function scheduleTrialReport(at: Date): Promise<void> {
   await Notifications.scheduleNotificationAsync({
     content: {
       title: '14 günlük karnen hazır',
-      body: 'Birikiminin, dövizinin ve altınının bu iki haftada gerçekte ne yaptığını kendi rakamlarınla gör.',
+      body: 'Birikimin aldığın günden bugüne enflasyonu yendi mi? Kendi rakamlarınla gör.',
       data: { tag: REPORT_TAG, url: '/' },
     },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },

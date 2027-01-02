@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { personalInflation } from '@/lib/budget/personal-inflation';
 import { todayISO } from '@/lib/format';
 import { compareAlternatives } from '@/lib/benchmark';
 import { currencyBenchmark, fetchTryRateSeries } from '@/lib/fx';
@@ -7,12 +8,30 @@ import { analyzeHolding, analyzePortfolio, summarizeByKind } from '@/lib/returns
 import { depositTerms } from '@/lib/scenario';
 import { marketHistory, purchasingPowerSeries, windowStart, type FxHistory } from '@/lib/series';
 import { isCurrencyKind } from '@/lib/types';
+import { useBudget } from '@/state/budget';
 import { useStore } from '@/state/store';
+
+/** The user's own yearly inflation, %: what they set, else what their spending or five answers say. */
+function useOwnRate(): number | undefined {
+  const set = useStore((s) => s.settings.customAnnualRate);
+  const basket = useStore((s) => s.settings.basket);
+  const groups = useStore((s) => s.feed.cpiGroups);
+  const officialYoy = useStore((s) => s.cpi.rows[s.cpi.rows.length - 1].yoy);
+  const rates = useStore((s) => s.prices);
+  const txs = useBudget((s) => s.transactions);
+  const accounts = useBudget((s) => s.accounts);
+  const today = todayISO();
+  return useMemo(() => {
+    if (set > 0) return set;
+    const p = personalInflation({ txs, accounts, rates, today, groups, basket, officialYoy });
+    return p.source === 'none' ? undefined : Math.round(p.rate * 100) / 100;
+  }, [set, txs, accounts, rates, today, groups, basket, officialYoy]);
+}
 
 export function usePortfolio() {
   const holdings = useStore((s) => s.holdings);
   const settings = useStore((s) => s.calcSettings);
-  const rawSettings = useStore((s) => s.settings);
+  const own = useOwnRate();
   const index = useStore((s) => s.cpi.index);
   const prices = useStore((s) => s.prices);
   // Fund and stock prices come with the feed; a new feed must re-run the analysis.
@@ -24,24 +43,24 @@ export function usePortfolio() {
     const items = holdings
       .map((h) => ({ holding: h, analysis: analyzeHolding(h, today, prices, settings, index) }))
       .sort((a, b) => b.holding.buyDate.localeCompare(a.holding.buyDate));
-    // The user's ENAG/personal rate as a second yardstick, shown as one free line under the score.
-    const ownRate = rawSettings.customAnnualRate > 0 && settings.inflationSource === 'tuik';
-    const ownTotal = ownRate
-      ? analyzePortfolio(
-          holdings.map((h) => analyzeHolding(h, today, prices, { ...settings, inflationSource: 'custom', customAnnualRate: rawSettings.customAnnualRate }, index)),
-        )
-      : undefined;
+    // The user's own inflation as a second yardstick: the free second mark on the dial.
+    const ownRate = settings.inflationSource === 'tuik' ? own : undefined;
+    const ownItems =
+      ownRate === undefined
+        ? undefined
+        : holdings.map((h) => ({ holding: h, analysis: analyzeHolding(h, today, prices, { ...settings, inflationSource: 'custom', customAnnualRate: ownRate }, index) }));
     return {
       items,
-      ownTotal,
-      ownRate: ownRate ? rawSettings.customAnnualRate : undefined,
+      ownItems,
+      ownTotal: ownItems && analyzePortfolio(ownItems.map((i) => i.analysis)),
+      ownRate,
       total: analyzePortfolio(items.map((i) => i.analysis)),
       byKind: summarizeByKind(items),
       cpiLast: index.last,
       settings,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [holdings, settings, rawSettings, index, prices, securities, funds, today]);
+  }, [holdings, settings, own, index, prices, securities, funds, today]);
 }
 
 /** Monthly "what the account shows" vs "what it buys", over the last 12 months. */

@@ -1,7 +1,7 @@
 // What Premium unlocks. The free tier answers the core question in full — every holding, the
 // real-return score, the ENAG/personal total in one line, and at every maturity which of deposit,
 // dollar or gold protected best — and never locks the user's data. Premium sells the lira
-// amounts, the longer windows, the forward-looking estimate, history, scenarios and tools.
+// amounts, the longer windows, history, scenarios and tools.
 
 import type { Holding } from './types';
 
@@ -9,7 +9,6 @@ export type PremiumFeature =
   | 'enagDetail'
   | 'personalBasket'
   | 'renewUnlimited'
-  | 'renewForward'
   | 'usdReal'
   | 'powerChart'
   | 'benchmarks'
@@ -27,7 +26,6 @@ export type PremiumFeature =
 
 export const PREMIUM_FEATURES: { id: PremiumFeature; title: string; detail: string }[] = [
   { id: 'renewUnlimited', title: 'Tam “Yenilesem mi?”', detail: 'Lira farkı, son 3 ve 12 ay; ücretsizde yalnızca sıralama' },
-  { id: 'renewForward', title: 'Vade günü banka karşılaştırması', detail: 'Bankaların tekliflerini yan yana koy: 12 ayda bugünün lirasıyla hangisi kaç lira kazandırır' },
   { id: 'fundVsDeposit', title: 'Fonun mu, mevduat mı?', detail: 'Para piyasası fonunun mevduata göre farkı, her hafta yüzde ve lira olarak' },
   { id: 'priceAlerts', title: 'Döviz ve altın alarmı', detail: 'Dolar, euro ya da gram altın belirlediğin fiyata gelince haber' },
   { id: 'usdReal', title: 'Dolar bazında reel getiri', detail: 'Varlıkların ABD enflasyonuna göre gerçek değeri' },
@@ -59,6 +57,31 @@ export function isLaunched(feature: PremiumFeature): boolean {
 /** What the paywall lists: everything Premium sells at launch. */
 export const OFFERED_FEATURES = PREMIUM_FEATURES.filter((f) => isLaunched(f.id));
 
+/** The paywall's three lines: what the features add up to. The full list is one tap away. */
+export const PREMIUM_OUTCOMES: { title: string; detail: string; features: PremiumFeature[] }[] = [
+  {
+    title: 'Senin enflasyonun, kalem kalem',
+    detail: 'Hangi harcaman yükseltiyor; her varlığını ona karşı ölç',
+    features: ['personalInflation', 'personalBasket', 'enagDetail'],
+  },
+  {
+    title: 'Paran başka yerde olsaydı?',
+    detail: 'Dolar, altın, BIST 100, mevduat ve fonla kıyas, lira lira',
+    features: ['renewUnlimited', 'benchmarks', 'alternatives', 'usdReal', 'fundVsDeposit'],
+  },
+  {
+    title: 'Birikiminin ve maaşının gerçek gücü',
+    detail: 'Ay ay alım gücü, net varlık; önemli günlerde haber',
+    features: ['powerChart', 'netWorth', 'priceAlerts', 'rateReminders', 'budgetReminders'],
+  },
+];
+
+/** The outcome that holds the feature the user came from first, then what fits their money. */
+export function rankOutcomes(lead: PremiumFeature[], from?: PremiumFeature) {
+  const rank = (fs: PremiumFeature[]) => (from && fs.includes(from) ? -1 : Math.min(...fs.map((f) => (lead.includes(f) ? lead.indexOf(f) : 10))));
+  return [...PREMIUM_OUTCOMES].sort((a, b) => rank(a.features) - rank(b.features));
+}
+
 export function canUse(_feature: PremiumFeature, premium: boolean): boolean {
   return premium;
 }
@@ -87,7 +110,7 @@ export function premiumShowcase(holdings: Holding[]): Showcase {
       key: 'maturity',
       title: 'ParaLens Premium',
       subtitle: 'Her vadede paranın nerede daha iyi korunduğunu liralarla gör.',
-      lead: ['personalInflation', 'renewForward', 'usdReal'],
+      lead: ['personalInflation', 'renewUnlimited', 'usdReal'],
     };
   }
   if (own.length > 0 && own.every((h) => h.kind === 'usd' || h.kind === 'eur' || h.kind === 'gbp' || h.kind === 'gold')) {
@@ -95,14 +118,14 @@ export function premiumShowcase(holdings: Holding[]): Showcase {
       key: 'wealth',
       title: 'ParaLens Premium',
       subtitle: 'Dövizin ve altının sadece TL’ye değil, kendi enflasyonuna karşı da ölçülsün.',
-      lead: ['usdReal', 'personalInflation', 'renewForward'],
+      lead: ['usdReal', 'personalInflation', 'renewUnlimited'],
     };
   }
   return {
     key: 'general',
     title: 'ParaLens Premium',
     subtitle: 'Senin enflasyonun kaç? Harcamandan hesaplar, birikimini ona karşı ölçer.',
-    lead: ['personalInflation', 'renewForward', 'usdReal'],
+    lead: ['personalInflation', 'renewUnlimited', 'usdReal'],
   };
 }
 

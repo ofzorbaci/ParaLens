@@ -46,6 +46,7 @@ export function MonthEndCard() {
           <Row label={`${formatMonth(salary.baseMonth)} fiyatlarıyla`} value={formatTL(salary.latestInBasePrices)} />
           <ThemedText type="caption" themeColor="textSecondary">
             {formatMonth(salary.baseMonth)} maaşına ({formatTL(salary.base)}) göre alım gücün <Pct ratio={salary.real} size={13} />
+            {salary.provisional ? ` · geçici, ${formatMonth(salary.latestMonth)} TÜFE’si açıklanınca değişir` : ''}
           </ThemedText>
         </>
       ) : (

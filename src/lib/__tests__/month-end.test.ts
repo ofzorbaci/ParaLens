@@ -41,6 +41,13 @@ describe('salary purchasing power', () => {
     expect(p.real).toBeCloseTo(0, 2);
   });
 
+  it('is provisional until the salary month’s CPI is out', () => {
+    const tuik: Settings = { ...custom24, inflationSource: 'tuik' };
+    const next = `${Number(index.last.slice(0, 4)) + 1}-01-01`;
+    expect(salaryPower([salary('2026-01-01', 1), salary(next, 2)], accounts, {}, tuik, index)!.provisional).toBe(true);
+    expect(salaryPower([salary('2026-01-01', 1), salary(`${index.last}-01`, 2)], accounts, {}, tuik, index)!.provisional).toBe(false);
+  });
+
   it('needs two different salary months', () => {
     expect(salaryPower([salary('2026-10-01', 1)], accounts, {}, custom24, index)).toBeUndefined();
   });

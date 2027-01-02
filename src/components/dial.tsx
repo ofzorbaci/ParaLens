@@ -35,9 +35,10 @@ function point(degrees: number, radius: number) {
 /**
  * The dial from the logo, as a working gauge: the top is `zeroLabel`, right of it is above, left is
  * below. The dots between the top and the needle light up. The needle starts at `from` and settles
- * on `value`, then follows `value` when it changes.
+ * on `value`, then follows `value` when it changes. `mark` puts a ring on the arc: a second
+ * yardstick beside the one at the top.
  */
-export function Dial({ value, from = 0, range, zeroLabel }: { value: number; from?: number; range: number; zeroLabel: string }) {
+export function Dial({ value, from = 0, range, zeroLabel, mark: second }: { value: number; from?: number; range: number; zeroLabel: string; mark?: number }) {
   const theme = useTheme();
   const still = useReducedMotion();
   const { width: screen } = useWindowDimensions();
@@ -68,6 +69,16 @@ export function Dial({ value, from = 0, range, zeroLabel }: { value: number; fro
             <Dot key={i} degrees={degrees} angle={angle} off={theme.heroTrack} on={step > 0 ? theme.heroAccent : theme.heroNegative} />
           );
         })}
+        {second !== undefined && (
+          <Circle
+            cx={point(Math.max(-1, Math.min(1, second / range)) * SWEEP, RADIUS).x}
+            cy={point(Math.max(-1, Math.min(1, second / range)) * SWEEP, RADIUS).y}
+            r={9}
+            fill={theme.hero}
+            stroke={theme.heroText}
+            strokeWidth={3}
+          />
+        )}
         <AnimatedLine x1={CENTER.x} y1={CENTER.y} animatedProps={needle} stroke={Brand.gold} strokeWidth={7} strokeLinecap="round" />
         <Circle cx={CENTER.x} cy={CENTER.y} r={11} fill={Brand.gold} />
         {/* Part of the drawing, so they cannot drift away from the arc. */}

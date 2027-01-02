@@ -32,15 +32,6 @@ export const COMPARE_LABELS: Record<CompareKey, string> = {
 export type ComparePoint = { month: string; value: number };
 export type CompareLine = { key: CompareKey; points: ComparePoint[]; /** real change over the window, ratio */ real: number };
 
-export type TimeMachine = {
-  month: string;
-  /** what the portfolio showed at the end of `month` */
-  then: number;
-  /** the same amount in today's prices */
-  thenToday: number;
-  now: number;
-};
-
 export type Comparison = {
   start: string;
   lines: CompareLine[];
@@ -48,11 +39,10 @@ export type Comparison = {
   estimated: boolean;
   /** holdings bought inside the window are left out of the portfolio line */
   excluded: number;
-  timeMachine?: TimeMachine;
 };
 
 /** Policy rate in force on `date`; the deposit line rolls monthly at it, 32-day withholding. */
-function policyRateOn(history: Feed['policyRate']['history'], date: string): number {
+export function policyRateOn(history: Feed['policyRate']['history'], date: string): number {
   let rate = history[0]?.rate ?? 0;
   for (const h of history) if (h.from <= date) rate = h.rate;
   return rate;
@@ -129,18 +119,10 @@ export function compareSeries(opts: {
     realLine('cash', () => 1),
   ].filter((l): l is CompareLine => !!l);
 
-  const first = series?.points[0];
-  const now = series?.points[series.points.length - 1];
-  const timeMachine =
-    first && now && first.nominal > 0
-      ? { month: start, then: first.nominal, thenToday: first.nominal * level(last), now: now.nominal }
-      : undefined;
-
   return {
     start,
     lines,
     estimated: series?.estimated ?? false,
     excluded: holdings.length - owned.length,
-    timeMachine,
   };
 }

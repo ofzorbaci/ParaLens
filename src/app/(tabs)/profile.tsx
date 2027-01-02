@@ -11,13 +11,14 @@ import { SettingGroup, SettingRow } from '@/components/profile/setting-row';
 import { ThemedText } from '@/components/themed-text';
 import { Choice, Disclaimer, Screen, ScreenHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { formatMonth } from '@/lib/format';
+import { formatMonth, formatRate } from '@/lib/format';
 import { bugReportUrl, SUPPORT_EMAIL } from '@/lib/support';
 import { updateSettings, useStore } from '@/state/store';
 
 /** Who the user is to ParaLens, how safe their records are, and the way to every setting. */
 export default function ProfileScreen() {
   const settings = useStore((s) => s.settings);
+  const calcSource = useStore((s) => s.calcSettings.inflationSource);
   const cpi = useStore((s) => s.cpi);
   const priceBook = useStore((s) => s.priceBook);
   const priceError = useStore((s) => s.priceError);
@@ -76,6 +77,12 @@ export default function ProfileScreen() {
           title="Bildirimler"
           value={reminders ? `${reminders} hatırlatma açık` : 'Kapalı'}
           onPress={() => router.push('/settings/notifications')}
+        />
+        <SettingRow
+          icon={{ ios: 'percent', android: 'percent', web: 'percent' }}
+          title="Enflasyon ölçüsü"
+          value={calcSource === 'custom' ? `Benim oranım · ${formatRate(settings.customAnnualRate)}` : 'TÜİK (resmi)'}
+          onPress={() => router.push('/settings/inflation')}
         />
       </SettingGroup>
 

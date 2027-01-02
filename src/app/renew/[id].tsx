@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { openPaywall, PremiumGate, usePremium, useTasteDaysLeft } from '@/components/premium-gate';
+import { openPaywall, usePremium, useTasteDaysLeft } from '@/components/premium-gate';
 import { ThemedText } from '@/components/themed-text';
 import { RenewForwardCard, signedTL } from '@/components/renew-forward-card';
 import { Button, Card, Choice, Disclaimer, IconButton, Pct, Screen } from '@/components/ui';
@@ -141,9 +141,7 @@ export default function RenewScreen() {
         </Card>
       )}
 
-      <PremiumGate feature="renewForward" pitch="Bankaların teklif ettiği faizleri yan yana yaz; hangisinin 12 ayda bugünün lirasıyla kaç lira fazla kazandıracağını gör.">
-        <RenewForwardCard h={h} />
-      </PremiumGate>
+      <RenewForwardCard h={h} />
 
       {Platform.OS !== 'web' && (
         <Card>

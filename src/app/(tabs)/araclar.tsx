@@ -2,12 +2,10 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { GoalsCard } from '@/components/goals-card';
-import { InflationCard } from '@/components/inflation-card';
 import { PowerSection } from '@/components/power-section';
 import { PortfoliosCard } from '@/components/portfolios-card';
 import { PremiumGate } from '@/components/premium-gate';
 import { PriceAlertsCard } from '@/components/price-alerts-card';
-import { RemindersCard } from '@/components/reminders-card';
 import { ThemedText } from '@/components/themed-text';
 import { TimeMachineCard } from '@/components/tools/time-machine-card';
 import { ToolTile } from '@/components/tools/tool-tile';
@@ -20,7 +18,7 @@ import { formatMonth, formatRate } from '@/lib/format';
 import { gradeFor } from '@/lib/karne';
 import { useStore } from '@/state/store';
 
-/** Everything the user acts with — time machine, report card, calculators, yardstick, goals, reminders, portfolios. */
+/** Everything the user acts with — time machine, report card, calculators, goals, price alerts, portfolios. */
 export default function ToolsScreen() {
   const hasPortfolios = useStore((s) => (s.settings.portfolios?.length ?? 0) > 0);
   const basket = useStore((s) => s.settings.basket);
@@ -64,9 +62,7 @@ export default function ToolsScreen() {
 
       <PowerSection />
 
-      <ThemedText style={styles.section}>Ayarlar ve alarmlar</ThemedText>
-
-      <InflationCard />
+      <ThemedText style={styles.section}>Alarmlar</ThemedText>
 
       {isLaunched('goals') && (
         <PremiumGate feature="goals" pitch="Reel getirin eksiye düşerse ya da hedefine ulaşınca haber al.">
@@ -77,8 +73,6 @@ export default function ToolsScreen() {
       <PremiumGate feature="priceAlerts" pitch="Dolar, euro ya da gram altın belirlediğin fiyata gelince haber al.">
         <PriceAlertsCard />
       </PremiumGate>
-
-      <RemindersCard />
 
       {/* Hidden at launch, but anyone who already made portfolios can still rename or delete them. */}
       {(isLaunched('portfolios') || hasPortfolios) && (

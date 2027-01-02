@@ -60,6 +60,18 @@ export function depositGrowth(h: Holding, date: string): number {
 }
 
 /**
+ * Net interest earned since the last rollover but not paid yet, as a share of the amount put in.
+ * An estimate shown beside the value, never added to it: breaking the deposit today forfeits it.
+ */
+export function accruedGrowth(h: Holding, date: string): number {
+  if (h.grossRate === undefined) return 0;
+  const term = Math.max(1, h.termDays ?? 32);
+  const days = Math.max(0, daysBetween(h.buyDate, date)) % term;
+  const net = netAnnualRate(h.grossRate, h.withholding ?? defaultWithholding(term, h.depositCurrency));
+  return depositGrowth(h, date) * (net / 100) * (days / 365);
+}
+
+/**
  * Deposit value in TRY on `date`. A foreign-currency deposit is converted at `fxRate` (TRY per
  * unit on that day; the deposit-day rate if not given).
  */

@@ -11,12 +11,12 @@ import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Disclaimer, Field, IconButton, Pct, Row, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { isTlDeposit } from '@/lib/deposit';
+import { accruedGrowth, isTlDeposit } from '@/lib/deposit';
 import { formatDate, formatLongDate, formatMoney, formatMonth, formatPct, formatTL, parseAmount, todayISO } from '@/lib/format';
 import { priceLookup } from '@/lib/lookup';
 import { feedQuote } from '@/lib/securities';
 import { analyzeHolding, unitPrice } from '@/lib/returns';
-import { isLivePriced, isUsdPriced, KIND_LABELS } from '@/lib/types';
+import { CURRENCY_SYMBOL, isLivePriced, isUsdPriced, KIND_LABELS } from '@/lib/types';
 import { deleteHolding, saveHolding, useStore } from '@/state/store';
 
 export default function HoldingDetailScreen() {
@@ -54,6 +54,7 @@ export default function HoldingDetailScreen() {
   const usdKind = isUsdPriced(h.kind);
   const newPrice = parseAmount(price);
   const lookup = priceLookup(h.kind, h.name);
+  const accrued = h.kind === 'deposit' ? accruedGrowth(h, todayISO()) : 0;
   const losing = a.real !== undefined && a.real < 0;
 
   return (
@@ -66,7 +67,7 @@ export default function HoldingDetailScreen() {
         </ThemedText>
         <View style={styles.big}>
           <Pct ratio={a.real} size={44} />
-          <ThemedText themeColor="textSecondary">reel getiri</ThemedText>
+          <ThemedText themeColor="textSecondary">reel getiri, alıştan beri</ThemedText>
         </View>
         {a.realGain !== undefined && (
           <ThemedText style={{ color: a.realGain >= 0 ? theme.positive : theme.negative, fontWeight: 600 }}>
@@ -79,6 +80,12 @@ export default function HoldingDetailScreen() {
         <View style={[styles.divider, { backgroundColor: theme.border }]} />
         <Row label="Yatırdığın" value={formatTL(a.cost)} />
         <Row label="Bugünkü değeri" value={a.value === undefined ? '—' : formatTL(a.value)} strong />
+        {accrued > 0 && (
+          <Row
+            label="İşleyen net faiz (tahmini)"
+            value={`+${h.depositCurrency ? formatMoney(h.quantity * accrued, CURRENCY_SYMBOL[h.depositCurrency]) : formatTL(h.unitCost * accrued)}`}
+          />
+        )}
         {!!a.income && <Row label="Aldığın net temettü" value={formatTL(a.income)} />}
         {a.nominal === undefined && <Row label="Dönem enflasyonu" value={formatPct(a.inflation.factor - 1)} />}
         <Row label="Korunmak için gereken" value={formatTL(a.breakEven)} />

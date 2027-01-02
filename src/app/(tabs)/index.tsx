@@ -143,6 +143,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
       {total && (
         <HeroCard
           total={total}
+          count={items.length - total.unpriced}
           inflationLabel={tuik ? 'TÜFE' : 'Enflasyon'}
           own={ownTotal && ownRate ? { rate: ownRate, real: ownTotal.real } : undefined}
           // Free users see the total; the per-holding detail is Premium.
@@ -232,7 +233,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
           </View>
           <RealBars rows={byKind.map((k) => ({ key: k.kind, label: KIND_LABELS[k.kind], real: k.real }))} />
           <ThemedText type="caption" themeColor="textSecondary">
-            Ortadaki çizgi enflasyon.
+            Alışından bugüne; ortadaki çizgi enflasyon.
           </ThemedText>
         </Card>
       )}
@@ -263,7 +264,7 @@ Faiz kararı: ${RELEASE_FMT.format(nextRate)}, 14:00.` : ''),
             </ThemedText>
           )}
           <ThemedText type="caption" themeColor="textSecondary">
-            Aynı paralar aynı tarihlerde yatırılsaydı.
+            Alışından bugüne; aynı paralar aynı tarihlerde yatırılsaydı.
           </ThemedText>
         </Card>
         </PremiumGate>

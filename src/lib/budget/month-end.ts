@@ -24,6 +24,8 @@ export type SalaryPower = {
   latestInBasePrices: number;
   /** change in purchasing power, ratio */
   real: number;
+  /** the latest month's CPI is not published yet, so `real` still leaves its inflation out */
+  provisional: boolean;
 };
 
 /** Monthly salary totals (TRY) from income transactions in the "Maaş" category. */
@@ -53,7 +55,7 @@ export function salaryPower(txs: Transaction[], accounts: Account[], rates: Rate
   const yearAgo = `${y - 1}-${String(m).padStart(2, '0')}`;
   const [baseMonth, base] = months.find(([mm]) => mm === yearAgo) ?? months[0];
   if (baseMonth === latestMonth || base <= 0) return undefined;
-  const factor = inflationFor(settings, index, `${baseMonth}-15`, `${latestMonth}-15`).factor;
+  const { factor, complete } = inflationFor(settings, index, `${baseMonth}-15`, `${latestMonth}-15`);
   const latestInBasePrices = latest / factor;
-  return { baseMonth, base, latestMonth, latest, latestInBasePrices, real: latestInBasePrices / base - 1 };
+  return { baseMonth, base, latestMonth, latest, latestInBasePrices, real: latestInBasePrices / base - 1, provisional: !complete };
 }

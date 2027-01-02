@@ -9,15 +9,18 @@ import { useMasked } from '@/hooks/use-masked';
 import { usePortfolio } from '@/hooks/use-portfolio';
 import { useTheme } from '@/hooks/use-theme';
 import { defaultWithholding, depositValue, isTlDeposit } from '@/lib/deposit';
-import { formatPct, formatTL, todayISO } from '@/lib/format';
+import { salaryPower } from '@/lib/budget/month-end';
+import { formatMonth, formatPct, formatRate, formatTL, todayISO } from '@/lib/format';
 import { assetCode } from '@/lib/lookup';
 import { fundVsDeposit, isMoneyMarket } from '@/lib/money-market';
 import { scheduleTrialReport } from '@/lib/notify';
 import { loadPlans, type Plan } from '@/lib/purchases';
 import { averageRateFor, compoundToSimple } from '@/lib/renew-forward';
+import { analyzePortfolio } from '@/lib/returns';
 import { fundInfo } from '@/lib/securities';
-import { dollarTermsLira, missedPerYear, showTrialReport, trialReportAt } from '@/lib/trial-report';
+import { depositGapPerYear, dollarTermsLira, showTrialReport, trialReportAt } from '@/lib/trial-report';
 import { usdReal } from '@/lib/usd-real';
+import { useBudget } from '@/state/budget';
 import { maybeAskForReview, updateSettings, useStore } from '@/state/store';
 
 const FX_GOLD = new Set(['usd', 'eur', 'gbp', 'gold']);
@@ -35,8 +38,10 @@ export function TrialReportCard() {
   const prices = useStore((s) => s.prices);
   const feed = useStore((s) => s.feed);
   const left = useTasteDaysLeft();
-  const { items, total } = usePortfolio();
-  const offers = useStore((s) => s.settings.bankOffers);
+  const { items, ownItems, ownRate, settings } = usePortfolio();
+  const index = useStore((s) => s.cpi.index);
+  const txs = useBudget((s) => s.transactions);
+  const accounts = useBudget((s) => s.accounts);
   const [plans, setPlans] = useState<Plan[]>([]);
   useEffect(() => {
     loadPlans()
@@ -63,18 +68,20 @@ export function TrialReportCard() {
     .filter((x) => x !== undefined);
   const fundGap = funds.reduce((s, r) => s + r.lira, 0);
 
-  // TL deposits against the best of the 32-day average and the offers the user typed.
+  // TL deposits against TCMB's average for the same term, both as the yearly simple rate banks quote.
   const today = todayISO();
-  const deposits = own
-    .filter((i) => isTlDeposit(i.holding) && i.holding.grossRate !== undefined)
-    .map((i) => ({
-      value: depositValue(i.holding, today),
-      grossRate: i.holding.grossRate!,
-      withholding: i.holding.withholding ?? defaultWithholding(i.holding.termDays ?? 32),
-    }));
-  const average = averageRateFor(feed.depositRates, 32);
-  const candidates = [...(average === undefined ? [] : [compoundToSimple(average, 32)]), ...(offers ?? []).map((o) => o.rate)];
-  const missed = deposits.length > 0 ? missedPerYear(deposits, candidates.length ? Math.max(...candidates) : undefined) : 0;
+  const gap = depositGapPerYear(
+    own.flatMap(({ holding: h }) => {
+      const term = h.termDays ?? 32;
+      const average = averageRateFor(feed.depositRates, term);
+      return isTlDeposit(h) && h.grossRate !== undefined && average !== undefined
+        ? [{ value: depositValue(h, today), grossRate: h.grossRate, withholding: h.withholding ?? defaultWithholding(term), averageRate: compoundToSimple(average, term) }]
+        : [];
+    }),
+  );
+  const total = analyzePortfolio(own.map((i) => i.analysis));
+  const mine = ownItems && analyzePortfolio(ownItems.filter((i) => !i.holding.sample).map((i) => i.analysis));
+  const salary = salaryPower(txs, accounts, prices, settings, index);
   const yearly = plans.find((p) => p.period === 'yearly');
   const lifetime = plans.find((p) => p.period === 'lifetime');
 
@@ -87,13 +94,23 @@ export function TrialReportCard() {
     <Card style={{ borderColor: theme.accent }}>
       <ThemedText style={styles.title}>14 günlük karnen</ThemedText>
       <ThemedText type="caption" themeColor="textSecondary">
-        {left > 0 ? 'Ücretsiz dönemin yarın bitiyor. ' : 'Ücretsiz dönemin bitti. '}Senin rakamlarınla:
+        {left > 0 ? 'Ücretsiz dönemin yarın bitiyor. ' : 'Ücretsiz dönemin bitti. '}Aldığın günden bugüne:
       </ThemedText>
       {total && (
         <Line
-          label="Birikimin enflasyona karşı"
+          label={settings.inflationSource === 'tuik' ? 'Birikimin, TÜFE’ye karşı' : 'Birikimin, senin enflasyonuna karşı'}
           value={`${formatPct(total.real)} · ${total.realGain >= 0 ? '+' : '−'}${formatTL(Math.abs(total.realGain))}`}
           good={total.real >= 0}
+        />
+      )}
+      {mine && ownRate !== undefined && (
+        <Line label={`Senin enflasyonuna karşı (${formatRate(ownRate)})`} value={formatPct(mine.real)} good={mine.real >= 0} />
+      )}
+      {salary && (
+        <Line
+          label={`Maaşının alım gücü, ${formatMonth(salary.baseMonth)} maaşına göre${salary.provisional ? ' (geçici)' : ''}`}
+          value={formatPct(salary.real)}
+          good={salary.real >= 0}
         />
       )}
       {dollars !== undefined && (
@@ -103,8 +120,12 @@ export function TrialReportCard() {
           good={dollars >= 0}
         />
       )}
-      {missed > 0 && (
-        <Line label="Mevduatın, en iyi faizle karşılaştırınca" value={`yılda ≈ ${formatTL(missed)} kaçırıyorsun`} good={false} />
+      {gap !== undefined && (
+        <Line
+          label="Mevduatın, TCMB ortalama faizine göre (net)"
+          value={gap >= 0 ? `yılda ≈ ${formatTL(gap)} fazla` : `yılda ≈ ${formatTL(-gap)} eksik`}
+          good={gap >= 0}
+        />
       )}
       {funds.length > 0 && (
         <Line
@@ -113,9 +134,6 @@ export function TrialReportCard() {
           good={fundGap >= 0}
         />
       )}
-      <ThemedText type="caption" themeColor="textSecondary">
-        Premium’la bunları her ay görmeye devam et.
-      </ThemedText>
       {/* Yearly Kurucu and the one-time lifetime price side by side: many do not want a subscription. */}
       <Button
         title={yearly ? `Yıllık Kurucu · ${yearly.priceString}` : 'Premium’la devam et'}
