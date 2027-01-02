@@ -9,7 +9,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Linking, useColorScheme, View } from 'react-native';
+import { Appearance, Linking, Platform, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppLock } from '@/components/app-lock';
@@ -18,7 +18,7 @@ import { Button } from '@/components/ui';
 import { crashReportUrl, installCrashHandler, makeReport, saveCrash } from '@/lib/crash';
 import { onNotificationOpen } from '@/lib/notify';
 import { loadBudget } from '@/state/budget';
-import { loadStore } from '@/state/store';
+import { loadStore, useStore } from '@/state/store';
 
 SplashScreen.preventAutoHideAsync();
 // Uncaught errors are kept on the phone and offered as an e-mail report on the next launch.
@@ -50,6 +50,11 @@ export default function RootLayout() {
     Sora_700Bold,
   });
   const [dataLoaded, setDataLoaded] = useState(false);
+  const look = useStore((s) => s.settings.theme);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') Appearance.setColorScheme(look ?? 'auto');
+  }, [look]);
 
   useEffect(() => {
     Promise.all([loadStore(), loadBudget()]).finally(() => setDataLoaded(true));
@@ -90,6 +95,11 @@ export default function RootLayout() {
         <Stack.Screen name="budget/statement" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="my-inflation" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="privacy-proof" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/security" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/backup" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/data" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/about" options={{ headerShown: false }} />
         <Stack.Screen name="prices" options={{ headerShown: false }} />
       </Stack>
       </AppLock>

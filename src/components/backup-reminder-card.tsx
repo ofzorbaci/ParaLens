@@ -26,7 +26,7 @@ export function BackupReminderCard() {
         Telefon değiştirirsen ya da uygulamayı silersen kaybolmasın: şifreli bir yedek al.
       </ThemedText>
       <View style={styles.row}>
-        <Button title="Yedek al" compact onPress={() => router.push('/profile')} />
+        <Button title="Yedek al" compact onPress={() => router.push('/settings/backup')} />
         <Button
           title="Sonra"
           kind="secondary"

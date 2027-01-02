@@ -64,6 +64,7 @@ export function cleanSettings(raw: unknown): Partial<Settings> {
   if (!isNum(s.customAnnualRate) || s.customAnnualRate <= -100) delete s.customAnnualRate;
   for (const k of BOOLEANS) if (s[k] !== undefined && typeof s[k] !== 'boolean') delete s[k];
   for (const k of ['lastEncryptedBackupAt', 'backupReminderSnoozedAt'] as const) if (s[k] !== undefined && !isTime(s[k])) delete s[k];
+  if (s.theme !== 'light' && s.theme !== 'dark') delete s.theme;
   if (s.activePortfolio !== undefined && !isStr(s.activePortfolio)) delete s.activePortfolio;
   if (s.basket !== undefined) s.basket = cleanBasket(s.basket);
   s.renewLog = cleanList(s.renewLog, (e) => isStr(e.id) && isRealDate(e.maturity) && isNum(e.diff));

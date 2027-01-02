@@ -77,7 +77,7 @@ export default function PrivacyProofScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Telefonunu uçak moduna al ve uygulamayı kullan: varlık ekle, harcama yaz, ekstre içe aktar, kişisel
           enflasyonunu hesapla. Hepsi çalışır; internet yalnızca yeni kur ve TÜFE verisini almak için gerekir. Yedeğini de
-          sen alırsın: Profil › Yedek, şifreli dosyayı nereye kaydedeceğini sen seçersin.
+          sen alırsın: Profil › Yedek ve verilerim, şifreli dosyayı nereye kaydedeceğini sen seçersin.
         </ThemedText>
       </Card>
     </Screen>

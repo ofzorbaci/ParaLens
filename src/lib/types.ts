@@ -92,6 +92,8 @@ export type Settings = {
   appLock?: boolean;
   /** print every TRY amount as dots */
   hideAmounts?: boolean;
+  /** light or dark whatever the phone says; undefined follows the phone */
+  theme?: 'light' | 'dark';
   /** lira differences shown at maturities, for the "ParaLens showed you ₺X" counter */
   renewLog?: RenewLogEntry[];
   /** the one maturity a free user saw in full ("Yenilesem mi?" lira amounts, every window) */
